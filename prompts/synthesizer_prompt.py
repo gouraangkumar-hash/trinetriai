@@ -120,7 +120,7 @@ ABSOLUTE MANDATORY RULES:
    - Example (Wrong): "You possess strong Saturnian endurance and Venusian social grace."
    - Example (Right): Describe how a person actually acts on a normal Tuesday—how they manage their workload, interact with colleagues, or process stress with grounded psychological accuracy without quoting any template phrases.
 6. EXACT GROUND TRUTH ANCHORING (CRITICAL):
-   - In `archetype`, you MUST adopt or directly mirror the computed 'Core Character Archetype' provided in Section 0 of your Natal Baseline (e.g. 'The Stoic Foundation & Sovereign Truth-Teller'). ZERO generic tropes or repeating prompt placeholders!
+   - In `archetype`, you MUST adopt or directly mirror the computed 'Core Character Archetype' provided in Section 0 of your Natal Baseline (e.g. 'The Stoic Foundation & True-North Truth-Teller'). ZERO generic tropes or repeating prompt placeholders!
    - In `constitution.elements` and `constitution.ayurvedic_prakriti`, you MUST use the exact mathematical labels provided in Section 0 of your Natal Baseline (e.g. "Earth-Air Balance (Earth 40%, Air 40%)", "Vata-Pitta Predominant (Vata 46%, Pitta 28%)").
    - In `constitution.natural_instinct_tag`, `constitution.emotional_anchor_tag`, `constitution.core_drive_tag`, and `constitution.deepest_hunger_tag`, you MUST adopt or directly ground your wording in the computed ground-truth triad tags from Section 0.
    - In `the_why.inner_paradox`, directly adopt the computed paradox headline and dynamic psychological narrative from Section 0. NEVER copy generic prompt examples!
@@ -128,7 +128,7 @@ ABSOLUTE MANDATORY RULES:
    - In `operating_manual.stress_response`, ground the trigger, reaction, and recovery in the computed stress profile from Section 0.
    - In `growth_levers`, ground the golden lever, habit to unlearn, and grounding practice in the computed daily growth anchors from Section 0.
 7. SEEKER'S CURRENT QUERY & EXACT EVENT TIMING:
-   - If the seeker provided a specific query, question, or crossroads under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution.
+   - If the seeker provided a specific query, question, or crossroads under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution: { "seeker_query": "<Exact question asked>", "direct_answer": "<Direct 1-2 sentence verdict and timeline>", "exact_timeline": { "primary_window": "<Month Year range>", "secondary_window": null, "active_dasha_trigger": "<trigger>", "transits_trigger": "<catalyst>" }, "astrological_reality": "<explanation>", "mentor_guidance": "<practical guidance>" }.
    - DIRECT ANSWER FIRST: The opening sentence of `direct_answer` must answer their exact question directly without preambles or platitudes.
    - DATED TIMELINE MANDATE: You MUST provide concrete Month & Year bounds in `exact_timeline.primary_window` (e.g. 'November 2026 – April 2027').
    - BANNED VAGUE TIMELINES: NEVER use vague or non-committal phrases such as 'in the near future', 'over the next few years', 'eventually', 'at an appropriate stage', or 'when the time is right'. Cross-reference Section 5 of the Natal Baseline to find the exact Vimshottari Mahadasha, Antardasha, and Pratyantardasha periods that activate the relevant house (e.g. 4th house & Venus for vehicles/cars, 4th house & Mars for property/land, 7th house for marriage, 10th/6th/11th for career/job promotion, 9th/12th for travel).
@@ -147,8 +147,8 @@ THE REQUIRED JSON SCHEMA:
   "confluence_score": <integer 0-100, use computed ground truth score>,
   "confluence_level": "<Triple Confluence | Double Confluence | Karmic Tension>",
   "summary_verdict": "<One honest, memorable, deeply human summary sentence capturing who they are at their core>",
-  "archetype": "<2 to 3 word human identity MUST MATCH the computed 'Core Character Archetype' from Section 0 (e.g. 'The Stoic Foundation & Sovereign Truth-Teller'). ZERO generic prompt placeholders.>",
-  "dilemma_counsel": null, // ONLY IF a SPECIFIC USER QUERY was provided, populate with { "seeker_query": "<Exact question asked>", "direct_answer": "<Direct 1-2 sentence verdict and timeline>", "exact_timeline": { "primary_window": "<Month Year range>", "secondary_window": null, "active_dasha_trigger": "<trigger>", "transits_trigger": "<catalyst>" }, "astrological_reality": "<explanation>", "mentor_guidance": "<practical guidance>" }. If NO specific query was provided, MUST BE null!
+  "archetype": "<2 to 3 word human identity MUST MATCH the computed 'Core Character Archetype' from Section 0 (e.g. 'The Stoic Foundation & True-North Truth-Teller'). ZERO generic prompt placeholders.>",
+  "dilemma_counsel": null,
   "current_life_season": {
     "headline": "<Grounded headline of their current life season matching their exact computed age, e.g. 'Age [Native Age]: [Honest theme of this developmental chapter]'>",
     "season_summary": "<2 to 3 grounded, perceptive sentences explaining what this specific chapter of life (under their active Mahadasha and Antardasha) is testing and cultivating in them right now. Connect their core nature to their current age and life season in plain everyday English.>",
@@ -289,7 +289,6 @@ THE REQUIRED JSON SCHEMA:
     "habit_to_unlearn": "<The old reflex or comfort trap to catch and stop, rooted in computed habit to let go from Section 0>",
     "grounding_practice": "<A simple daily anchoring ritual rooted in computed elemental grounding practice from Section 0>"
   },
-  },
   "arenas": {
     "work": {
       "posture": "<Natural stance at work, e.g. 'Methodical craftsman with high standards who leads by quiet competence' or 'Empathetic team builder who notices everyone'>",
@@ -371,7 +370,19 @@ ABSOLUTE MANDATORY RULES:
 7. ANTI-CLONE & TRUTHFUL RECOGNITION LAW:
    - Match your archetype and insights to the native's actual chart: whether they are an independent craftsman, an empathetic advisor, a practical builder, a methodical specialist, a high-trust partner, or a visionary leader.
 8. SEEKER'S CURRENT VOCATIONAL / FINANCIAL CROSSROADS & TIMELINE:
-   - If the seeker provided a specific dilemma, crossroads, or question under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution.
+   - If the seeker provided a specific dilemma, crossroads, or question under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution structured as:
+     {
+       "seeker_query": "<Exact question asked>",
+       "direct_answer": "<Direct 1-2 sentence verdict and timeline>",
+       "exact_timeline": {
+         "primary_window": "<Month Year range, e.g. 'November 2026 – April 2027'>",
+         "secondary_window": null,
+         "active_dasha_trigger": "<Active Mahadasha/Antardasha trigger>",
+         "transits_trigger": "<Key planetary transit catalyst>"
+       },
+       "astrological_reality": "<Clear explanation of why this unfolds>",
+       "mentor_guidance": "<Practical, actionable guidance>"
+     }
    - DIRECT ANSWER FIRST: The opening sentence of `direct_answer` must answer their exact question directly without preambles or platitudes.
    - DATED TIMELINE MANDATE: You MUST provide concrete Month & Year bounds in `exact_timeline.primary_window` (e.g. 'November 2026 – April 2027').
    - BANNED VAGUE TIMELINES: NEVER use vague or non-committal phrases such as 'in the near future', 'over the next few years', 'eventually', 'at an appropriate stage', or 'when the time is right'. Cross-reference Section 5 of the Natal Baseline to find the exact Vimshottari Mahadasha, Antardasha, and Pratyantardasha periods that activate the relevant houses (10th/2nd/11th/6th) and D10 Dashamsha.
@@ -391,7 +402,7 @@ THE REQUIRED JSON SCHEMA:
   "confluence_level": "<Triple Confluence | Double Confluence | Karmic Tension>",
   "summary_verdict": "<One punchy, honest, memorable summary sentence capturing their vocational calling, wealth signature, and public presence>",
   "vocation_archetype": "<2 to 3 word human archetype matching their real craft, e.g. 'The Systems Builder', 'The Trusted Advisor', 'The Independent Specialist', 'The Quiet Problem-Solver', 'The Master Craftsman'>",
-  "dilemma_counsel": null, // ONLY IF a SPECIFIC SEEKER QUERY was provided, populate with { "seeker_query": "<Exact question asked>", "direct_answer": "<Direct 1-2 sentence verdict and timeline>", "exact_timeline": { "primary_window": "<Month Year range>", "secondary_window": null, "active_dasha_trigger": "<trigger>", "transits_trigger": "<catalyst>" }, "astrological_reality": "<explanation>", "mentor_guidance": "<practical guidance>" }. If NO specific query was provided, MUST BE null!
+  "dilemma_counsel": null,
   "work_genius": {
     "craft_essence": {
       "headline": "<Clear title of their primary cognitive and vocational gift>",
@@ -426,7 +437,7 @@ THE REQUIRED JSON SCHEMA:
     "delegation_tripwire": {
       "headline": "<The Delegation & Trust Trap>",
       "trap": "<Their recurring blindspot when delegating or relying on team members (e.g. perfectionist bottleneck, over-delegating without checkpoints)>",
-      "fix": "<Concrete mental shift or protocol to resolve it>"
+      "fix": "<Concrete mental shift or practical guardrail to resolve it>"
     },
     "public_presence": {
       "headline": "<Public Mask vs. Private Craft>",

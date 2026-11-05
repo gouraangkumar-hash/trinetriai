@@ -120,7 +120,7 @@ KARMIC_COMFORT_MAP: Dict[int, str] = {
 }
 
 KARMIC_GROWTH_MAP: Dict[int, str] = {
-    1: "Claiming personal sovereignty, trusting your solo instinct, and leading unapologetically.",
+    1: "Claiming personal self-direction, trusting your solo instinct, and leading unapologetically.",
     2: "Articulating clear personal values, building tangible stewardship, and speaking transparent truth.",
     3: "Rolling up sleeves for direct initiative, courageous daily communication, and hands-on execution.",
     4: "Cultivating unshakeable internal sanctuary, emotional grounding, and domestic peace.",
@@ -139,7 +139,7 @@ ASC_ARCHETYPE_PREFIX: Dict[int, str] = {
     2: "Grounded Realist",
     3: "Curious Synthesizer",
     4: "Intuitive Protector",
-    5: "Sovereign Anchor",
+    5: "Principled Anchor",
     6: "Discerning Craftsman",
     7: "Harmonious Architect",
     8: "Unflinching Realist",
@@ -150,7 +150,7 @@ ASC_ARCHETYPE_PREFIX: Dict[int, str] = {
 }
 
 AK_ARCHETYPE_NOUN: Dict[str, str] = {
-    "Sun": "Sovereign Truth-Teller",
+    "Sun": "True-North Truth-Teller",
     "Moon": "Empathetic Anchor",
     "Mars": "Action Pioneer",
     "Mercury": "Perceptive Analyst",
@@ -196,7 +196,7 @@ SUN_HOUSE_CORE_DRIVE: Dict[int, str] = {
     2: "Securing tangible enduring wealth and protecting the long-term well-being of family and lineage",
     3: "Testing courage through hands-on mastery, persuasive initiative, and fearless personal enterprise",
     4: "Cultivating unshakeable emotional peace, domestic security, and enduring personal roots",
-    5: "Leaving a distinct creative mark, exercising sovereign intellect, and mentoring future potential",
+    5: "Leaving a distinct creative mark, exercising independent intellect, and mentoring future potential",
     6: "Overcoming tangible obstacles through disciplined daily craft, resilience, and problem-solving mastery",
     7: "Forging high-trust partnerships, earning public credibility, and excelling in the public arena",
     8: "Mastering life's hidden levers, navigating high-stakes transformation, and achieving profound self-mastery",
@@ -240,7 +240,7 @@ ASC_PARADOX_TRAITS: Dict[int, tuple] = {
     2: ("Grounded Realist", "deliberate patience, composure, and sensory steadiness"),
     3: ("Curious Synthesizer", "quick agility, conversational charm, and mental adaptability"),
     4: ("Protective Receptive Presence", "gentle empathy, instinctive sensitivity, and protective warmth"),
-    5: ("Dignified Sovereign", "natural poise, calm self-assurance, and quiet authority"),
+    5: ("Dignified Presence", "natural poise, calm self-assurance, and quiet authority"),
     6: ("Discerning Perfectionist", "analytical precision, observant modesty, and practical competence"),
     7: ("Diplomatic Connector", "graceful diplomacy, balanced charm, and social poise"),
     8: ("Watchful Guardian", "penetrating focus, intense composure, and guarded reserve"),
@@ -261,7 +261,7 @@ MOON_HOUSE_PARADOX: Dict[int, tuple] = {
     8: ("Subterranean Depths & Private Psychological Vault", "navigates intense, subterranean psychological currents—guarding vulnerabilities with fierce secrecy, demanding raw authenticity, and needing private space to process heavy transitions"),
     9: ("Philosophical Seeker & Long-Range Idealist", "finds peace only in higher principles, freedom of movement, and long-range vision, feeling suffocated by small-minded pettiness or narrow dogmas"),
     10: ("Severe Conscience & Public Accountability", "holds yourself to severe internal standards of competence and dignity, feeling privately uneasy unless your worldly contributions are undeniable and respected"),
-    11: ("Collective Visionary & Network Anchor", "feels called to large-scale ideals and group camaraderie, yet privately fears losing individual sovereignty within the crowd"),
+    11: ("Collective Visionary & Network Anchor", "feels called to large-scale ideals and group camaraderie, yet privately fears losing individual self-direction within the crowd"),
     12: ("Solitary Decompression & Sensory Retreat", "carries an acute need for solitary decompression and sensory silence—feeling chronically drained by everyday noise and needing regular retreat to restore peace"),
 }
 
@@ -371,7 +371,7 @@ class TrinetriOrchestrator:
 
         # 4. Core Character Archetype
         arch_prefix = ASC_ARCHETYPE_PREFIX.get(asc_sid, "Grounded Realist")
-        arch_noun = AK_ARCHETYPE_NOUN.get(ak_graha, "Sovereign Truth-Teller")
+        arch_noun = AK_ARCHETYPE_NOUN.get(ak_graha, "True-North Truth-Teller")
         character_archetype = f"The {arch_prefix} & {arch_noun}"
 
         # 5. Triad Tags (Lagna, Moon, Sun, AK)
@@ -603,7 +603,7 @@ class TrinetriOrchestrator:
             rec_path = "Building Your Own Independent Venture (Founder / Business Operator)"
             optimal_vehicle = "Independent enterprise, boutique founder, direct B2B venture, or commercial ownership"
             rationale = (
-                f"Your 7th/10th houses of sovereignty and commerce (SAV: H7 {b7}, H10 {b10}) dominate over service sectors (H6 {b6}), "
+                f"Your 7th/10th houses of enterprise and commerce (SAV: H7 {b7}, H10 {b10}) dominate over service sectors (H6 {b6}), "
                 f"with 10th lord {lord_10} placed in House {h_lord10}. You produce peak output when you have ultimate ownership "
                 f"of decisions; working under corporate bureaucracy or risk-averse managers suffocates your momentum."
             )
@@ -630,9 +630,9 @@ class TrinetriOrchestrator:
             craft_essence = "Cutting through organizational confusion, fixing broken execution pipelines under pressure, and delivering tangible results where others stall."
             leadership_style = "Decisive command, leading from the front lines, setting a fast pace, and demanding concrete accountability."
         elif primary_carrier == "Sun":
-            vocation_archetype = "The Sovereign Strategist & Institutional Commander"
+            vocation_archetype = "The Principled Strategist & Institutional Commander"
             craft_essence = "Setting high-level strategic direction, holding ultimate responsibility for vision and culture, and building enduring organizational reputation."
-            leadership_style = "Sovereign executive presence, leading by clear standards and integrity, and refusing to tolerate petty micromanagement."
+            leadership_style = "Grounded executive presence, leading by clear standards and integrity, and refusing to tolerate petty micromanagement."
         elif primary_carrier == "Mercury":
             vocation_archetype = "The Commercial Architect & Systems Dealmaker"
             craft_essence = "Structuring complex commercial deals, analyzing information asymmetry, and designing scalable automated workflows."
@@ -658,7 +658,7 @@ class TrinetriOrchestrator:
         h_lord11 = pl_by_name.get(lord_11, {}).get("natal_house", 0)
         if h_lord2 in (1, 10) or h_lord11 in (1, 10):
             wealth_channel = "Direct Profit-Sharing & Equity Value Creation"
-            wealth_desc = f"Wealth flows most cleanly through equity ownership, profit-sharing, and sovereign control of high-impact ventures (2nd/11th lords in H{h_lord2}/H{h_lord11})."
+            wealth_desc = f"Wealth flows most cleanly through equity ownership, profit-sharing, and self-directed control of high-impact ventures (2nd/11th lords in H{h_lord2}/H{h_lord11})."
         elif h_lord2 in (7, 3) or h_lord11 in (7, 3):
             wealth_channel = "Direct Commercial Dealmaking & Client Contracts"
             wealth_desc = f"Wealth flows through closing client deals, B2B commercial partnerships, and transaction-based trade (2nd/11th lords in H{h_lord2}/H{h_lord11})."
@@ -1146,7 +1146,7 @@ class TrinetriOrchestrator:
 
         # Active Yogas
         yogas_summary = data.get("yogas_summary", {})
-        live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati")
+        live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati_phase")
         sade_sati_str = f"Live Transit: {live_sade}" if live_sade else f"Natal: {yogas_summary.get('sade_sati_status')}"
         lines.append(f"\n**Vedic Yogas Summary**: Total: {yogas_summary.get('total_yogas')}, Raja: {yogas_summary.get('raja_count')}, Dhana: {yogas_summary.get('dhana_count')}")
         lines.append(f"- Sade Sati: {sade_sati_str} | Kuja Dosha: {yogas_summary.get('kuja_dosha_status')}")
@@ -1386,7 +1386,7 @@ class TrinetriOrchestrator:
         dhana_cnt = yogas.get("dhana_count", 0)
         p_score += min(raja_cnt * 3.0 + dhana_cnt * 2.0, 15.0)
 
-        live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati", "")
+        live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati_phase", "")
         if live_sade:
             if live_sade not in ("Inactive", "Inactive (Clear)", "No", "None", "") and "Not Active" not in live_sade:
                 p_score -= 8.0

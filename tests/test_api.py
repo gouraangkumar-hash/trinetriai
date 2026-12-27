@@ -561,11 +561,18 @@ def test_ai_config_endpoint():
     assert data["status"] == "success"
     assert "has_server_key" in data
     assert data["default_model"] == "gemini-3.5-flash-lite"
-    assert data["fallback_model"] == "gemini-3.8-flash"
+    assert data["synthesis_model"] == "gemini-3.5-flash-lite"
+    assert data["fallback_model"] == "gemini-helium"
     assert "preferred_models" in data
-    assert "gemini-3.5-flash-lite" in data["preferred_models"]
-    assert "gemini-3.8-flash" in data["preferred_models"]
-    assert len(data["preferred_models"]) == 2
+    assert data["preferred_models"] == [
+        "gemini-3.5-flash-lite",
+        "gemini-helium",
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+    ]
+    assert data["role_models"]["synthesis"][0] == "gemini-3.5-flash-lite"
+    assert data["role_models"]["eyes"][0] == "gemini-3.5-flash-lite"
+    assert data["role_models"]["chat"][0] == "gemini-3.5-flash-lite"
     assert "available_models" in data
 
 

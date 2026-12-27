@@ -61,8 +61,10 @@ from engines.trinetri_orchestrator import TrinetriOrchestrator
 from services.llm import (
     get_effective_api_key,
     DEFAULT_MODEL,
+    SYNTHESIS_MODEL,
     FALLBACK_MODEL,
     PREFERRED_MODELS,
+    ROLE_MODEL_CHAINS,
     discover_available_models,
 )
 from schemas.models import BirthInput, GeoLocationModel, UnifiedChartData
@@ -1082,8 +1084,10 @@ async def get_ai_config(x_gemini_api_key: Optional[str] = Header(default=None)):
         "status": "success",
         "has_server_key": bool(server_key),
         "default_model": DEFAULT_MODEL,
+        "synthesis_model": SYNTHESIS_MODEL,
         "fallback_model": FALLBACK_MODEL,
         "preferred_models": PREFERRED_MODELS,
+        "role_models": ROLE_MODEL_CHAINS,
         "available_models": available_models,
     }
 

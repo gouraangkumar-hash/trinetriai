@@ -1739,8 +1739,9 @@ class TrinetriOrchestrator:
                     user_prompt=user_prompt,
                     api_key=api_key,
                     model=model,
+                    role="eyes",
                     temperature=0.5,
-                    max_output_tokens=3000,
+                    max_output_tokens=6144,
                 )
 
         if pillar == "comprehensive":
@@ -2049,8 +2050,9 @@ class TrinetriOrchestrator:
                 contents=contents,
                 api_key=api_key,
                 model=model,
+                role="synthesis",
                 temperature=0.6,
-                max_output_tokens=6000,
+                max_output_tokens=12288,
             ):
                 yield f"event: token\ndata: {json.dumps({'token': token})}\n\n"
 
@@ -2107,8 +2109,9 @@ class TrinetriOrchestrator:
                 contents=contents,
                 api_key=api_key,
                 model=model,
+                role="chat",
                 temperature=0.6,
-                max_output_tokens=4000,
+                max_output_tokens=4096,
             ):
                 yield f"event: token\ndata: {json.dumps({'token': token})}\n\n"
 

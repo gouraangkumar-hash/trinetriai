@@ -302,10 +302,13 @@ class JaiminiEngine:
 
         for h in range(1, 13):
             sign_id = house_to_sign[h]
-            sign_lord = ZODIAC_SIGNS[sign_id]["lord"]
-
-            # Locate lord's house
-            lord_house = planet_houses[sign_lord]
+            # Resolve dual lordship for Scorpio (8) and Aquarius (11)
+            if sign_id in (8, 11):
+                sign_lord, lord_sign = cls._resolve_dual_lord(chart, sign_id)
+                lord_house = sign_to_house[lord_sign]
+            else:
+                sign_lord = ZODIAC_SIGNS[sign_id]["lord"]
+                lord_house = planet_houses[sign_lord]
 
             # Distance from house h to lord's house
             dist = (lord_house - h) % 12
@@ -447,9 +450,9 @@ class JaiminiEngine:
             if s1 == 10:
                 return p1, s1
 
-            # Intra-sign degree check
+            # Intra-sign degree check (Nodes move retrograde, so traversed arc is 30.0 - deg)
             d1 = chart.planets[p1].sign.intra_sign_degree
-            d2 = chart.planets[p2].sign.intra_sign_degree
+            d2 = 30.0 - chart.planets[p2].sign.intra_sign_degree
             return (p1, s1) if d1 >= d2 else (p2, s2)
 
         elif sign_id == 11:  # Aquarius: Saturn vs Rahu
@@ -478,9 +481,9 @@ class JaiminiEngine:
             if s2 == 2 and s1 != 7:
                 return p2, s2
 
-            # Intra-sign degree check
+            # Intra-sign degree check (Nodes move retrograde, so traversed arc is 30.0 - deg)
             d1 = chart.planets[p1].sign.intra_sign_degree
-            d2 = chart.planets[p2].sign.intra_sign_degree
+            d2 = 30.0 - chart.planets[p2].sign.intra_sign_degree
             return (p1, s1) if d1 >= d2 else (p2, s2)
 
         else:

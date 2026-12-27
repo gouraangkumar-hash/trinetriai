@@ -95,6 +95,8 @@ OWN_SIGNS: Dict[PlanetEnum, List[int]] = {
     PlanetEnum.JUPITER: [9, 12],   # Sagittarius, Pisces
     PlanetEnum.VENUS: [2, 7],      # Taurus, Libra
     PlanetEnum.SATURN: [10, 11],   # Capricorn, Aquarius
+    PlanetEnum.RAHU: [11],         # Aquarius (Classical co-ruler)
+    PlanetEnum.KETU: [12],         # Pisces (Classical co-ruler)
 }
 
 NATURAL_BENEFICS: Set[PlanetEnum] = {
@@ -1178,7 +1180,7 @@ class YogaDetectorEngine:
                     planets_involved=["Saturn", "Moon"],
                     houses_involved=[planet_houses[PlanetEnum.SATURN], planet_houses[PlanetEnum.MOON]],
                     description=sade_sati_desc,
-                    classical_effects="A profound cosmic calibration cycle governed by Saturn. Demands ego discipline, endurance, accountability, and yields enduring maturity and spiritual grounding.",
+                    classical_effects="A profound cosmic calibration cycle governed by Saturn. Note: Sade Sati is strictly evaluated via real-time Gochar (transits) w.r.t natal Moon; this reflects the transit cycle active at birth.",
                 )
             )
         else:

@@ -239,6 +239,9 @@ class GocharEngine:
             elif p_enum == PlanetEnum.SATURN and h_moon in (12, 1, 2):
                 is_special = True
                 alert_msg = f"♄ Shani Sade Sati ({sade_sati_phase}): Saturn transiting Janma Rashi axis."
+            elif p_enum == PlanetEnum.SATURN and h_moon == 4:
+                is_special = True
+                alert_msg = "♄ Kantaka Shani: Saturn transiting 4th from Moon. Focus on domestic stability, emotional equilibrium, and mother's health."
             elif p_enum == PlanetEnum.SATURN and h_moon == 8:
                 is_special = True
                 alert_msg = "♄ Ashtama Shani: Saturn transiting 8th from Moon. Heightened discipline and health focus advised."

@@ -7,6 +7,7 @@ and JSON dictionary for AI synthesis and report generation.
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
+from core.astro_utils import is_pushkara_navamsha
 from core.constants import PlanetEnum, ZODIAC_SIGNS
 from engines.ashtakavarga import AshtakavargaFullReport
 from engines.aspects import AspectsReport
@@ -95,6 +96,16 @@ class AIContextEngine:
         lines.append(f"- **Ayanamsha**: {chart.ayanamsha_name.value} ({chart.ayanamsha_dms.formatted})")
         lines.append(f"- **Lagna (Ascendant)**: {asc.sanskrit_name} ({asc.english_name}) at {asc.dms.formatted} | Nakshatra: {asc_nak.sanskrit_name} Pada {asc_nak.pada} (Lord: {asc_nak.lord.value})")
 
+        # D9 Navamsha Lagna (Soul & Relational Ascendant)
+        d9_asc = VargaChartEngine.calculate_point_varga(chart.angles.ascendant, VargaType.D9, is_ascendant=True)
+        d9_asc_sign_id = d9_asc.sign_id
+        d9_asc_sign_name = d9_asc.sign_name
+        d9_7th_sign_id = ((d9_asc_sign_id - 1 + 6) % 12) + 1
+        d9_7th_sign_info = ZODIAC_SIGNS[d9_7th_sign_id]
+        d9_7th_sign_name = d9_7th_sign_info["sanskrit_name"]
+        d9_7th_lord = d9_7th_sign_info["lord"].value
+        lines.append(f"- **D9 Navamsha Lagna (Soul & Relational Ascendant)**: {d9_asc_sign_name} ({ZODIAC_SIGNS[d9_asc_sign_id]['english_name']}) at {d9_asc.dms.formatted} (Lord: {d9_asc.sign_lord.value}) | **D9 7th House**: {d9_7th_sign_name} ({d9_7th_sign_info['english_name']}) (Lord: {d9_7th_lord})")
+
         # D10 Dashamsha Lagna (Career Ascendant)
         d10_asc = VargaChartEngine.calculate_point_varga(chart.angles.ascendant, VargaType.D10, is_ascendant=True)
         d10_asc_sign_id = d10_asc.sign_id
@@ -134,11 +145,23 @@ class AIContextEngine:
             mot = "Retrograde" if p.is_retrograde else "Direct"
             comb = " [Combust]" if p.is_combust else ""
 
-            # D9 Navamsha and Vargottama
+            # D9 Navamsha Placement, Dignity & Pushkara Navamsha
             d9_plc = VargaChartEngine.calculate_point_varga(p.longitude, VargaType.D9, planet=p_enum)
             d9_sign = d9_plc.sign_name
+            d9_h_num = ((d9_plc.sign_id - d9_asc_sign_id) % 12) + 1
             is_vargottama = (p.sign.id == d9_plc.sign_id)
             varg_str = " [Vargottama]" if is_vargottama else ""
+            if d9_plc.sign_id == EXALTATION_SIGNS.get(p_enum):
+                d9_dig_tag = " [Exalted]"
+            elif d9_plc.sign_id == DEBILITATION_SIGNS.get(p_enum):
+                d9_dig_tag = " [Debilitated]"
+            elif d9_plc.sign_id in OWN_SIGNS.get(p_enum, []):
+                d9_dig_tag = " [Own Sign]"
+            else:
+                d9_dig_tag = ""
+            is_pushkara = is_pushkara_navamsha(p.sign.id, p.sign.intra_sign_degree)
+            pushk_str = " [Pushkara]" if is_pushkara else ""
+            d9_str = f"{d9_sign} (H{d9_h_num}){varg_str}{d9_dig_tag}{pushk_str}"
 
             # D10 Dashamsha Placement & Dignity
             d10_plc = VargaChartEngine.calculate_point_varga(p.longitude, VargaType.D10, planet=p_enum)
@@ -191,7 +214,7 @@ class AIContextEngine:
 
             row_line = (
                 f"| **{p_enum.value}** | {p.sign.sanskrit_name} | {p.sign.dms.formatted} | House {h_num} | "
-                f"{d9_sign}{varg_str} | {d10_str} | {p.nakshatra.sanskrit_name} P{p.nakshatra.pada} | {mot}{comb} | {dignity_str} | "
+                f"{d9_str} | {d10_str} | {p.nakshatra.sanskrit_name} P{p.nakshatra.pada} | {mot}{comb} | {dignity_str} | "
                 f"{kshetra} | {func_role} | {bala_pct} | {bala_grade} |"
             )
             lines.append(row_line)
@@ -203,7 +226,11 @@ class AIContextEngine:
                 "degree": p.sign.dms.formatted,
                 "house": h_num,
                 "d9_sign": d9_sign,
+                "d9_sign_id": d9_plc.sign_id,
+                "d9_house": d9_h_num,
+                "d9_dignity": d9_dig_tag.strip(" []") or "Neutral",
                 "is_vargottama": is_vargottama,
+                "is_pushkara_navamsha": is_pushkara,
                 "d10_sign": d10_sign,
                 "d10_sign_id": d10_plc.sign_id,
                 "d10_house": d10_h_num,
@@ -230,7 +257,7 @@ class AIContextEngine:
         lines.append("## 3. ACTIVE CLASSICAL YOGAS & DOSHAS")
         lines.append(f"- **Total Yogas Identified**: {yogas_report.summary.total_yogas}")
         lines.append(f"- **Raja Yogas**: {yogas_report.summary.raja_count} | **Dhana Yogas**: {yogas_report.summary.dhana_count}")
-        lines.append(f"- **Shani Sade Sati Status**: {yogas_report.summary.sade_sati_status}")
+        lines.append(f"- **Shani Sade Sati (Live Transit)**: {gochar_report.summary.sade_sati_phase}")
         lines.append(f"- **Kuja Dosha (Manglik)**: {yogas_report.summary.kuja_dosha_status}")
         lines.append("")
         lines.append("### Key Active Yogas:")
@@ -366,6 +393,7 @@ class AIContextEngine:
         # 6. Real-Time Planetary Transits (Gochar)
         lines.append("## 6. ACTIVE REAL-TIME TRANSITS (GOCHAR)")
         lines.append(f"- **Transit Ephemeris Reference**: {gochar_report.summary.transit_date_formatted}")
+        lines.append(f"- **Live Shani Sade Sati / Dhaiya Status**: {gochar_report.summary.sade_sati_phase}")
         for t in gochar_report.transits:
             lines.append(
                 f"- **Transit {t.planet}**: in {t.sign_name} ({t.degree_formatted}) -> House {t.house_from_lagna} from Lagna, "
@@ -446,6 +474,12 @@ class AIContextEngine:
                 "lagna": asc.sanskrit_name,
                 "lagna_degree": asc.dms.formatted,
                 "lagna_nakshatra": f"{asc_nak.sanskrit_name} P{asc_nak.pada}",
+                "d9_lagna": d9_asc_sign_name,
+                "d9_lagna_english": ZODIAC_SIGNS[d9_asc_sign_id]["english_name"],
+                "d9_lagna_lord": d9_asc.sign_lord.value,
+                "d9_7th_sign": d9_7th_sign_name,
+                "d9_7th_sign_english": d9_7th_sign_info["english_name"],
+                "d9_7th_lord": d9_7th_lord,
                 "d10_lagna": d10_asc_sign_name,
                 "d10_lagna_english": ZODIAC_SIGNS[d10_asc_sign_id]["english_name"],
                 "d10_lagna_lord": d10_asc.sign_lord.value,

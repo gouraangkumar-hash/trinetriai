@@ -15,24 +15,28 @@ from prompts.parashari_prompt import (
     EYE_1_PARASHARI_SYSTEM_PROMPT,
     EYE_1_PARASHARI_WWH_SYSTEM_PROMPT,
     EYE_1_PARASHARI_CAREER_SYSTEM_PROMPT,
+    EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT,
     build_parashari_prompt,
 )
 from prompts.kp_prompt import (
     EYE_2_KP_SYSTEM_PROMPT,
     EYE_2_KP_WWH_SYSTEM_PROMPT,
     EYE_2_KP_CAREER_SYSTEM_PROMPT,
+    EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT,
     build_kp_prompt,
 )
 from prompts.jaimini_prompt import (
     EYE_3_JAIMINI_SYSTEM_PROMPT,
     EYE_3_JAIMINI_WWH_SYSTEM_PROMPT,
     EYE_3_JAIMINI_CAREER_SYSTEM_PROMPT,
+    EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT,
     build_jaimini_prompt,
 )
 from prompts.synthesizer_prompt import (
     MAHA_SYNTHESIZER_SYSTEM_PROMPT,
     WHAT_WHY_HOW_SYSTEM_PROMPT,
     CRAFT_WEALTH_CALLING_SYSTEM_PROMPT,
+    LOVE_PARTNERSHIP_SYSTEM_PROMPT,
     build_synthesizer_prompt,
 )
 from prompts.chat_prompt import build_chat_system_instruction
@@ -263,6 +267,56 @@ MOON_HOUSE_PARADOX: Dict[int, tuple] = {
     10: ("Severe Conscience & Public Accountability", "holds yourself to severe internal standards of competence and dignity, feeling privately uneasy unless your worldly contributions are undeniable and respected"),
     11: ("Collective Visionary & Network Anchor", "feels called to large-scale ideals and group camaraderie, yet privately fears losing individual self-direction within the crowd"),
     12: ("Solitary Decompression & Sensory Retreat", "carries an acute need for solitary decompression and sensory silence—feeling chronically drained by everyday noise and needing regular retreat to restore peace"),
+}
+
+# Relational Constants (Pillar 3: Love, Intimacy & Sacred Partnership)
+MOON_HOUSE_ATTACHMENT_PREFIX: Dict[int, str] = {
+    1: "Autonomous Co-Pilot",
+    2: "Steadfast Hearth-Keeper",
+    3: "Inquisitive Companion",
+    4: "Devoted Sanctuary-Builder",
+    5: "Playful Heart-Loyalist",
+    6: "Quietly Attentive Anchor",
+    7: "Deep-Mirroring Partner",
+    8: "Uncompromising Truth-Seeker",
+    9: "Expansive Soul-Companion",
+    10: "Dignified Pillar of Support",
+    11: "Egalitarian Best-Friend Partner",
+    12: "Quiet Empathic Mystic",
+}
+
+DK_PARTNER_MIRROR_NOUN: Dict[str, str] = {
+    "Sun": "Illuminating Leader",
+    "Moon": "Empathetic Anchor",
+    "Mars": "Dynamic Trailblazer",
+    "Mercury": "Perceptive Synthesizer",
+    "Jupiter": "Wise Ethical Guide",
+    "Venus": "Gracious Aesthetic Harmonizer",
+    "Saturn": "Steadfast Grounded Realist",
+    "Rahu": "Unconventional Visionary",
+    "Ketu": "Reflective Soulful Truth-Teller",
+}
+
+VENUS_DEVOTION_LANGUAGE: Dict[str, str] = {
+    "Fire": "Direct adoration, spontaneous acts of courage, shared adventure, and celebrating each other's radiance.",
+    "Earth": "Quiet acts of service, physical reliability, building a well-ordered home, and steady, unhurried physical presence.",
+    "Air": "Thoughtful dialogue, mental rapport, sharing ideas, playful humor, and mutual intellectual respect.",
+    "Water": "Emotional attunement, unspoken intuitive understanding, gentle physical touch, and feeling completely held in vulnerability.",
+}
+
+MEETING_ARENA_BY_HOUSE: Dict[int, str] = {
+    1: "Direct personal encounters, mutual introductions through one-on-one partnerships, or situations where both of you step forward simultaneously.",
+    2: "Through trusted family circles, neighborhood settings, celebratory domestic gatherings, or shared cultural and real-estate environments.",
+    3: "During intellectual pursuits, conferences, higher study, writing/publishing circles, travel, or shared philosophical/cultural gatherings.",
+    4: "Through domestic gatherings, mutual family connections, neighborhood circles, or shared personal property and home projects.",
+    5: "Through shared creative projects, hobby communities, mutual friendship circles, cultural events, or collaborative celebration initiatives.",
+    6: "Within professional working environments, structured organizational projects, healthcare/service initiatives, or daily problem-solving craftsmanship.",
+    7: "Through direct reciprocal partnership encounters, public contract negotiations, social gatherings, or mutual close colleagues.",
+    8: "In quiet, reflective, or retreat settings, during major personal transitions, behind-the-scenes research, or cross-cultural journeys.",
+    9: "During higher learning, academic seminars, travel, philosophical circles, legal forums, or cross-cultural expeditions.",
+    10: "Through executive leadership settings, professional conferences, public corporate projects, or recognized career milestones.",
+    11: "Through mutual close friends, community collectives, professional networks, large-scale events, or shared visionary causes.",
+    12: "In quiet contemplative environments, international travel, wellness retreats, creative sanctuaries, or solitary artistic spheres.",
 }
 
 
@@ -531,7 +585,7 @@ class TrinetriOrchestrator:
             if h and pl_name and "Ascendant" not in pl_name:
                 pl_in_house.setdefault(h, []).append(pl_name)
 
-        karakas = data.get("chara_karakas_7", []) or data.get("chara_karakas_8", [])
+        karakas = data.get("chara_karakas_7", [])
         amk_entry = next((k for k in karakas if (k.get("code") or k.get("karaka")) == "AmK"), None)
         amk_planet = amk_entry.get("planet", "") if amk_entry else lord_10
 
@@ -726,6 +780,319 @@ class TrinetriOrchestrator:
             f"- **Primary Wealth Inflow Channel**: {prof['wealth_channel']} ({prof['wealth_desc']})",
             f"- **Unconscious Financial Leak**: {prof['leak_headline']} — Pattern: {prof['leak_pattern']} | Antidote: {prof['leak_antidote']}",
             f"(CRITICAL MANDATE: In your JSON output, you MUST set 'enterprise_vs_employment.recommended_path' to '{prof['recommended_path']}'. NEVER output 'Hybrid Path' or any generic compromise. In 'vocation_archetype', use '{prof['vocation_archetype']}' or a fresh bespoke variation matching {prof['primary_carrier']}. In 'work_genius', weave '{prof['craft_essence']}'. In 'wealth_engine.primary_inflow_channel', weave '{prof['wealth_channel']}'!)",
+        ]
+        return "\n".join(lines)
+
+    @classmethod
+    def compute_relational_blueprint(cls, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Calculates deterministic emotional attachment, partner mirror, chemistry vs. peace, and union architecture."""
+        planets_table = data.get("planets_table", [])
+        summary = data.get("summary", {})
+        asc = summary.get("ascendant", {})
+        moon = summary.get("moon", {})
+        sun = summary.get("sun", {})
+        gender = (data.get("gender") or summary.get("gender") or "male").lower()
+        rel_karaka = "Venus" if gender == "male" else ("Jupiter" if gender == "female" else "Venus & Jupiter")
+
+        asc_sid = next((p.get("sign_id") for p in planets_table if "Ascendant" in p.get("planet", "")), 1)
+        moon_row = next((p for p in planets_table if "Moon" in p.get("planet", "")), {})
+        moon_sid = moon_row.get("sign_id", 1)
+        moon_h = moon_row.get("natal_house") or (((moon_sid - asc_sid) % 12) + 1)
+        moon_nak = moon_row.get("nakshatra") or moon.get("nakshatra", "")
+        moon_sign_name = moon_row.get("sign") or moon.get("sign", "")
+
+        venus_row = next((p for p in planets_table if "Venus" in p.get("planet", "")), {})
+        venus_sid = venus_row.get("sign_id", 1)
+        venus_elem = ELEMENT_MAP.get(venus_sid, "Air")
+
+        mars_row = next((p for p in planets_table if "Mars" in p.get("planet", "")), {})
+        saturn_row = next((p for p in planets_table if "Saturn" in p.get("planet", "")), {})
+        jupiter_row = next((p for p in planets_table if "Jupiter" in p.get("planet", "")), {})
+        rahu_row = next((p for p in planets_table if "Rahu" in p.get("planet", "")), {})
+        ketu_row = next((p for p in planets_table if "Ketu" in p.get("planet", "")), {})
+        sun_row = next((p for p in planets_table if "Sun" in p.get("planet", "")), {})
+
+        karakas = data.get("chara_karakas_7") or data.get("karakas") or []
+        dk_entry = next((k for k in karakas if (k.get("code") or k.get("karaka")) == "DK"), {})
+        dk_graha = dk_entry.get("planet") or "Venus"
+        dk_row = next((p for p in planets_table if p.get("planet") == dk_graha), {})
+        dk_d1_sign = dk_row.get("sign", "")
+        dk_d1_h = dk_row.get("natal_house", 7)
+        dk_d1_dig = dk_row.get("dignity_label", "Neutral")
+        dk_d9_sign = dk_row.get("d9_sign", "")
+        dk_d9_h = dk_row.get("d9_house", 7)
+        dk_d9_dig = dk_row.get("d9_dignity", "Neutral")
+
+        s7_id = ((asc_sid - 1 + 6) % 12) + 1
+        s7_name = ZODIAC_SIGNS[s7_id]["sanskrit_name"]
+        s7_lord = ZODIAC_SIGNS[s7_id]["lord"].value
+        lord_7_row = next((p for p in planets_table if p.get("planet") == s7_lord), {})
+        lord_7_h = lord_7_row.get("natal_house", 7)
+        lord_7_d1_dig = lord_7_row.get("dignity_label", "Neutral")
+        lord_7_d9_sign = lord_7_row.get("d9_sign", "-")
+        lord_7_d9_h = lord_7_row.get("d9_house", 7)
+        lord_7_d9_dig = lord_7_row.get("d9_dignity", "Neutral")
+        d9_asc_sign = summary.get("ascendant", {}).get("d9_sign") or data.get("planet_details", {}).get("Ascendant (Lagna)", {}).get("d9_sign", "")
+        d9_7th_sign = summary.get("ascendant", {}).get("d9_7th_sign", "")
+        d9_7th_lord = summary.get("ascendant", {}).get("d9_7th_lord", "")
+
+        padas = data.get("arudha_padas", [])
+        ul_entry = next((p for p in padas if p.get("pada_name") in ("UL", "UL (A12)") or p.get("house_number") == 12), {})
+        ul_sign = ul_entry.get("sign", "")
+        ul_h = ul_entry.get("final_house") or ul_entry.get("house_from_lagna", 12)
+        ul_sign_id = ul_entry.get("sign_id", 12)
+        second_ul_sign_id = ((ul_sign_id - 1 + 1) % 12) + 1
+        second_ul_lord = ZODIAC_SIGNS[second_ul_sign_id]["lord"].value
+        second_ul_sign_name = ZODIAC_SIGNS[second_ul_sign_id]["sanskrit_name"]
+
+        a7_entry = next((p for p in padas if p.get("pada_name") in ("A7", "A7 (Darapada)") or p.get("house_number") == 7), {})
+        a7_sign = a7_entry.get("sign", "")
+        a7_h = a7_entry.get("final_house") or a7_entry.get("house_from_lagna", 7)
+
+        al_entry = next((p for p in padas if p.get("pada_name") in ("AL", "AL (A1)") or p.get("house_number") == 1), {})
+        al_h = al_entry.get("final_house") or al_entry.get("house_from_lagna", 1)
+        axis_count = ((ul_h - al_h) % 12) + 1
+
+        prefix = MOON_HOUSE_ATTACHMENT_PREFIX.get(moon_h, "Devoted Anchor")
+        noun = DK_PARTNER_MIRROR_NOUN.get(dk_graha, "Steadfast Grounded Realist")
+        relational_archetype = f"The {prefix} & {noun}"
+
+        safety_needs_map = {
+            1: "Complete emotional autonomy and unforced openness; you need a partner who accepts your raw feelings without demanding you edit yourself.",
+            2: "Tangible stability, dependable family loyalty, and knowing that words of commitment are backed by concrete action.",
+            3: "Active mental rapport, open verbal dialogue, and a partner who listens without dismissing your curiosity or humor.",
+            4: "A peaceful domestic sanctuary where emotional tides are honored and the home is an undisturbed retreat from worldly demands.",
+            5: "Heartfelt celebration, playful romance, and knowing your partner genuinely admires your individuality and creative spirit.",
+            6: "Quiet reliability, mutual practical support in daily routines, and freedom from chronic criticism or emotional chaos.",
+            7: "Mutual transparency, shared decisions, and feeling that your partner meets you as a complete equal in emotional presence.",
+            8: "Uncompromising honesty, unwavering loyalty behind closed doors, and safety to let down your guard without fear of betrayal.",
+            9: "Intellectual space, shared philosophical values, and a partner who encourages your growth rather than keeping you in a box.",
+            10: "Mutual self-respect, unwavering loyalty to each other's public standing, and a partner who honors your sense of purpose.",
+            11: "Deep friendship first, shared dreams for the future, and freedom to maintain personal friendships without guilt.",
+            12: "Gentle non-verbal understanding, space for quiet solitary recharging, and a partner whose presence calms your nervous system.",
+        }
+        safety_need = safety_needs_map.get(moon_h, "Emotional safety and steady mutual presence.")
+        devotion_lang = VENUS_DEVOTION_LANGUAGE.get(venus_elem, "Thoughtful dialogue and consistent emotional presence.")
+
+        if saturn_row.get("natal_house") in (1, 7, 12) or ketu_row.get("natal_house") in (1, 7, 12):
+            space_ratio = "60% Shared Rhythm / 40% Solo Breathing Room"
+            suffocation_trigger = "Emotional micromanagement, constant check-ins, or being pressured to process feelings before having solitary time to reflect."
+        elif mars_row.get("natal_house") in (1, 7) or sun_row.get("natal_house") in (1, 7):
+            space_ratio = "65% Active Co-Creation / 35% Personal Autonomy"
+            suffocation_trigger = "Passive-aggressive hints, indecision, or feeling held back from taking direct initiative."
+        else:
+            space_ratio = "75% Intimate Togetherness / 25% Quiet Sanctuary"
+            suffocation_trigger = "Prolonged emotional stonewalling, cold detachment, or uncommunicated withdrawal."
+
+        sunday_kitchen = "Standing together in the kitchen on a quiet evening, preparing dinner without needing to fill the silence, knowing you are completely safe and settled."
+
+        initial_spark = f"Magnetic attraction toward dynamic, articulate personalities ({a7_sign} Darapada energy) who spark instant curiosity and playful banter."
+        sustainable_anchor = f"Long-term emotional peace rooted in steady reliability, shared household values ({ul_sign} Upapada foundation), and a calm nervous system."
+        attraction_bridge = "Do not mistake an unpredictable chase or nervous-system anxiety for passion. Look for someone whose presence settles your nervous system while keeping intellectual and romantic curiosity alive."
+
+        char_presence = f"A {noun} carrying {s7_name} relational integrity in the world, with deep {d9_7th_sign} soul values behind closed doors. They embody the natural supportive grace of {rel_karaka}."
+        meeting_ctx = MEETING_ARENA_BY_HOUSE.get(lord_7_h, "Through shared professional projects or mutual trusted circles.")
+        comp_mirror = f"Where you tend to {safety_need.split(';')[0].lower()}, your partner provides a grounding, steadying counterweight that prevents overthinking and anchors the household."
+
+        green_flags = [
+            "Maintains consistent follow-through on small commitments without needing reminders.",
+            "Respects your quiet recharging rhythms without taking your need for space personally.",
+            "Addresses disagreements with direct, non-defensive honesty and genuine willingness to repair."
+        ]
+        red_flags = [
+            "Using silent withdrawal or passive-aggressive withholding as a punishment during conflict.",
+            "Attempting to micromanage your social circles, personal finances, or private thoughts.",
+            "Inconsistency between grand romantic declarations and everyday real-world reliability."
+        ]
+
+        if "Exalted" in lord_7_d9_dig or "Own" in lord_7_d9_dig or "Exalted" in dk_d9_dig:
+            trajectory = "The relationship dynamic matures and sweetens significantly with time. While early stages require patient communication and navigating expectations, shared years deepen trust, stability, and emotional fulfillment."
+        elif "Debilitated" in lord_7_d9_dig or "Debilitated" in dk_d9_dig:
+            trajectory = "High initial romance and magnetic chemistry that thrive best when both partners consciously maintain shared rituals, transparent household boundaries, and active communication rather than coasting on early momentum."
+        else:
+            trajectory = "A consistent, grounded connection where initial mutual respect translates directly into lasting household peace without drastic behavioral shifts."
+
+        t1_score = 40
+        if lord_7_h in (5, 7, 11): t1_score += 25
+        if a7_h in (1, 4, 7, 10, 5, 11): t1_score += 15
+        if venus_elem in ("Fire", "Air"): t1_score += 15
+        if moon_h in (5, 7, 11): t1_score += 15
+
+        t2_score = 40
+        if lord_7_h in (2, 4, 9): t2_score += 25
+        if ul_h in (1, 2, 4, 7, 9): t2_score += 20
+        if venus_elem in ("Earth", "Water"): t2_score += 15
+        if jupiter_row.get("natal_house") in (1, 4, 7, 9): t2_score += 15
+
+        t3_score = 35
+        if saturn_row.get("natal_house") in (1, 7, 12) or ketu_row.get("natal_house") in (1, 7, 12): t3_score += 30
+        if lord_7_h in (1, 12, 8): t3_score += 20
+        if moon_h in (1, 12): t3_score += 15
+
+        if t1_score >= t2_score and t1_score >= t3_score:
+            rec_struct = "Heart & Mind Union (Equal Intellectual & Emotional Partnership)"
+            rationale = "Your chart thrives when intellectual rapport and organic emotional spark precede formal commitments. An authentic meeting of minds creates the bedrock for lifelong devotion."
+            rhythm = "Daily unstructured quality time, shared creative pursuits, and fluid conversation without rigid ceremonial obligations."
+            guardrail = "Ensure shared financial and family expectations are explicitly agreed upon early, rather than assuming romance alone will resolve logistical differences."
+        elif t2_score >= t3_score:
+            rec_struct = "Rooted Values & Family Foundation (Traditional Shared-Duty & Domestic Sanctuary)"
+            rationale = "Your chart thrives when relationship foundations are built on deliberate shared values, clear life goals, and mutual family respect. Predictable stewardship creates the highest domestic peace."
+            rhythm = "Consistent domestic rituals, transparent financial planning, and shared celebratory gatherings with extended loved ones."
+            guardrail = "Protect private marital intimacy from excessive external family opinions by keeping marital agreements private."
+        else:
+            rec_struct = "High-Autonomy Interdependent Partnership (Two Independent Lives in Deep Alignment)"
+            rationale = "Your chart requires deep emotional loyalty combined with independent breathing room. You thrive with a partner who has their own full life and respects your need for solitary focus."
+            rhythm = "Separate creative workspaces, dedicated solo time each week, and intentional reunion over shared meals."
+            guardrail = "Do not mistake self-reliance for total detachment; schedule dedicated touchpoints to ensure independence does not turn into emotional drift."
+
+        stress_trigger = "Feeling criticized, micro-managed, or pressed for immediate answers before feeling emotionally settled."
+        defense_wall = "Withdrawing behind complete silence or responding with sharp, clipped verbal precision."
+        repair_reset = {
+            "step_1": "Take a 10-minute pause to reset physical breathing before speaking.",
+            "step_2": "State your underlying emotional need directly in one calm sentence without blame.",
+            "step_3": "Use a gentle physical or verbal reconnection ritual to restore emotional safety."
+        }
+        shared_boundaries = "Keep household financial decisions transparent with a monthly review, and maintain a clear policy that marital disagreements remain private between both of you."
+        trust_trap = "The unspoken trap is testing whether your partner can guess what is wrong; the antidote is stating your emotional need in one calm sentence before resentment builds."
+
+        ds = data.get("dasha_summary", {})
+        md_lord = ds.get("md", "-")
+        ad_lord = ds.get("ad", "-")
+        current_chapter_headline = f"Operating under Mahadasha {md_lord} and Antardasha {ad_lord}: A Season of Internal Calibration and Deepening Emotional Readiness"
+
+        timing_windows = {
+            "current_chapter_headline": current_chapter_headline,
+            "next_0_6m": {
+                "period": "Next 0 to 6 Months",
+                "phase_title": "Internal Groundwork & Standard Setting",
+                "if_opening_to_love": "Focus on mutual value alignment and shared projects rather than rushed declarations.",
+                "if_in_committed_bond": "Establish simple daily connecting rituals and clarify shared household goals.",
+                "caution": "Avoid making major long-term relationship decisions during moments of high professional fatigue."
+            },
+            "months_6_18": {
+                "period": "Months 6 to 18",
+                "phase_title": "Active Deepening & Collaborative Milestones",
+                "if_opening_to_love": "Favorable window for meeting grounded prospects through professional, cultural, or community networks.",
+                "if_in_committed_bond": "High-potential cycle for collaborative investments, travel, or deepening domestic security.",
+                "caution": "Do not let extended family expectations override your core partnership agreement."
+            },
+            "year_2_ahead": {
+                "period": "Year 2 Ahead",
+                "phase_title": "Mature Companionship & Domestic Harmony",
+                "if_opening_to_love": "Mature relationship timing where shared horizons and emotional readiness align naturally.",
+                "if_in_committed_bond": "Consolidation cycle characterized by mutual ease, steady companionship, and shared achievements.",
+                "caution": "Avoid complacency; continue investing in playful romance and intentional quality time."
+            }
+        }
+
+        rules = {
+            "best_habit": "Closing each day with five minutes of undivided attention without screens or logistical talk.",
+            "habit_to_unlearn": "Assuming silence means disapproval; asking directly instead of building internal narratives.",
+            "hard_conversation_mantra": "'We are on the same team solving this problem together, not opposing each other.'"
+        }
+
+        return {
+            "relational_archetype": relational_archetype,
+            "natural_karaka": rel_karaka,
+            "darakaraka": {
+                "planet": dk_graha,
+                "d1_sign": dk_d1_sign,
+                "d1_house": dk_d1_h,
+                "d1_dignity": dk_d1_dig,
+                "d9_sign": dk_d9_sign,
+                "d9_house": dk_d9_h,
+                "d9_dignity": dk_d9_dig,
+            },
+            "attachment_wiring": {
+                "emotional_safety_need": safety_need,
+                "devotion_language": devotion_lang,
+                "space_ratio": space_ratio,
+                "sunday_kitchen_test": sunday_kitchen,
+                "suffocation_trigger": suffocation_trigger,
+            },
+            "chemistry_vs_permanence": {
+                "initial_spark": initial_spark,
+                "sustainable_anchor": sustainable_anchor,
+                "attraction_bridge": attraction_bridge,
+            },
+            "partner_blueprint": {
+                "character_presence": char_presence,
+                "meeting_context": meeting_ctx,
+                "complementary_mirror": comp_mirror,
+                "green_flags": green_flags,
+                "red_flags": red_flags,
+                "trajectory_d1_to_d9": trajectory,
+            },
+            "union_architecture": {
+                "recommended_structure": rec_struct,
+                "strategic_rationale": rationale,
+                "ideal_daily_rhythm": rhythm,
+                "commitment_guardrail": guardrail,
+                "scores": {
+                    "heart_and_mind": t1_score,
+                    "rooted_pillars": t2_score,
+                    "high_autonomy": t3_score,
+                }
+            },
+            "conflict_and_intimacy": {
+                "stress_trigger": stress_trigger,
+                "defense_wall": defense_wall,
+                "repair_reset": repair_reset,
+                "shared_boundaries": shared_boundaries,
+                "trust_trap_and_antidote": trust_trap,
+            },
+            "timing_weather_and_windows": timing_windows,
+            "three_practical_rules": rules,
+        }
+
+    @classmethod
+    def build_relational_ground_truth(cls, data: Dict[str, Any]) -> str:
+        """Formats the computed relational blueprint into an unambiguous ground-truth block for LLM synthesis."""
+        prof = cls.compute_relational_blueprint(data)
+        wiring = prof["attachment_wiring"]
+        chem = prof["chemistry_vs_permanence"]
+        partner = prof["partner_blueprint"]
+        union = prof["union_architecture"]
+        conflict = prof["conflict_and_intimacy"]
+        timing = prof["timing_weather_and_windows"]
+        rules = prof["three_practical_rules"]
+
+        lines = [
+            "### COMPUTED RELATIONAL ENGINE & SACRED PARTNERSHIP GROUND TRUTH (MATHEMATICAL FACT):",
+            f"- **Relational Archetype (Immutable Identity)**: {prof['relational_archetype']}",
+            f"- **Recommended Union Structure**: {union['recommended_structure']} [Scores: Heart & Mind {union['scores']['heart_and_mind']}, Rooted Pillars {union['scores']['rooted_pillars']}, High-Autonomy {union['scores']['high_autonomy']}]",
+            f"  *Strategic Rationale*: {union['strategic_rationale']}",
+            f"  *Ideal Daily Rhythm*: {union['ideal_daily_rhythm']}",
+            f"  *Commitment Guardrail*: {union['commitment_guardrail']}",
+            f"- **Attachment & Devotion Wiring**:",
+            f"  *Emotional Safety Need*: {wiring['emotional_safety_need']}",
+            f"  *Quiet Devotion Language*: {wiring['devotion_language']}",
+            f"  *Space vs. Closeness Ratio*: {wiring['space_ratio']}",
+            f"  *Sunday Evening Kitchen Test*: {wiring['sunday_kitchen_test']}",
+            f"  *Suffocation Trigger*: {wiring['suffocation_trigger']}",
+            f"- **Chemistry vs. Permanence Paradox**:",
+            f"  *Instant Attraction Spark*: {chem['initial_spark']}",
+            f"  *Lifelong Peace Anchor*: {chem['sustainable_anchor']}",
+            f"  *The Attraction Bridge*: {chem['attraction_bridge']}",
+            f"- **Partner Blueprint (Darakaraka & 7th House)**:",
+            f"  *Character & Presence*: {partner['character_presence']}",
+            f"  *Real-World Meeting Arena*: {partner['meeting_context']}",
+            f"  *Complementary Mirror*: {partner['complementary_mirror']}",
+            f"  *Rashi-to-Navamsha Trajectory*: {partner['trajectory_d1_to_d9']}",
+            f"  *Green Lights*: {' | '.join(partner['green_flags'])}",
+            f"  *Red Flags*: {' | '.join(partner['red_flags'])}",
+            f"- **Conflict Reflex & Repair Ritual**:",
+            f"  *Stress Trigger*: {conflict['stress_trigger']}",
+            f"  *Defensive Wall*: {conflict['defense_wall']}",
+            f"  *Repair Reset Ritual*: Step 1: {conflict['repair_reset']['step_1']} | Step 2: {conflict['repair_reset']['step_2']} | Step 3: {conflict['repair_reset']['step_3']}",
+            f"  *Shared Household Boundaries*: {conflict['shared_boundaries']}",
+            f"  *#1 Unspoken Trust Trap & Antidote*: {conflict['trust_trap_and_antidote']}",
+            f"- **24-Month Relationship Timing Weather**: {timing['current_chapter_headline']}",
+            f"- **Three Practical Rules for Love**:",
+            f"  *Best Daily Habit*: {rules['best_habit']}",
+            f"  *Defensive Reflex to Unlearn*: {rules['habit_to_unlearn']}",
+            f"  *Hard-Conversation Mantra*: {rules['hard_conversation_mantra']}",
+            f"(CRITICAL MANDATE: In your JSON output, set 'relational_archetype' to '{prof['relational_archetype']}'. Set 'union_architecture.recommended_structure' to '{union['recommended_structure']}'. NEVER output generic compromises or fence-sitting. Weave the computed attraction bridge '{chem['attraction_bridge']}' into chemistry_vs_permanence.attraction_bridge and the repair ritual into conflict_and_repair.argument_cycle.three_step_repair!)",
         ]
         return "\n".join(lines)
 
@@ -971,6 +1338,9 @@ class TrinetriOrchestrator:
         # 0b. Deterministic Vocational Engine & Career Ground Truth
         sections.append(cls.build_vocational_ground_truth(data))
 
+        # 0c. Deterministic Relational Engine & Sacred Partnership Ground Truth
+        sections.append(cls.build_relational_ground_truth(data))
+
         # 1. Core Angles & Functional Nature
         lines_core = ["### Natal Baseline & Functional Roles:"]
         summary = data.get("summary", {})
@@ -1101,6 +1471,11 @@ class TrinetriOrchestrator:
 
         lines.append(f"- **Native Gender**: {gender.capitalize()}{age_str} | **Relationship Karaka**: {rel_karaka}")
         lines.append(f"- **Lagna (Ascendant)**: {asc.get('sign')} at {asc.get('degree')} (Lord: {asc.get('lord')}, Nakshatra: {asc.get('nakshatra')})")
+        asc_d9_sign = data.get("planet_details", {}).get("Ascendant (Lagna)", {}).get("d9_sign") or summary.get("ascendant", {}).get("d9_sign")
+        d9_7th_sign = summary.get("ascendant", {}).get("d9_7th_sign")
+        d9_7th_lord = summary.get("ascendant", {}).get("d9_7th_lord")
+        if asc_d9_sign:
+            lines.append(f"- **D9 Navamsha Lagna (Soul & Relational Ascendant)**: {asc_d9_sign} | **D9 7th House**: {d9_7th_sign} (Lord: {d9_7th_lord})")
         asc_d10_sign = data.get("planet_details", {}).get("Ascendant (Lagna)", {}).get("d10_sign")
         if asc_d10_sign:
             lines.append(f"- **D10 Dashamsha Lagna (Career Ascendant)**: {asc_d10_sign}")
@@ -1127,7 +1502,9 @@ class TrinetriOrchestrator:
             deg = p.get("degree")
             house = p.get("natal_house")
             d9_sign = p.get("d9_sign")
+            d9_h = p.get("d9_house", "-")
             varg = " (Vargottama)" if bool(p.get("is_vargottama")) or p.get("vargottama_status", "").startswith("Vargottama") else ""
+            pushk = " [Pushkara Navamsha]" if p.get("is_pushkara_navamsha") else ""
             d10_sign = p.get("d10_sign", "-")
             dig = p.get("dignity_label", "")
             nb = " [Neechabhanga Cancelled]" if p.get("has_neechabhanga") else ""
@@ -1135,7 +1512,7 @@ class TrinetriOrchestrator:
             str_grade = p.get("strength_grade", "-")
             func_role = p.get("functional_role", "")
             lines.append(
-                f"- **{pl_name}**: in {d1_sign} {deg} (House {house}) | D9: {d9_sign}{varg} | D10 Dashamsha: {d10_sign} | "
+                f"- **{pl_name}**: in {d1_sign} {deg} (House {house}) | D9: {d9_sign} (H{d9_h}){varg}{pushk} | D10 Dashamsha: {d10_sign} | "
                 f"Dignity: {dig}{nb} | Functional: {func_role} | Bala: {str_pct} ({str_grade})"
             )
 
@@ -1147,7 +1524,7 @@ class TrinetriOrchestrator:
         # Active Yogas
         yogas_summary = data.get("yogas_summary", {})
         live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati_phase")
-        sade_sati_str = f"Live Transit: {live_sade}" if live_sade else f"Natal: {yogas_summary.get('sade_sati_status')}"
+        sade_sati_str = f"Live Transit: {live_sade}" if live_sade else "Inactive"
         lines.append(f"\n**Vedic Yogas Summary**: Total: {yogas_summary.get('total_yogas')}, Raja: {yogas_summary.get('raja_count')}, Dhana: {yogas_summary.get('dhana_count')}")
         lines.append(f"- Sade Sati: {sade_sati_str} | Kuja Dosha: {yogas_summary.get('kuja_dosha_status')}")
         yogas_list = data.get("yogas_list", [])
@@ -1165,9 +1542,10 @@ class TrinetriOrchestrator:
         if transit_summary:
             lines.append(f"\n{transit_summary}")
 
-        # Constitutional & Vocational Ground Truth
+        # Constitutional, Vocational & Relational Ground Truth
         lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
         lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
+        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
 
         return "\n".join(lines)
 
@@ -1208,9 +1586,22 @@ class TrinetriOrchestrator:
         ds = data.get("dasha_summary", {})
         lines.append(f"\n**Active Vimshottari Dasha Activation**: MD {ds.get('md')}, AD {ds.get('ad')}, PD {ds.get('pd')}")
 
-        # Constitutional & Vocational Ground Truth
+        # KP Relational Houses Significators & Sub-Lords Audit
+        lines.append("\n**KP Stellar Relationship, Romance & Intimacy Audit:**")
+        c7 = next((c for c in cusps_table if c.get("cusp") == 7 or c.get("house") == "House 07"), None)
+        c5 = next((c for c in cusps_table if c.get("cusp") == 5 or c.get("house") == "House 05"), None)
+        c12 = next((c for c in cusps_table if c.get("cusp") == 12 or c.get("house") == "House 12"), None)
+        if c7:
+            lines.append(f"- **Cusp 7 CSL (Marriage / Long-Term Partnership)**: Sub-Lord **{c7.get('sub_lord')}** in Star of {c7.get('star_lord')} | Sign: {c7.get('sign')} {c7.get('degree')}")
+        if c5:
+            lines.append(f"- **Cusp 5 CSL (Romance, Courtship & Emotional Chemistry)**: Sub-Lord **{c5.get('sub_lord')}** | Sign: {c5.get('sign')} {c5.get('degree')}")
+        if c12:
+            lines.append(f"- **Cusp 12 CSL (Intimacy, Bedroom Harmony & Private Bond)**: Sub-Lord **{c12.get('sub_lord')}** | Sign: {c12.get('sign')} {c12.get('degree')}")
+
+        # Constitutional, Vocational & Relational Ground Truth
         lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
         lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
+        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
 
         return "\n".join(lines)
 
@@ -1235,6 +1626,11 @@ class TrinetriOrchestrator:
                 extra = f" | Karakamsha (D9): {d9_sign} | D10: {d10_sign}"
             elif code == "AmK":
                 extra = f" | D9: {d9_sign} | D10 Dashamsha: {d10_sign}"
+            elif code == "DK":
+                d9_h = pl_meta.get("d9_house", "-")
+                d9_dig = pl_meta.get("d9_dignity", "Neutral")
+                pushk = " [Pushkara]" if pl_meta.get("is_pushkara_navamsha") else ""
+                extra = f" | D9 Navamsha: {d9_sign} (H{d9_h}) [{d9_dig}]{pushk}"
             lines.append(f"- **{role} ({code})**: {pl_name} ({k.get('sign')} {k.get('degree')}){extra}")
 
         # 12 Arudha Padas
@@ -1246,6 +1642,33 @@ class TrinetriOrchestrator:
             house_str = ap.get("house") or f"House {ap.get('house_from_lagna')}"
             lines.append(f"- **{pada_name}**: {ap.get('sign')} ({house_str}){ex}")
 
+        # Dedicated Upapada & Relational Padas Analysis
+        ul_item = next((p for p in padas if p.get("pada_name") in ("UL", "UL (A12)") or p.get("house_number") == 12), None)
+        al_item = next((p for p in padas if p.get("pada_name") in ("AL", "AL (A1)") or p.get("house_number") == 1), None)
+        a7_item = next((p for p in padas if p.get("pada_name") in ("A7", "A7 (Darapada)") or p.get("house_number") == 7), None)
+        if ul_item:
+            ul_sid = ul_item.get("sign_id", 12)
+            sec_ul_sid = ((ul_sid - 1 + 1) % 12) + 1
+            sec_ul_lord = ZODIAC_SIGNS[sec_ul_sid]["lord"].value
+            sec_ul_name = ZODIAC_SIGNS[sec_ul_sid]["sanskrit_name"]
+
+            pl_sec_ul = [p.get("planet") for p in data.get("planets_table", []) if p.get("sign_id") == sec_ul_sid and "Ascendant" not in p.get("planet", "")]
+            sec_ul_occ = ", ".join(pl_sec_ul) if pl_sec_ul else "Vacant"
+
+            lines.append("\n**Jaimini Upapada Lagna (UL) & Sacred Partnership Pillars:**")
+            lines.append(f"- **Upapada Lagna (UL)**: {ul_item.get('sign')} (Lord: {ul_item.get('sign_lord')}) in {ul_item.get('house')}")
+            lines.append(f"- **2nd from Upapada (Sustenance of Marriage)**: {sec_ul_name} (Lord: {sec_ul_lord}) | Occupants: {sec_ul_occ}")
+
+            if al_item:
+                ul_h = ul_item.get("final_house") or ul_item.get("house_from_lagna", 12)
+                al_h = al_item.get("final_house") or al_item.get("house_from_lagna", 1)
+                ax = ((ul_h - al_h) % 12) + 1
+                ax_desc = "Harmonious mutual support (Kendra/Trikona/3/11)" if ax in (1, 4, 7, 10, 5, 9, 3, 11) else "Adjustment axis (6/8 or 2/12) requiring conscious separation of public status and domestic life"
+                lines.append(f"- **AL-UL Axis**: {ax} houses apart -> {ax_desc}")
+
+            if a7_item:
+                lines.append(f"- **Darapada (A7 - Physical Magnetism)**: {a7_item.get('sign')} in {a7_item.get('house')} vs. **Upapada (UL - Soul Commitment)**: {ul_item.get('sign')}")
+
         # Chara Dasha
         cs = data.get("chara_dasha_summary", {})
         if cs:
@@ -1254,9 +1677,10 @@ class TrinetriOrchestrator:
             lines.append(f"- **Current Mahadasha**: {cs.get('active_md')} (Lord: {cs.get('active_md_lord')}) -> Dates: {cs.get('md_range')}")
             lines.append(f"- **Active Antardasha**: {cs.get('active_ad')} (Lord: {cs.get('active_ad_lord')}) -> Dates: {cs.get('ad_range')}")
 
-        # Constitutional & Vocational Ground Truth
+        # Constitutional, Vocational & Relational Ground Truth
         lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
         lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
+        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
 
         return "\n".join(lines)
 
@@ -1327,6 +1751,10 @@ class TrinetriOrchestrator:
             p_sys = EYE_1_PARASHARI_CAREER_SYSTEM_PROMPT
             kp_sys = EYE_2_KP_CAREER_SYSTEM_PROMPT
             j_sys = EYE_3_JAIMINI_CAREER_SYSTEM_PROMPT
+        elif pillar == "relationships":
+            p_sys = EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT
+            kp_sys = EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT
+            j_sys = EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT
         else:
             p_sys = EYE_1_PARASHARI_SYSTEM_PROMPT
             kp_sys = EYE_2_KP_SYSTEM_PROMPT
@@ -1369,6 +1797,8 @@ class TrinetriOrchestrator:
         """Calculates deterministic mathematical confluence (0-100%) across Parashara, KP, and Jaimini."""
         # 1. Parashari Score (0-100)
         p_score = 68.0
+        cusps = data.get("cusps_table", [])
+        karakas = data.get("chara_karakas_7", [])
         func = data.get("functional_nature", {})
         yogas = data.get("yogas_summary", {})
         ds = data.get("dasha_summary", {})
@@ -1387,55 +1817,153 @@ class TrinetriOrchestrator:
         p_score += min(raja_cnt * 3.0 + dhana_cnt * 2.0, 15.0)
 
         live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati_phase", "")
-        if live_sade:
-            if live_sade not in ("Inactive", "Inactive (Clear)", "No", "None", "") and "Not Active" not in live_sade:
-                p_score -= 8.0
-        elif yogas.get("sade_sati_status") not in ("Inactive", "Inactive (Clear)", "No", "None", "", None):
+        if live_sade and live_sade not in ("Inactive", "Inactive (Clear)", "No", "None", "") and "Not Active" not in live_sade:
             p_score -= 8.0
 
         if pillar == "relationships":
+            # 1. Parashari Score (40%) - Evaluates 7th Lord D1 & D9, Natural Karakas, H7 SAV, Kuja Dosha & cancellations
+            p_rel = 66.0
+            asc_sid = next((p.get("sign_id", 1) for p in data.get("planets_table", []) if "Ascendant" in p.get("planet", "")), 1)
+            s7_id = ((asc_sid - 1 + 6) % 12) + 1
+            s7_lord = ZODIAC_SIGNS[s7_id]["lord"].value
+            l7_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == s7_lord), None)
+            if l7_planet:
+                if l7_planet.get("is_exalted") or "Exalted" in l7_planet.get("dignity_label", ""):
+                    p_rel += 8.0
+                elif l7_planet.get("is_own_sign") or "Own" in l7_planet.get("dignity_label", ""):
+                    p_rel += 5.0
+                elif (l7_planet.get("is_debilitated") or "Debilitated" in l7_planet.get("dignity_label", "")) and not l7_planet.get("has_neechabhanga"):
+                    p_rel -= 8.0
+
+                d9_dig = l7_planet.get("d9_dignity", "")
+                if "Exalted" in d9_dig:
+                    p_rel += 6.0
+                elif "Own" in d9_dig:
+                    p_rel += 4.0
+                elif "Debilitated" in d9_dig:
+                    p_rel -= 6.0
+
             gender = (data.get("gender") or data.get("summary", {}).get("gender") or "male").lower()
-            rel_graha = "Venus" if gender == "male" else ("Jupiter" if gender == "female" else None)
-            if rel_graha:
-                pl_obj = next((p for p in data.get("planets_table", []) if p.get("planet") == rel_graha), None)
+            rel_grahas = ["Venus"] if gender == "male" else (["Jupiter", "Mars"] if gender == "female" else ["Venus", "Jupiter"])
+            for rg in rel_grahas:
+                pl_obj = next((p for p in data.get("planets_table", []) if p.get("planet") == rg), None)
                 if pl_obj:
-                    if pl_obj.get("is_exalted") or pl_obj.get("is_own_sign") or pl_obj.get("is_moolatrikona") or "Exalted" in pl_obj.get("dignity_label", "") or "Own" in pl_obj.get("dignity_label", ""):
-                        p_score += 8.0
+                    if pl_obj.get("is_exalted") or "Exalted" in pl_obj.get("dignity_label", "") or "Own" in pl_obj.get("dignity_label", ""):
+                        p_rel += 4.0
                     elif (pl_obj.get("is_debilitated") or "Debilitated" in pl_obj.get("dignity_label", "")) and not pl_obj.get("has_neechabhanga"):
-                        p_score -= 8.0
+                        p_rel -= 5.0
+                    if pl_obj.get("is_pushkara_navamsha"):
+                        p_rel += 4.0
+                    if pl_obj.get("is_combust"):
+                        p_rel -= 4.0
 
-        p_score = max(35.0, min(95.0, p_score))
+            sav_list = data.get("ashtakavarga", {}).get("sarvashtakavarga", [])
+            sav_h7 = next((s.get("total_bindus", 28) for s in sav_list if s.get("house_from_lagna") == 7), 28)
+            if sav_h7 >= 30:
+                p_rel += 6.0
+            elif sav_h7 < 25:
+                p_rel -= 5.0
 
-        # 2. KP Score (0-100)
-        kp_score = 70.0
-        cusps = data.get("cusps_table", [])
-        target_cusp_num = 10 if pillar == "career" else (7 if pillar == "relationships" else 1)
-        target_cusp = next((c for c in cusps if c.get("cusp") == target_cusp_num or c.get("house") == f"House {target_cusp_num:02d}"), None)
-        if target_cusp:
-            csl = target_cusp.get("sub_lord", "")
-            csl_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == csl), None)
-            if csl_planet:
-                str_pct = csl_planet.get("strength_score", 60.0)
-                if isinstance(str_pct, (int, float)):
-                    kp_score = 45.0 + (str_pct * 0.45)
+            kuja_status = yogas.get("kuja_dosha_status", "")
+            if kuja_status and not any(tok in kuja_status.lower() for tok in ("absent", "cancelled", "none", "inactive")):
+                p_rel -= 5.0
 
-        kp_score = max(35.0, min(95.0, kp_score))
+            if l7_planet and md_lord == s7_lord:
+                p_rel += 8.0
 
-        # 3. Jaimini Score (0-100)
-        j_score = 68.0
-        karakas = data.get("chara_karakas_7", [])
-        target_karaka_code = "AmK" if pillar == "career" else ("DK" if pillar == "relationships" else "AK")
-        k_entry = next((k for k in karakas if (k.get("code") or k.get("karaka")) == target_karaka_code), None)
-        if k_entry:
-            k_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == k_entry.get("planet")), None)
-            if k_planet:
-                h = k_planet.get("natal_house", 1)
-                if h in (1, 4, 7, 10, 5, 9, 11):
-                    j_score += 12.0
-                elif h in (6, 8, 12):
-                    j_score -= 10.0
+            p_score = max(35.0, min(95.0, p_rel))
 
-        j_score = max(35.0, min(95.0, j_score))
+            # 2. KP Score (30%) - Evaluates Cusp 7 CSL {2, 7, 11} vs {1, 6, 10, 8}
+            kp_rel = 65.0
+            c7 = next((c for c in cusps if c.get("cusp") == 7 or c.get("house") == "House 07"), None)
+            if c7:
+                csl_name = c7.get("sub_lord", "")
+                csl_p = next((p for p in data.get("planets_table", []) if p.get("planet") == csl_name), None)
+                if csl_p:
+                    signif_houses = set()
+                    for sig_key in ("sig_a", "sig_b", "sig_c", "sig_d"):
+                        raw_str = csl_p.get(sig_key, "")
+                        for h_token in raw_str.split(","):
+                            h_token = h_token.strip()
+                            if h_token.isdigit():
+                                signif_houses.add(int(h_token))
+
+                    union_hits = len(signif_houses.intersection({2, 5, 7, 11}))
+                    friction_hits = len(signif_houses.intersection({1, 6, 10, 8}))
+                    if union_hits >= 2:
+                        kp_rel += min(union_hits * 5.0, 15.0)
+                    elif union_hits == 1:
+                        kp_rel += 5.0
+                    if friction_hits >= 2:
+                        kp_rel -= min(friction_hits * 4.0, 10.0)
+                    elif friction_hits == 1:
+                        kp_rel -= 4.0
+
+            kp_score = max(35.0, min(95.0, kp_rel))
+
+            # 3. Jaimini Score (30%) - Evaluates DK (D1 & D9), UL, 2nd from UL, and AL-UL axis
+            j_rel = 65.0
+            dk_k = next((k for k in karakas if (k.get("code") or k.get("karaka")) == "DK"), None)
+            if dk_k:
+                dk_p = next((p for p in data.get("planets_table", []) if p.get("planet") == dk_k.get("planet")), None)
+                if dk_p:
+                    h = dk_p.get("natal_house", 1)
+                    if h in (1, 4, 7, 10, 5, 9, 11):
+                        j_rel += 10.0
+                    elif h in (6, 8, 12):
+                        j_rel -= 8.0
+                    d9_d = dk_p.get("d9_dignity", "")
+                    if "Exalted" in d9_d or "Own" in d9_d:
+                        j_rel += 6.0
+                    elif "Debilitated" in d9_d:
+                        j_rel -= 6.0
+                    if dk_p.get("is_pushkara_navamsha"):
+                        j_rel += 5.0
+
+            padas_list = data.get("arudha_padas", [])
+            ul_it = next((p for p in padas_list if p.get("pada_name") in ("UL", "UL (A12)") or p.get("house_number") == 12), None)
+            al_it = next((p for p in padas_list if p.get("pada_name") in ("AL", "AL (A1)") or p.get("house_number") == 1), None)
+            if ul_it and al_it:
+                ul_h = ul_it.get("final_house") or ul_it.get("house_from_lagna", 12)
+                al_h = al_it.get("final_house") or al_it.get("house_from_lagna", 1)
+                ax = ((ul_h - al_h) % 12) + 1
+                if ax in (1, 4, 7, 10, 5, 9, 3, 11):
+                    j_rel += 6.0
+                else:
+                    j_rel -= 6.0
+
+            j_score = max(35.0, min(95.0, j_rel))
+        else:
+            p_score = max(35.0, min(95.0, p_score))
+
+            # 2. KP Score (0-100)
+            kp_score = 70.0
+            target_cusp_num = 10 if pillar == "career" else 1
+            target_cusp = next((c for c in cusps if c.get("cusp") == target_cusp_num or c.get("house") == f"House {target_cusp_num:02d}"), None)
+            if target_cusp:
+                csl = target_cusp.get("sub_lord", "")
+                csl_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == csl), None)
+                if csl_planet:
+                    str_pct = csl_planet.get("strength_score", 60.0)
+                    if isinstance(str_pct, (int, float)):
+                        kp_score = 45.0 + (str_pct * 0.45)
+
+            kp_score = max(35.0, min(95.0, kp_score))
+
+            # 3. Jaimini Score (0-100)
+            j_score = 68.0
+            target_karaka_code = "AmK" if pillar == "career" else "AK"
+            k_entry = next((k for k in karakas if (k.get("code") or k.get("karaka")) == target_karaka_code), None)
+            if k_entry:
+                k_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == k_entry.get("planet")), None)
+                if k_planet:
+                    h = k_planet.get("natal_house", 1)
+                    if h in (1, 4, 7, 10, 5, 9, 11):
+                        j_score += 12.0
+                    elif h in (6, 8, 12):
+                        j_score -= 10.0
+
+            j_score = max(35.0, min(95.0, j_score))
 
         total_score = int(round((p_score * 0.4) + (kp_score * 0.3) + (j_score * 0.3)))
         total_score = max(40, min(98, total_score))
@@ -1509,6 +2037,8 @@ class TrinetriOrchestrator:
             if pillar == "comprehensive"
             else CRAFT_WEALTH_CALLING_SYSTEM_PROMPT
             if pillar == "career"
+            else LOVE_PARTNERSHIP_SYSTEM_PROMPT
+            if pillar == "relationships"
             else MAHA_SYNTHESIZER_SYSTEM_PROMPT
         )
 

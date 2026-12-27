@@ -71,6 +71,10 @@ def test_calculate_endpoint_default():
     assert len(data["chara_karakas_7"]) == 7
     assert len(data["chara_karakas_8"]) == 8
     assert len(data["arudha_padas"]) == 12
+    for ap in data["arudha_padas"]:
+        assert "sign_id" in ap and 1 <= ap["sign_id"] <= 12
+        assert "house_number" in ap and 1 <= ap["house_number"] <= 12
+        assert "final_house" in ap and 1 <= ap["final_house"] <= 12
     assert len(data["mahadashas"]) == 9
     assert "dasha_summary" in data
     assert "current_pratyantardashas" in data["dasha_summary"]
@@ -1230,5 +1234,84 @@ def test_zero_pii_and_three_tier_vimshottari_timeline():
     assert "**Macro Era Horizon (Mahadasha Eras):**" in gt_matrix
     assert "**Seasonal Strategic Timeline: Antardashas" in gt_matrix
     assert "**Tactical Micro-Dial: Pratyantardasha (PD) Timeline" in gt_matrix
+
+
+def test_love_intimacy_partnership_deck_and_prompts():
+    """Validates Pillar 3 Love, Intimacy & Sacred Partnership prompts, valid RFC 8259 JSON, and frontend markers."""
+    import re
+    import json
+    from prompts.synthesizer_prompt import LOVE_PARTNERSHIP_SYSTEM_PROMPT
+    from prompts.parashari_prompt import EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT
+    from prompts.kp_prompt import EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT
+    from prompts.jaimini_prompt import EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT
+
+    prompts = {
+        "synthesizer_relationships": LOVE_PARTNERSHIP_SYSTEM_PROMPT,
+        "parashari_relationships": EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT,
+        "kp_relationships": EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT,
+        "jaimini_relationships": EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT,
+    }
+
+    # Regex to test for emojis
+    emoji_pattern = re.compile(
+        r"[\U00010000-\U0010ffff]|[\u2600-\u27ff]|[\u2300-\u23ff]|[\u2b50-\u2b55]"
+    )
+
+    for name, p_text in prompts.items():
+        # 1. Zero emojis
+        assert not emoji_pattern.search(p_text), f"Found emoji in {name}"
+
+        # 2. Extract JSON code block
+        match = re.search(r"```json\s*(\{.*?\})\s*```", p_text, re.DOTALL)
+        assert match, f"Missing JSON block in {name}"
+        raw_json = match.group(1)
+
+        # 3. No inline // comments
+        assert "//" not in raw_json, f"Found illegal // comment inside {name} JSON schema"
+
+        # 4. Clean placeholders and ensure valid RFC 8259 JSON parsing
+        # Replace <...> placeholders with dummy strings/numbers
+        cleaned = re.sub(r"<integer[^>]*>", "85", raw_json)
+        cleaned = re.sub(r"<[^>]+>", "sample", cleaned)
+        try:
+            parsed = json.loads(cleaned)
+            assert isinstance(parsed, dict), f"{name} parsed is not a dict"
+        except Exception as e:
+            pytest.fail(f"Failed to parse cleaned JSON schema for {name}: {e}\nCleaned JSON:\n{cleaned}")
+
+    # 5. Frontend index.html verification
+    resp_html = client.get("/")
+    assert resp_html.status_code == 200
+    html = resp_html.text
+    assert "Love, Intimacy &amp; Sacred Partnership" in html or "Love, Intimacy & Sacred Partnership" in html
+    assert "data-pillar=\"relationships\"" in html
+
+    # 6. Frontend app.js verification
+    resp_js = client.get("/static/js/app.js")
+    assert resp_js.status_code == 200
+    js = resp_js.text
+    assert "renderRelationshipsDeck" in js
+    assert "buildMarkdownFromRelationships" in js
+    assert "scrollToRelSection" in js
+    assert "RELATIONSHIPS_SCHOOL_METRIC_CONFIGS" in js
+    assert "Assembling Love, Intimacy & Sacred Partnership Blueprint" in js
+    for metric_key in (
+        "seventh_house_and_lord",
+        "d9_navamsha_soul_bond",
+        "karaka_and_kuja_balance",
+        "relationship_dasha_season",
+    ):
+        assert metric_key in js, f"Missing Parashari relationships metric key '{metric_key}' in app.js"
+
+    # 7. Frontend style.css verification
+    resp_css = client.get("/static/css/style.css")
+    assert resp_css.status_code == 200
+    css = resp_css.text
+    assert ".rel-container" in css
+    assert ".rel-hero-card" in css
+    assert ".rel-polarity-grid" in css
+    assert ".rel-timing-grid" in css
+    assert ".rel-dilemma-card" in css
+
 
 

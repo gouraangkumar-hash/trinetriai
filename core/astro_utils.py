@@ -137,3 +137,25 @@ def angular_distance(lon1: float, lon2: float) -> float:
     """
     diff = abs(normalize_degrees(lon1) - normalize_degrees(lon2)) % 360.0
     return 360.0 - diff if diff > 180.0 else diff
+
+
+def is_pushkara_navamsha(sign_id: int, intra_sign_deg: float) -> bool:
+    """Determines whether a degree placement falls within a canonical Pushkara Navamsha (3°20' arc).
+
+    Canonical 24 Pushkara Navamshas across the zodiac:
+    - Fire signs (Aries 1, Leo 5, Sagittarius 9): 7th (index 6) & 9th (index 8) Navamshas.
+    - Earth signs (Taurus 2, Virgo 6, Capricorn 10): 3rd (index 2) & 5th (index 4) Navamshas.
+    - Air signs (Gemini 3, Libra 7, Aquarius 11): 6th (index 5) & 8th (index 7) Navamshas.
+    - Water signs (Cancer 4, Scorpio 8, Pisces 12): 1st (index 0) & 3rd (index 2) Navamshas.
+    """
+    step = 30.0 / 9.0
+    part = min(int(intra_sign_deg / step), 8)
+    if sign_id in (1, 5, 9):
+        return part in (6, 8)
+    elif sign_id in (2, 6, 10):
+        return part in (2, 4)
+    elif sign_id in (3, 7, 11):
+        return part in (5, 7)
+    elif sign_id in (4, 8, 12):
+        return part in (0, 2)
+    return False

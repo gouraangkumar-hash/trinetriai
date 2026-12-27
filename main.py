@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from core.astro_utils import decimal_to_dms
+from core.astro_utils import decimal_to_dms, is_pushkara_navamsha
 from core.constants import (
     AyanamshaType,
     HouseSystemType,
@@ -46,7 +46,12 @@ from engines.parashari import (
     VargaType,
     VimshottariDashaEngine,
 )
-from engines.dignity import DignityEngine
+from engines.dignity import (
+    DignityEngine,
+    EXALTATION_SIGNS,
+    DEBILITATION_SIGNS,
+    OWN_SIGNS,
+)
 from engines.friendships import FriendshipEngine
 from engines.yogas import YogaDetectorEngine
 from engines.functional import FunctionalNatureEngine
@@ -432,6 +437,7 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
     karakas_7 = JaiminiEngine.calculate_chara_karakas(chart, scheme=7)
     karakas_8 = JaiminiEngine.calculate_chara_karakas(chart, scheme=8)
     arudhas = JaiminiEngine.calculate_arudha_padas(chart)
+    rashi_drishti = JaiminiEngine.calculate_rashi_drishti(chart)
 
     # Resolve target evaluation datetime for Dashas & Transits (defaults to current UTC)
     target_dt = _parse_target_datetime(req.target_date)
@@ -493,12 +499,39 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
     moon_sign_name = moon_pos.sign.english_name if req.sign_mode == "english" else moon_pos.sign.sanskrit_name
     sun_sign_name = sun_pos.sign.english_name if req.sign_mode == "english" else sun_pos.sign.sanskrit_name
 
+    # Ascendant D9 and D10 placements
+    asc_kp = KPEngine.resolve_kp_sub(chart.angles.ascendant)
+    asc_d9 = VargaChartEngine.calculate_point_varga(
+        longitude=chart.angles.ascendant,
+        varga=VargaType.D9,
+        is_ascendant=True,
+    )
+    is_asc_vargottama = bool(asc_sign.id == asc_d9.sign_id)
+    asc_d9_sign_name = ZODIAC_SIGNS[asc_d9.sign_id]["english_name"] if req.sign_mode == "english" else asc_d9.sign_name
+    asc_vargottama_status = f"Vargottama (D1 & D9 in {asc_sign_name})" if is_asc_vargottama else f"No (D9 in {asc_d9_sign_name})"
+
+    asc_d10 = VargaChartEngine.calculate_point_varga(
+        longitude=chart.angles.ascendant,
+        varga=VargaType.D10,
+        is_ascendant=True,
+    )
+    asc_d10_sign_name = ZODIAC_SIGNS[asc_d10.sign_id]["english_name"] if req.sign_mode == "english" else asc_d10.sign_name
+
+    d9_7th_sign_id = ((asc_d9.sign_id - 1 + 6) % 12) + 1
+    d9_7th_info = ZODIAC_SIGNS[d9_7th_sign_id]
+    d9_7th_name = d9_7th_info["english_name"] if req.sign_mode == "english" else d9_7th_info["sanskrit_name"]
+    d9_7th_lord = d9_7th_info["lord"].value
+
     summary = {
         "ascendant": {
             "sign": asc_sign_name,
             "degree": asc_sign.dms.formatted,
             "nakshatra": f"{asc_nak.sanskrit_name} (Pada {asc_nak.pada})",
             "lord": asc_sign.lord.value,
+            "d9_sign": asc_d9_sign_name,
+            "d9_house": 1,
+            "d9_7th_sign": d9_7th_name,
+            "d9_7th_lord": d9_7th_lord,
         },
         "moon": {
             "sign": moon_sign_name,
@@ -570,6 +603,16 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
         is_vargottama = bool(p_pos.sign.id == d9_placement.sign_id)
         d9_sign_name = ZODIAC_SIGNS[d9_placement.sign_id]["english_name"] if req.sign_mode == "english" else d9_placement.sign_name
         vargottama_status = f"Vargottama (D1 & D9 in {s_name})" if is_vargottama else f"No (D9 in {d9_sign_name})"
+        d9_house_num = ((d9_placement.sign_id - asc_d9.sign_id) % 12) + 1
+        if d9_placement.sign_id == EXALTATION_SIGNS.get(p_name):
+            d9_dignity_label = "Exalted"
+        elif d9_placement.sign_id == DEBILITATION_SIGNS.get(p_name):
+            d9_dignity_label = "Debilitated"
+        elif d9_placement.sign_id in OWN_SIGNS.get(p_name, []):
+            d9_dignity_label = "Own Sign"
+        else:
+            d9_dignity_label = "Neutral"
+        is_pushkara = is_pushkara_navamsha(p_pos.sign.id, intra_deg)
 
         d10_placement = VargaChartEngine.calculate_point_varga(
             longitude=p_pos.longitude,
@@ -626,6 +669,9 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
             "vargottama_status": vargottama_status,
             "d9_sign": d9_sign_name,
             "d9_degree": d9_placement.dms.formatted,
+            "d9_house": d9_house_num,
+            "d9_dignity": d9_dignity_label,
+            "is_pushkara_navamsha": is_pushkara,
             "d10_sign": d10_sign_name,
             "d10_degree": d10_placement.dms.formatted,
             "natal_house": natal_house,
@@ -651,24 +697,6 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
         }
         planets_table.append(p_dict)
         planet_details[p_name.value] = p_dict
-
-    # Calculate Ascendant KP sub-lords, D9 and D10 placement
-    asc_kp = KPEngine.resolve_kp_sub(chart.angles.ascendant)
-    asc_d9 = VargaChartEngine.calculate_point_varga(
-        longitude=chart.angles.ascendant,
-        varga=VargaType.D9,
-        is_ascendant=True,
-    )
-    is_asc_vargottama = bool(asc_sign.id == asc_d9.sign_id)
-    asc_d9_sign_name = ZODIAC_SIGNS[asc_d9.sign_id]["english_name"] if req.sign_mode == "english" else asc_d9.sign_name
-    asc_vargottama_status = f"Vargottama (D1 & D9 in {asc_sign_name})" if is_asc_vargottama else f"No (D9 in {asc_d9_sign_name})"
-
-    asc_d10 = VargaChartEngine.calculate_point_varga(
-        longitude=chart.angles.ascendant,
-        varga=VargaType.D10,
-        is_ascendant=True,
-    )
-    asc_d10_sign_name = ZODIAC_SIGNS[asc_d10.sign_id]["english_name"] if req.sign_mode == "english" else asc_d10.sign_name
 
     asc_dict = {
         "planet": "Ascendant (Lagna)",
@@ -702,6 +730,9 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
         "vargottama_status": asc_vargottama_status,
         "d9_sign": asc_d9_sign_name,
         "d9_degree": asc_d9.dms.formatted,
+        "d9_house": 1,
+        "d9_dignity": "Neutral",
+        "is_pushkara_navamsha": is_pushkara_navamsha(asc_sign.id, chart.angles.ascendant % 30.0),
         "d10_sign": asc_d10_sign_name,
         "d10_degree": asc_d10.dms.formatted,
         "natal_house": 1,
@@ -794,7 +825,10 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
             "pada_name": item.pada_name,
             "pada": item.pada_name,
             "house": f"House {item.final_house}",
+            "house_number": item.house_number,
             "house_from_lagna": item.final_house,
+            "final_house": item.final_house,
+            "sign_id": item.sign_id,
             "sign": ZODIAC_SIGNS[item.sign_id]["english_name"] if req.sign_mode == "english" else item.sign_name,
             "sign_lord": item.sign_lord.value,
             "exception": "10-House Shift" if item.is_exception_applied else "Standard",
@@ -993,6 +1027,7 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
         "chara_karakas_7": chara_karakas_7,
         "chara_karakas_8": chara_karakas_8,
         "arudha_padas": arudha_padas,
+        "rashi_drishti": rashi_drishti.model_dump(),
         "chara_dasha_summary": chara_dasha_summary,
         "chara_dasha_periods": chara_dasha_periods,
         "dasha_summary": dasha_summary,

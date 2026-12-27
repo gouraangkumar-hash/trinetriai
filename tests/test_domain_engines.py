@@ -264,6 +264,9 @@ class TestJaiminiEngine:
             seventh = ((h - 1 + 6) % 12) + 1
             assert pada.final_house != h
             assert pada.final_house != seventh
+            assert 1 <= pada.sign_id <= 12
+            assert 1 <= pada.final_house <= 12
+            assert pada.sign_lord is not None
 
         # AL (Arudha Lagna) and UL (Upapada Lagna) must be defined
         assert result.arudha_lagna.pada_name == "AL (A1)"
@@ -877,6 +880,30 @@ class TestDignityEngine:
         assert rep_merc.dignity == DignityState.EXALTED
         assert rep_merc.dignity_short == "Ex"
 
+    def test_rahu_ketu_dignity_standardization(self) -> None:
+        """Validates Rahu and Ketu Parashari/Jaimini standardization:
+        - Rahu Exalted in Taurus (2), Debilitated in Scorpio (8), Own in Aquarius (11).
+        - Ketu Exalted in Scorpio (8), Debilitated in Taurus (2), Own in Pisces (12).
+        """
+        from engines.dignity import DignityEngine, DignityState
+        from core.constants import PlanetEnum
+
+        # Rahu
+        r_ex = DignityEngine.evaluate_planet_dignity(PlanetEnum.RAHU, 2, "Vrishabha", 15.0)
+        assert r_ex.is_exalted is True and r_ex.dignity == DignityState.EXALTED
+        r_deb = DignityEngine.evaluate_planet_dignity(PlanetEnum.RAHU, 8, "Vrishchika", 15.0)
+        assert r_deb.is_debilitated is True and r_deb.dignity == DignityState.DEBILITATED
+        r_own = DignityEngine.evaluate_planet_dignity(PlanetEnum.RAHU, 11, "Kumbha", 15.0)
+        assert r_own.is_own_sign is True and r_own.dignity == DignityState.OWN_SIGN
+
+        # Ketu
+        k_ex = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 8, "Vrishchika", 15.0)
+        assert k_ex.is_exalted is True and k_ex.dignity == DignityState.EXALTED
+        k_deb = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 2, "Vrishabha", 15.0)
+        assert k_deb.is_debilitated is True and k_deb.dignity == DignityState.DEBILITATED
+        k_own = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 12, "Meena", 15.0)
+        assert k_own.is_own_sign is True and k_own.dignity == DignityState.OWN_SIGN
+
     def test_naisargika_maitri_canonical_rules(self) -> None:
         """Validates canonical BPHS Chapter 3 natural friendships rules."""
         from engines.friendships import FriendshipEngine
@@ -1332,6 +1359,168 @@ class TestTrinetriOrchestratorVocationalBlueprint:
         assert "NEVER output 'Hybrid Path'" in gt_text
         assert f"- **Enterprise vs. Employment Verdict**: {v_blueprint['recommended_path']}" in gt_text
         assert "None" not in gt_text
+
+
+class TestTrinetriOrchestratorRelationalBlueprint:
+    """Verifies deterministic relational engine, Pushkara Navamsha, and zero banned words."""
+
+    def test_canonical_24_pushkara_navamshas(self):
+        """Verifies exactly 24 canonical Pushkara Navamshas across 108 zodiacal padas."""
+        from core.astro_utils import is_pushkara_navamsha
+
+        pushkara_count = 0
+        for sign in range(1, 13):
+            for pada in range(9):
+                deg = pada * 3.3333333333333335 + 1.5
+                if is_pushkara_navamsha(sign, deg):
+                    pushkara_count += 1
+
+        assert pushkara_count == 24
+
+        # Test specific known canonical degrees
+        # Fire signs (1, 5, 9): pada 7 (20°-23°20') and pada 9 (26°40'-30°)
+        assert is_pushkara_navamsha(1, 21.0) is True
+        assert is_pushkara_navamsha(1, 28.0) is True
+        assert is_pushkara_navamsha(1, 5.0) is False
+
+        # Earth signs (2, 6, 10): pada 3 (6°40'-10°) and pada 5 (13°20'-16°40')
+        assert is_pushkara_navamsha(2, 7.5) is True
+        assert is_pushkara_navamsha(2, 14.5) is True
+        assert is_pushkara_navamsha(2, 22.0) is False
+
+        # Air signs (3, 7, 11): pada 6 (16°40'-20°) and pada 8 (23°20'-26°40')
+        assert is_pushkara_navamsha(7, 18.0) is True
+        assert is_pushkara_navamsha(7, 24.5) is True
+        assert is_pushkara_navamsha(7, 2.0) is False
+
+        # Water signs (4, 8, 12): pada 1 (0°-3°20') and pada 3 (6°40'-10°)
+        assert is_pushkara_navamsha(4, 1.5) is True
+        assert is_pushkara_navamsha(4, 8.0) is True
+        assert is_pushkara_navamsha(4, 15.0) is False
+
+    def test_compute_relational_blueprint_structure_and_vocab(self):
+        """Verifies full relational blueprint generation, zero fence-sitting, and zero banned words."""
+        import json
+        from main import _compute_chart_and_visuals, ChartCalculationRequest
+
+        banned_words = [
+            "twin flame", "divine masculine", "divine feminine", "soul contract",
+            "trauma bonding", "holding space", "energetic container", "love language protocol",
+            "attachment matrix", "emotional roi", "high-value partner", "relational bandwidth",
+            "manifesting", "divorce yoga", "cursed", "sovereignty", "sovereign",
+            "matrix", "operating console", "hybrid path",
+        ]
+
+        # Test across male and female configurations
+        for gender in ("male", "female"):
+            req = ChartCalculationRequest(gender=gender)
+            data = _compute_chart_and_visuals(req)
+            bp = TrinetriOrchestrator.compute_relational_blueprint(data)
+
+            assert "relational_archetype" in bp
+            assert "The " in bp["relational_archetype"]
+
+            # Attachment wiring
+            att = bp["attachment_wiring"]
+            assert "emotional_safety_need" in att
+            assert "devotion_language" in att
+            assert "space_ratio" in att
+            assert "sunday_kitchen_test" in att
+            assert len(att["sunday_kitchen_test"]) > 10
+
+            # Chemistry vs Permanence
+            chem = bp["chemistry_vs_permanence"]
+            assert "initial_spark" in chem
+            assert "sustainable_anchor" in chem
+            assert "attraction_bridge" in chem
+
+            # Partner Blueprint
+            partner = bp["partner_blueprint"]
+            assert "character_presence" in partner
+            assert "meeting_context" in partner
+            assert "green_flags" in partner
+            assert len(partner["green_flags"]) == 3
+            assert "red_flags" in partner
+            assert len(partner["red_flags"]) == 3
+            assert "trajectory_d1_to_d9" in partner
+
+            # Union Architecture
+            union = bp["union_architecture"]
+            assert union["recommended_structure"] in (
+                "Heart & Mind Union (Equal Intellectual & Emotional Partnership)",
+                "Rooted Values & Family Foundation (Traditional Shared-Duty & Domestic Sanctuary)",
+                "High-Autonomy Interdependent Partnership (Two Independent Lives in Deep Alignment)",
+            )
+            assert "Hybrid" not in union["recommended_structure"]
+
+            # Conflict & Intimacy
+            conflict = bp["conflict_and_intimacy"]
+            assert "stress_trigger" in conflict
+            assert "defense_wall" in conflict
+            assert "repair_reset" in conflict
+            assert "step_1" in conflict["repair_reset"]
+            assert "step_2" in conflict["repair_reset"]
+            assert "step_3" in conflict["repair_reset"]
+            assert "shared_boundaries" in conflict
+            assert "trust_trap_and_antidote" in conflict
+
+            # Timing & Horizons
+            timing = bp["timing_weather_and_windows"]
+            assert "current_chapter_headline" in timing
+            for win_key in ("next_0_6m", "months_6_18", "year_2_ahead"):
+                win = timing[win_key]
+                assert "phase_title" in win
+                assert "if_opening_to_love" in win
+                assert "if_in_committed_bond" in win
+                assert "caution" in win
+
+            # Ground truth block
+            gt = TrinetriOrchestrator.build_relational_ground_truth(data)
+            assert "COMPUTED RELATIONAL ENGINE & SACRED PARTNERSHIP GROUND TRUTH" in gt
+            assert "Relational Archetype" in gt
+            assert "Recommended Union Structure" in gt
+            assert "union_architecture.recommended_structure" in gt
+            assert "chemistry_vs_permanence.attraction_bridge" in gt
+            assert "conflict_and_repair.argument_cycle.three_step_repair" in gt
+            assert "partnership_structure.recommended_structure" not in gt
+            assert "chemistry_vs_peace.attraction_bridge" not in gt
+
+            # Check that entire serialized blueprint contains zero banned words
+            dumped_str = json.dumps(bp).lower() + " " + gt.lower()
+            for bw in banned_words:
+                assert bw not in dumped_str, f"Found banned vocabulary '{bw}' in relational blueprint/ground truth"
+
+    def test_relationship_triangulated_confluence(self):
+        """Verifies deterministic relationship confluence scoring across Parashari, KP, and Jaimini."""
+        import copy
+        from main import _compute_chart_and_visuals, ChartCalculationRequest
+
+        req = ChartCalculationRequest()
+        data = _compute_chart_and_visuals(req)
+        conf = TrinetriOrchestrator.calculate_triangulated_confluence(data, pillar="relationships")
+
+        assert 40 <= conf["score"] <= 98
+        assert conf["level"] in ("Triple Confluence", "Double Confluence", "Karmic Tension")
+        comps = conf["components"]
+        assert 35 <= comps["parashari"] <= 95
+        assert 35 <= comps["kp"] <= 95
+        assert 35 <= comps["jaimini"] <= 95
+
+        # Kuja Dosha "Absent" must not incur the active-dosha penalty
+        data_absent = copy.deepcopy(data)
+        data_absent.setdefault("yogas_summary", {})["kuja_dosha_status"] = "Absent"
+        data_cancelled = copy.deepcopy(data)
+        data_cancelled.setdefault("yogas_summary", {})["kuja_dosha_status"] = "Cancelled"
+        data_high = copy.deepcopy(data)
+        data_high.setdefault("yogas_summary", {})["kuja_dosha_status"] = "High"
+
+        p_absent = TrinetriOrchestrator.calculate_triangulated_confluence(data_absent, pillar="relationships")["components"]["parashari"]
+        p_cancelled = TrinetriOrchestrator.calculate_triangulated_confluence(data_cancelled, pillar="relationships")["components"]["parashari"]
+        p_high = TrinetriOrchestrator.calculate_triangulated_confluence(data_high, pillar="relationships")["components"]["parashari"]
+
+        assert p_absent == p_cancelled
+        assert p_high < p_absent
+
 
 
 

@@ -2848,7 +2848,7 @@ function scrollToWwhSection(e, id) {
 }
 window.scrollToWwhSection = scrollToWwhSection;
 
-function renderDilemmaCounselCard(dc, isCareer = false) {
+function renderDilemmaCounselCard(dc, domainOrIsCareer = false) {
   if (!dc) return "";
   const queryText = (dc.seeker_query || dc.seeker_situation || "").trim();
   // Do not render phantom query cards if there was no genuine user question
@@ -2865,12 +2865,17 @@ function renderDilemmaCounselCard(dc, isCareer = false) {
 
   if (!directAns && !primaryWin && !guidance) return "";
 
-  const tagLabel = isCareer
+  const isRel = domainOrIsCareer === "relationships";
+  const isCareer = domainOrIsCareer === true || domainOrIsCareer === "career";
+  const tagLabel = isRel
+    ? "[RELATIONSHIP CONSULTATION &bull; DATED TIMELINE]"
+    : isCareer
     ? "[CAREER CONSULTATION &bull; DATED TIMELINE]"
     : "[SEEKER CONSULTATION &bull; DATED TIMELINE]";
+  const cardClass = isRel ? "rel-dilemma-card" : isCareer ? "cwp-dilemma-card" : "";
 
   return `
-    <div class="wwh-dilemma-card ${isCareer ? "cwp-dilemma-card" : ""}">
+    <div class="wwh-dilemma-card ${cardClass}">
       <div class="wwh-dilemma-badge-row">
         <span class="wwh-dilemma-tag">${tagLabel}</span>
         ${primaryWin ? `<span class="wwh-dilemma-win-pill">Window: ${escapeHtml(primaryWin)}</span>` : ""}
@@ -3717,10 +3722,598 @@ function renderCraftWealthDeck(d) {
 }
 window.renderCraftWealthDeck = renderCraftWealthDeck;
 
+function scrollToRelSection(e, targetId) {
+  if (e && e.preventDefault) e.preventDefault();
+  const target = document.getElementById(targetId);
+  if (!target) return;
+
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const container = target.closest(".rel-container") || document;
+  const pills = container.querySelectorAll(".rel-nav-pill");
+  pills.forEach((p) => p.classList.remove("active"));
+  if (e && e.currentTarget) {
+    e.currentTarget.classList.add("active");
+  }
+}
+window.scrollToRelSection = scrollToRelSection;
+
+function renderRelationshipsDeck(d) {
+  if (!d) return "";
+
+  const archetype = d.relational_archetype || d.archetype || "The Devoted Companion";
+  const verdict = d.summary_verdict || "";
+  const attachment = d.attachment_wiring || {};
+  const chemistry = d.chemistry_vs_permanence || {};
+  const partner = d.partner_blueprint || {};
+  const conflict = d.conflict_and_repair || {};
+  const union = d.union_architecture || {};
+  const timing = d.timing_weather || {};
+  const rules = d.three_practical_rules || {};
+  const proof = d.astrological_proof || "";
+
+  let html = `<div class="rel-container what-why-how-container">`;
+
+  // 0. QUICK-JUMP MICRO-NAVIGATION
+  html += `
+    <nav class="wwh-sticky-nav rel-sticky-nav">
+      <button type="button" class="wwh-nav-pill rel-nav-pill active" onclick="scrollToRelSection(event, 'rel-sec-overview')">Overview</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-wiring')">Heart Wiring</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-chemistry')">Spark vs. Peace</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-partner')">Ideal Partner</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-conflict')">Conflict & Repair</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-structure')">Partnership Setup</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-timing')">Timing Windows</button>
+      <button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-rules')">Daily Rules</button>
+      ${proof ? `<button type="button" class="wwh-nav-pill rel-nav-pill" onclick="scrollToRelSection(event, 'rel-sec-proof')">Technical Proof</button>` : ""}
+    </nav>
+  `;
+
+  // 1. HERO IDENTITY CARD
+  html += `
+    <div class="wwh-hero-card rel-hero-card" id="rel-sec-overview">
+      <div class="wwh-section-tag">[SACRED PARTNERSHIP & INTIMACY]</div>
+      <h2 class="wwh-hero-title">LOVE, INTIMACY & SACRED PARTNERSHIP</h2>
+      ${verdict ? `<div class="wwh-verdict">"${escapeHtml(verdict)}"</div>` : ""}
+      
+      <div class="wwh-badges-row">
+        <span class="wwh-badge primary">ARCHETYPE: ${escapeHtml(archetype)}</span>
+        ${union.recommended_structure ? `<span class="wwh-badge">${escapeHtml(union.recommended_structure)}</span>` : ""}
+        ${attachment.emotional_safety_need?.headline ? `<span class="wwh-badge">${escapeHtml(attachment.emotional_safety_need.headline)}</span>` : ""}
+        ${timing.current_chapter_headline ? `<span class="wwh-badge">${escapeHtml(timing.current_chapter_headline)}</span>` : ""}
+      </div>
+
+      <div class="wwh-triad-strip rel-quad-strip">
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">EMOTIONAL SAFETY</span>
+          <span class="wwh-triad-val">${escapeHtml(attachment.emotional_safety_need?.headline || "-")}</span>
+        </div>
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">IDEAL MATCH</span>
+          <span class="wwh-triad-val">${escapeHtml(partner.character_and_presence?.headline || "-")}</span>
+        </div>
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">UNION SETUP</span>
+          <span class="wwh-triad-val">${escapeHtml(union.recommended_structure || "-")}</span>
+        </div>
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">CURRENT CHAPTER</span>
+          <span class="wwh-triad-val">${escapeHtml(timing.current_chapter_headline || "-")}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 1.1 SEEKER'S RELATIONSHIP CROSSROADS & DATED TIMELINE COUNSEL
+  const userTypedQuery = (document.getElementById("ai-custom-query-input")?.value || "").trim();
+  const rawQuery = (d.dilemma_counsel?.seeker_query || userTypedQuery || "").trim();
+  const hasGenuineQuery = Boolean(rawQuery && rawQuery !== "Consultation Query" && rawQuery !== "null");
+  if (hasGenuineQuery && d.dilemma_counsel) {
+    html += renderDilemmaCounselCard({ ...d.dilemma_counsel, seeker_query: rawQuery }, "relationships");
+  }
+
+  // 2. HOW YOUR HEART IS WIRED
+  if (attachment.emotional_safety_need || attachment.quiet_devotion || attachment.closeness_vs_space || attachment.private_vulnerability) {
+    html += `
+      <div class="wwh-section-block" id="rel-sec-wiring">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[EMOTIONAL ATTACHMENT & SAFETY]</span>
+          <h3 class="wwh-section-title">How Your Heart Is Wired & What You Need to Feel Safe</h3>
+        </div>
+
+        <div class="wwh-why-grid rel-wiring-grid">
+          ${attachment.emotional_safety_need ? `
+            <div class="wwh-why-card rel-card safety">
+              <div class="wwh-why-tag">[CORE NEED FOR SAFETY]</div>
+              <div class="wwh-why-title">${escapeHtml(attachment.emotional_safety_need.headline || "Unspoken Emotional Security")}</div>
+              <p class="wwh-why-desc">${escapeHtml(attachment.emotional_safety_need.description || "")}</p>
+              ${attachment.emotional_safety_need.sunday_kitchen_test ? `
+                <div class="wwh-quality-context power" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[SUNDAY EVENING KITCHEN TEST]:</span> ${escapeHtml(attachment.emotional_safety_need.sunday_kitchen_test)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${attachment.quiet_devotion ? `
+            <div class="wwh-why-card rel-card devotion">
+              <div class="wwh-why-tag">[HOW YOU SHOW DEVOTION]</div>
+              <div class="wwh-why-title">${escapeHtml(attachment.quiet_devotion.headline || "Practical Devotion")}</div>
+              <p class="wwh-why-desc">${escapeHtml(attachment.quiet_devotion.description || "")}</p>
+              ${attachment.quiet_devotion.manifestation ? `
+                <div class="wwh-quality-context power" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[EVERYDAY DEVOTION]:</span> ${escapeHtml(attachment.quiet_devotion.manifestation)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${attachment.closeness_vs_space ? `
+            <div class="wwh-why-card rel-card space">
+              <div class="wwh-why-tag">[CLOSENESS VS. SOLITUDE]</div>
+              <div class="wwh-why-title">${escapeHtml(attachment.closeness_vs_space.headline || "Rhythm of Closeness and Space")}</div>
+              <p class="wwh-why-desc">${escapeHtml(attachment.closeness_vs_space.space_ratio || "")}</p>
+              ${attachment.closeness_vs_space.suffocation_trigger ? `
+                <div class="wwh-quality-context shadow" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[SUFFOCATION TRIGGER]:</span> ${escapeHtml(attachment.closeness_vs_space.suffocation_trigger)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${attachment.private_vulnerability ? `
+            <div class="wwh-why-card rel-card vulnerability">
+              <div class="wwh-why-tag">[BEHIND THE GUARD]</div>
+              <div class="wwh-why-title">${escapeHtml(attachment.private_vulnerability.headline || "Private Vulnerability")}</div>
+              <p class="wwh-why-desc">${escapeHtml(attachment.private_vulnerability.description || "")}</p>
+              ${attachment.private_vulnerability.deepest_fear ? `
+                <div class="wwh-quality-context shadow" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[DEEPEST VULNERABILITY]:</span> ${escapeHtml(attachment.private_vulnerability.deepest_fear)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. CHEMISTRY VS. LONG-TERM PEACE
+  if (chemistry.initial_spark || chemistry.sustainable_anchor || chemistry.attraction_bridge) {
+    html += `
+      <div class="wwh-section-block" id="rel-sec-chemistry">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[CHEMISTRY VS. PERMANENCE]</span>
+          <h3 class="wwh-section-title">The Initial Spark vs. What Actually Keeps You at Peace</h3>
+        </div>
+
+        <div class="wwh-why-grid rel-polarity-grid">
+          ${chemistry.initial_spark ? `
+            <div class="wwh-why-card rel-polarity-card spark">
+              <div class="wwh-why-tag" style="color: #F43F5E;">[THE IMMEDIATE MAGNETISM TRAP]</div>
+              <div class="wwh-why-title">${escapeHtml(chemistry.initial_spark.headline || "Early Courtship Chemistry")}</div>
+              <p class="wwh-why-desc">${escapeHtml(chemistry.initial_spark.description || "")}</p>
+              ${chemistry.initial_spark.blindspot ? `
+                <div class="wwh-quality-context shadow" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[THE BLINDSPOT]:</span> ${escapeHtml(chemistry.initial_spark.blindspot)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${chemistry.sustainable_anchor ? `
+            <div class="wwh-why-card rel-polarity-card anchor">
+              <div class="wwh-why-tag" style="color: #10B981;">[THE SUSTAINABLE PEACE ANCHOR]</div>
+              <div class="wwh-why-title">${escapeHtml(chemistry.sustainable_anchor.headline || "Lifelong Domestic Ease")}</div>
+              <p class="wwh-why-desc">${escapeHtml(chemistry.sustainable_anchor.description || "")}</p>
+              ${chemistry.sustainable_anchor.everyday_proof ? `
+                <div class="wwh-quality-context power" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[EVERYDAY PEACE TEST]:</span> ${escapeHtml(chemistry.sustainable_anchor.everyday_proof)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+
+        ${chemistry.attraction_bridge ? `
+          <div class="wwh-golden-strip rel-bridge-strip" style="margin-top: 1.25rem;">
+            <div class="wwh-golden-header">
+              <span class="wwh-golden-tag">[HARMONIZING PASSION & PEACE]:</span>
+              <span class="wwh-golden-headline">${escapeHtml(chemistry.attraction_bridge.headline || "The Attraction Bridge")}</span>
+            </div>
+            <p class="wwh-golden-text">${escapeHtml(chemistry.attraction_bridge.advice || "")}</p>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  // 4. THE PARTNER WHO TRULY FITS YOUR SOUL
+  if (partner.character_and_presence || partner.meeting_context || partner.complementary_mirror || partner.green_flags || partner.red_flags || partner.trajectory_d1_to_d9) {
+    const greenFlags = Array.isArray(partner.green_flags) ? partner.green_flags : [];
+    const redFlags = Array.isArray(partner.red_flags) ? partner.red_flags : [];
+    const coreTraits = Array.isArray(partner.character_and_presence?.core_traits) ? partner.character_and_presence.core_traits : [];
+
+    html += `
+      <div class="wwh-section-block" id="rel-sec-partner">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[YOUR PARTNER BLUEPRINT]</span>
+          <h3 class="wwh-section-title">The Character, Presence & Dynamics of Your Ideal Match</h3>
+        </div>
+
+        <div class="wwh-why-grid rel-partner-grid">
+          ${partner.character_and_presence ? `
+            <div class="wwh-why-card rel-card presence">
+              <div class="wwh-why-tag">[CHARACTER & PRESENCE]</div>
+              <div class="wwh-why-title">${escapeHtml(partner.character_and_presence.headline || "Partner Temperament")}</div>
+              <p class="wwh-why-desc">${escapeHtml(partner.character_and_presence.temperament || "")}</p>
+              ${coreTraits.length ? `
+                <ul class="wwh-traits-list" style="margin-top: 0.85rem;">
+                  ${coreTraits.map(t => `<li><span class="wwh-bullet">&bull;</span> ${escapeHtml(t)}</li>`).join("")}
+                </ul>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${partner.meeting_context ? `
+            <div class="wwh-why-card rel-card meeting">
+              <div class="wwh-why-tag">[WHERE PATHS CROSS]</div>
+              <div class="wwh-why-title">${escapeHtml(partner.meeting_context.headline || "Natural Encounter")}</div>
+              ${partner.meeting_context.likely_arena ? `
+                <div class="wwh-quality-context power" style="margin-bottom: 0.65rem;">
+                  <span class="wwh-quality-context-tag">[LIKELY ARENA]:</span> ${escapeHtml(partner.meeting_context.likely_arena)}
+                </div>
+              ` : ""}
+              <p class="wwh-why-desc">${escapeHtml(partner.meeting_context.vibe || "")}</p>
+            </div>
+          ` : ""}
+
+          ${partner.complementary_mirror ? `
+            <div class="wwh-why-card rel-card mirror">
+              <div class="wwh-why-tag">[THE COMPLEMENTARY MIRROR]</div>
+              <div class="wwh-why-title">${escapeHtml(partner.complementary_mirror.headline || "What They Balance in You")}</div>
+              <p class="wwh-why-desc">${escapeHtml(partner.complementary_mirror.what_they_balance_in_you || "")}</p>
+            </div>
+          ` : ""}
+        </div>
+
+        ${(greenFlags.length || redFlags.length) ? `
+          <div class="wwh-why-card rel-card rel-flags-card" style="margin-top: 1.25rem;">
+            <div class="wwh-why-tag" style="color: var(--text-muted); margin-bottom: 0.35rem;">[RELATIONAL DISCERNMENT & BOUNDARIES]</div>
+            <div class="wwh-why-title" style="margin-bottom: 0.85rem;">What to Welcome vs. What to Never Tolerate</div>
+            <div class="rel-flags-grid">
+              <div class="rel-flags-col green">
+                <div class="rel-flag-col-header">
+                  <span class="rel-flag-col-icon green">✓</span>
+                  <span class="rel-flag-col-title">[✓] Genuine Green Flags</span>
+                </div>
+                <ul class="rel-flags-list">
+                  ${greenFlags.map(f => `
+                    <li class="rel-flag-item green">
+                      <span class="rel-flag-badge green">✓</span>
+                      <span class="rel-flag-text">${escapeHtml(f)}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+              <div class="rel-flags-col red">
+                <div class="rel-flag-col-header">
+                  <span class="rel-flag-col-icon red">!</span>
+                  <span class="rel-flag-col-title">[!] Non-Negotiable Red Flags</span>
+                </div>
+                <ul class="rel-flags-list">
+                  ${redFlags.map(f => `
+                    <li class="rel-flag-item red">
+                      <span class="rel-flag-badge red">!</span>
+                      <span class="rel-flag-text">${escapeHtml(f)}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        ${partner.trajectory_d1_to_d9 ? `
+          <div class="wwh-why-card rel-trajectory-card" style="margin-top: 1.25rem;">
+            <div class="wwh-why-tag">[THE PARTNERSHIP ARC OVER TIME]</div>
+            <div class="wwh-why-title">${escapeHtml(partner.trajectory_d1_to_d9.headline || "From Courtship to Decades Together")}</div>
+            <div class="rel-trajectory-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+              <div class="rel-traj-box initial" style="padding: 1rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-primary);">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--accent-primary); display: block; margin-bottom: 0.35rem;">EARLY FOUNDATION (YEARS 1–3)</span>
+                <p style="margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--text-secondary);">${escapeHtml(partner.trajectory_d1_to_d9.initial_years || "")}</p>
+              </div>
+              <div class="rel-traj-box mature" style="padding: 1rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid #10B981;">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #10B981; display: block; margin-bottom: 0.35rem;">MATURE UNION (DECADE & BEYOND)</span>
+                <p style="margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--text-secondary);">${escapeHtml(partner.trajectory_d1_to_d9.mature_phase || "")}</p>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  // 5. CONFLICT, REPAIR & SHARED DOMESTIC LIFE
+  if (conflict.argument_cycle || conflict.shared_boundaries || conflict.trust_trap_and_antidote) {
+    const cycle = conflict.argument_cycle || {};
+    const repair = cycle.three_step_repair || {};
+    const boundaries = conflict.shared_boundaries || {};
+    const trust = conflict.trust_trap_and_antidote || {};
+
+    html += `
+      <div class="wwh-section-block" id="rel-sec-conflict">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[CONFLICT REFLEXES & REPAIR]</span>
+          <h3 class="wwh-section-title">How Disagreements Arise & The 3-Step Repair Reset</h3>
+        </div>
+
+        <div class="wwh-why-grid rel-conflict-grid">
+          ${cycle.stress_trigger ? `
+            <div class="wwh-why-card rel-card trigger">
+              <div class="wwh-why-tag" style="color: #EF4444;">[THE TENSION TRIGGER]</div>
+              <p class="wwh-why-desc">${escapeHtml(cycle.stress_trigger)}</p>
+              ${cycle.defensive_wall ? `
+                <div class="wwh-quality-context shadow" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[DEFENSIVE REFLEX]:</span> ${escapeHtml(cycle.defensive_wall)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${(repair.step_1 || repair.step_2 || repair.step_3) ? `
+            <div class="wwh-why-card rel-card repair-card">
+              <div class="wwh-why-tag" style="color: #10B981;">[THE 3-STEP REPAIR RESET]</div>
+              <div class="rel-repair-steps" style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.65rem;">
+                ${repair.step_1 ? `
+                  <div class="rel-repair-step" style="padding: 0.75rem 0.95rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-primary);">
+                    <strong style="color: var(--accent-primary); font-size: 0.78rem; text-transform: uppercase;">Step 1: Pause & Ground</strong>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">${escapeHtml(repair.step_1)}</p>
+                  </div>
+                ` : ""}
+                ${repair.step_2 ? `
+                  <div class="rel-repair-step" style="padding: 0.75rem 0.95rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid #6366F1;">
+                    <strong style="color: #6366F1; font-size: 0.78rem; text-transform: uppercase;">Step 2: Speak Real Need</strong>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">${escapeHtml(repair.step_2)}</p>
+                  </div>
+                ` : ""}
+                ${repair.step_3 ? `
+                  <div class="rel-repair-step" style="padding: 0.75rem 0.95rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid #10B981;">
+                    <strong style="color: #10B981; font-size: 0.78rem; text-transform: uppercase;">Step 3: Reconnection Ritual</strong>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">${escapeHtml(repair.step_3)}</p>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          ` : ""}
+
+          ${(boundaries.privacy_and_inlaws || boundaries.financial_transparency) ? `
+            <div class="wwh-why-card rel-card boundaries">
+              <div class="wwh-why-tag">[DOMESTIC SANCTUARY BOUNDARIES]</div>
+              <div class="wwh-why-title">${escapeHtml(boundaries.headline || "Protecting Shared Peace")}</div>
+              ${boundaries.privacy_and_inlaws ? `
+                <div style="margin-top: 0.65rem;">
+                  <strong style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Privacy & Family In-Laws</strong>
+                  <p class="wwh-why-desc" style="margin: 0;">${escapeHtml(boundaries.privacy_and_inlaws)}</p>
+                </div>
+              ` : ""}
+              ${boundaries.financial_transparency ? `
+                <div style="margin-top: 0.85rem;">
+                  <strong style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Money & Financial Clarity</strong>
+                  <p class="wwh-why-desc" style="margin: 0;">${escapeHtml(boundaries.financial_transparency)}</p>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${(trust.trap || trust.antidote) ? `
+            <div class="wwh-why-card rel-card trust">
+              <div class="wwh-why-tag">[THE TRUST TRAP & HEALING ANTIDOTE]</div>
+              ${trust.trap ? `
+                <div class="wwh-quality-context shadow" style="margin-top: 0.65rem;">
+                  <span class="wwh-quality-context-tag">[THE TRUST TRAP]:</span> ${escapeHtml(trust.trap)}
+                </div>
+              ` : ""}
+              ${trust.antidote ? `
+                <div class="wwh-quality-context power" style="margin-top: 0.85rem;">
+                  <span class="wwh-quality-context-tag">[HEALING ANTIDOTE]:</span> ${escapeHtml(trust.antidote)}
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. YOUR NATURAL PARTNERSHIP STRUCTURE
+  if (union.recommended_structure || union.daily_rhythm || union.commitment_guardrail) {
+    html += `
+      <div class="wwh-section-block" id="rel-sec-structure">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[UNION ARCHITECTURE]</span>
+          <h3 class="wwh-section-title">Your Natural Relationship Structure & Commitment Guardrail</h3>
+        </div>
+
+        <div class="wwh-why-card rel-structure-card" style="border-left: 4px solid #E11D48; padding: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: gap; margin-bottom: 1rem;">
+            <div>
+              <span class="wwh-section-tag" style="color: #E11D48;">[RECOMMENDED UNION ARCHITECTURE]</span>
+              <h4 style="margin: 0.25rem 0 0 0; font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-primary); font-weight: 700;">
+                ${escapeHtml(union.recommended_structure || "Heart & Mind Union")}
+              </h4>
+            </div>
+            <span class="wwh-badge primary" style="background: rgba(225, 29, 72, 0.12); color: #E11D48; border-color: rgba(225, 29, 72, 0.3);">
+              Natural Dynamic
+            </span>
+          </div>
+
+          ${union.daily_rhythm ? `
+            <div style="margin-bottom: 1rem;">
+              <strong style="font-size: 0.82rem; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">
+                ${escapeHtml(union.daily_rhythm.headline || "Daily Domestic Rhythm")}
+              </strong>
+              <p class="wwh-why-desc" style="margin: 0;">${escapeHtml(union.daily_rhythm.description || "")}</p>
+            </div>
+          ` : ""}
+
+          ${union.commitment_guardrail ? `
+            <div class="wwh-quality-context shadow" style="margin-top: 1rem;">
+              <span class="wwh-quality-context-tag">[NON-NEGOTIABLE GUARDRAIL]:</span>
+              ${escapeHtml(union.commitment_guardrail.warning || "")}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // 7. 24-MONTH RELATIONSHIP WEATHER & TIMING
+  if (timing.current_chapter_headline || (Array.isArray(timing.windows) && timing.windows.length)) {
+    const windows = Array.isArray(timing.windows) ? timing.windows : [];
+    html += `
+      <div class="wwh-section-block" id="rel-sec-timing">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[24-MONTH RELATIONSHIP TIMING]</span>
+          <h3 class="wwh-section-title">Relationship Horizons & Operating Windows</h3>
+        </div>
+
+        ${timing.current_chapter_headline ? `
+          <div class="wwh-season-card rel-season-card" style="margin-bottom: 1.25rem;">
+            <div class="wwh-section-tag" style="color: #E11D48;">[CURRENT RELATIONSHIP ERA]</div>
+            <div class="wwh-season-title">${escapeHtml(timing.current_chapter_headline)}</div>
+            ${timing.current_season_nature ? `
+              <p class="wwh-season-summary" style="margin-top: 0.5rem;">${escapeHtml(timing.current_season_nature)}</p>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        <div class="rel-timing-grid">
+          ${windows.map((w, idx) => `
+            <div class="wwh-why-card rel-card rel-timing-card">
+              <div class="rel-timing-header">
+                <span class="wwh-why-tag rel-timing-tag">[WINDOW ${idx + 1} &bull; ${escapeHtml(w.window_label || `Phase ${idx + 1}`)}]</span>
+                <h4 class="wwh-why-title rel-timing-title">${escapeHtml(w.phase_title || "Relational Focus Era")}</h4>
+              </div>
+
+              <div class="rel-timing-body">
+                ${w.if_opening_to_love ? `
+                  <div class="wwh-quality-context power rel-timing-box love">
+                    <span class="wwh-quality-context-tag rel-timing-box-tag love">[IF OPENING TO LOVE]</span>
+                    <p class="rel-timing-box-desc">${escapeHtml(w.if_opening_to_love)}</p>
+                  </div>
+                ` : ""}
+
+                ${w.if_in_committed_bond ? `
+                  <div class="wwh-quality-context power rel-timing-box bond">
+                    <span class="wwh-quality-context-tag rel-timing-box-tag bond">[IF IN COMMITTED BOND]</span>
+                    <p class="rel-timing-box-desc">${escapeHtml(w.if_in_committed_bond)}</p>
+                  </div>
+                ` : ""}
+
+                ${w.caution ? `
+                  <div class="wwh-quality-context shadow rel-timing-box caution">
+                    <span class="wwh-quality-context-tag rel-timing-box-tag caution">[WHAT TO WATCH]</span>
+                    <p class="rel-timing-box-desc">${escapeHtml(w.caution)}</p>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // 8. THREE PRACTICAL RULES FOR LOVE & TRUST
+  if (rules.best_habit || rules.habit_to_unlearn || rules.hard_conversation_mantra) {
+    html += `
+      <div class="wwh-section-block" id="rel-sec-rules">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[DAILY HEART ANCHORS]</span>
+          <h3 class="wwh-section-title">Three Practical Rules for Love & Trust</h3>
+        </div>
+
+        <div class="wwh-why-grid rel-rules-grid">
+          ${rules.best_habit ? `
+            <div class="wwh-why-card rel-card rule-best">
+              <div class="wwh-why-tag" style="color: #10B981;">[THE GOLDEN DAILY HABIT]</div>
+              <div class="wwh-why-title">${escapeHtml(rules.best_habit.headline || "Daily Practice")}</div>
+              <p class="wwh-why-desc">${escapeHtml(rules.best_habit.practice || "")}</p>
+            </div>
+          ` : ""}
+
+          ${rules.habit_to_unlearn ? `
+            <div class="wwh-why-card rel-card rule-unlearn">
+              <div class="wwh-why-tag" style="color: #EF4444;">[THE PATTERN TO UNLEARN]</div>
+              <div class="wwh-why-title">${escapeHtml(rules.habit_to_unlearn.headline || "Reflex to Stop")}</div>
+              <p class="wwh-why-desc">${escapeHtml(rules.habit_to_unlearn.pattern || "")}</p>
+            </div>
+          ` : ""}
+
+          ${rules.hard_conversation_mantra ? `
+            <div class="wwh-why-card rel-card rule-mantra">
+              <div class="wwh-why-tag" style="color: #6366F1;">[HARD CONVERSATION MANTRA]</div>
+              <div class="wwh-why-title">${escapeHtml(rules.hard_conversation_mantra.headline || "Grounded Anchor")}</div>
+              <p class="wwh-why-desc" style="font-style: italic;">"${escapeHtml(rules.hard_conversation_mantra.mantra || "")}"</p>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // 9. COLLAPSIBLE ASTROLOGICAL PROOF
+  if (proof) {
+    html += `
+      <div class="wwh-proof-accordion" id="rel-sec-proof">
+        <button type="button" class="wwh-proof-toggle" onclick="toggleLifeProof(this)">
+          <span style="display:flex; align-items:center; gap:0.5rem;">
+            <strong>[+] Classical Astrological Footnotes & Technical Derivations</strong>
+            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(D1/D9 7th House • Darakaraka • Upapada Lagna • KP 7th CSL)</span>
+          </span>
+          <span class="proof-chevron">▼</span>
+        </button>
+        <div class="wwh-proof-content">
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem; font-style:italic;">
+            Technical derivations reconciling D1/D9 7th house and lordships, Darakaraka (D1/D9), Upapada Lagna (UL) and 2nd from UL, KP Cusp 7 CSL, and Vimshottari/Chara Dasha progressions.
+          </p>
+          <div class="markdown-body">
+            ${formatMarkdown(proof)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 10. CLOSING FOOTER STRIP
+  html += `
+    <div class="rel-footer-strip">
+      <div class="rel-footer-content">
+        <span class="rel-footer-icon">❦</span>
+        <div class="rel-footer-text">
+          <span class="rel-footer-tag">[SACRED PARTNERSHIP SANCTUARY]</span>
+          <p class="rel-footer-quote">
+            True relational peace is not found, but consciously cultivated through emotional honesty, unhurried presence, and mutual respect.
+          </p>
+        </div>
+      </div>
+      <button type="button" class="action-pill rel-footer-back-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        ↑ Back to Top
+      </button>
+    </div>
+  `;
+
+  html += `</div>`; // .rel-container
+  return html;
+}
+window.renderRelationshipsDeck = renderRelationshipsDeck;
+
 function renderSchoolEyeDeck(d, schoolType) {
   if (!d) return "";
   const schoolKey = (schoolType || d.school || "parashari").toLowerCase();
   const isCareer = (d.pillar === "career" || state.selected_pillar === "career");
+  const isRelationships = (d.pillar === "relationships" || state.selected_pillar === "relationships");
 
   const WWH_SCHOOL_METRIC_CONFIGS = {
     parashari: {
@@ -3872,9 +4465,84 @@ function renderSchoolEyeDeck(d, schoolType) {
     }
   };
 
-  const configMap = isCareer ? CAREER_SCHOOL_METRIC_CONFIGS : WWH_SCHOOL_METRIC_CONFIGS;
+  const RELATIONSHIPS_SCHOOL_METRIC_CONFIGS = {
+    parashari: {
+      name: "Parashari (BPHS)",
+      traditionTag: "[PARASHARI PERSPECTIVE • 7TH HOUSE, D9 NAVAMSHA & VENUS]",
+      accentClass: "school-parashari",
+      navWhatLabel: "Relational Roots",
+      navWhyLabel: "Blessings & Tests",
+      navHowLabel: "Love Season",
+      metric1Label: "7TH LORD & HOUSE",
+      metric1Val: d.metrics?.seventh_house_and_lord || d.metrics?.seventh_house_lord || d.metrics?.primary_ruling_graha || "-",
+      metric2Label: "D9 NAVAMSHA 7TH",
+      metric2Val: d.metrics?.d9_navamsha_soul_bond || d.metrics?.d9_navamsha_7th || d.metrics?.d9_navamsha_affirmation || "-",
+      metric3Label: "RELATIONSHIP KARAKA",
+      metric3Val: d.metrics?.karaka_and_kuja_balance || d.metrics?.venus_relationship_karaka || d.metrics?.functional_nature || "-",
+      metric4Label: "RELATIONSHIP DASHA",
+      metric4Val: d.metrics?.relationship_dasha_season || d.metrics?.relationship_dasha || d.metrics?.strength_profile || "-",
+      whatTag: "[CLASSICAL RELATIONAL ROOTS]",
+      whatTitle: "Your Innate Relationship Foundation & Temperament",
+      whyTag: "[HARMONY BLESSINGS & FRICTION LESSONS]",
+      whyTitle: "Where Intimacy Deepens Naturally vs. Karmic Tests",
+      howTag: "[CURRENT LOVE SEASON]",
+      howTitle: "What the Active Planetary Era Cultivates in Your Heart",
+      proofTitle: "Classical Parashari Footnotes & Technical Derivations",
+      proofSub: "Brihat Parashara Hora Shastra (BPHS) 7th house mechanics, D9 Navamsha Lagna/7th, Pushkara Navamsha, Kuja Dosha, and Vimshottari progression."
+    },
+    kp: {
+      name: "KP Stellar",
+      traditionTag: "[KP STELLAR PERSPECTIVE • CUSP 7 CSL & RECIPROCAL CONNECTION]",
+      accentClass: "school-kp",
+      navWhatLabel: "Connection Truth",
+      navWhyLabel: "Open Doors",
+      navHowLabel: "Timing Triggers",
+      metric1Label: "CUSP 7 SUB-LORD",
+      metric1Val: d.metrics?.cusp_7_sub_lord || d.metrics?.cuspal_sub_lord_1 || "-",
+      metric2Label: "CUSPS 5 & 12 LINKS",
+      metric2Val: d.metrics?.cusp_5_and_12_link || d.metrics?.star_lord_link || "-",
+      metric3Label: "UNION HOUSES (2, 5, 7, 11)",
+      metric3Val: d.metrics?.union_significators || d.metrics?.primary_house_group || "-",
+      metric4Label: "NEGATING HOUSES (1, 6, 10)",
+      metric4Val: d.metrics?.friction_significators || d.metrics?.negating_houses || "-",
+      whatTag: "[RECIPROCAL CONNECTION & RESULTS]",
+      whatTitle: "How Emotional Reciprocity and Trust Actually Unfold",
+      whyTag: "[CONNECTION DOORS & BOTTLENECKS]",
+      whyTitle: "Relationship Green Lights vs. Connection Bottlenecks",
+      howTag: "[ACTIVE RELATIONSHIP TRIGGERS]",
+      howTitle: "What Relationship Shifts Are Green-Lit Right Now",
+      proofTitle: "KP Stellar Technical Footnotes & Cuspal Coordinates",
+      proofSub: "Exact 1–249 7th/5th/12th CSL coordinates, Star-Lord/Sub-Lord linkages, and 4-fold significator groups {2, 5, 7, 11} vs {1, 6, 10, 8}."
+    },
+    jaimini: {
+      name: "Jaimini Sutras",
+      traditionTag: "[JAIMINI SUTRAS PERSPECTIVE • DARAKARAKA & UPAPADA LAGNA]",
+      accentClass: "school-jaimini",
+      navWhatLabel: "Soul Mirror",
+      navWhyLabel: "Sacred Strengths",
+      navHowLabel: "Chara Era",
+      metric1Label: "DARAKARAKA (DK)",
+      metric1Val: d.metrics?.darakaraka_partner || d.metrics?.amatyakaraka_career || "-",
+      metric2Label: "UPAPADA LAGNA (UL)",
+      metric2Val: d.metrics?.upapada_lagna_ul || d.metrics?.arudha_lagna_mask || "-",
+      metric3Label: "2ND FROM UL & AL",
+      metric3Val: d.metrics?.second_from_ul_and_al || "-",
+      metric4Label: "CHARA DASHA",
+      metric4Val: d.metrics?.relationship_chara_dasha || d.metrics?.active_chara_dasha || "-",
+      whatTag: "[SOUL MIRROR & SACRED PARTNERSHIP]",
+      whatTitle: "Your Soul's True Mirror vs. Manifested Domestic Reality",
+      whyTag: "[SACRED SOUL STRENGTHS & DETOURS]",
+      whyTitle: "Where Love Feeds Your Soul vs. Protective Detours",
+      howTag: "[CHARA DASHA RELATIONSHIP ERA]",
+      howTitle: "Your Active Sign Chapter & Soul Growth in Love",
+      proofTitle: "Jaimini Upadesha Sutras Footnotes & Karaka Degrees",
+      proofSub: "Darakaraka (D1 and D9), Upapada Lagna (UL) sign and lord, 2nd from UL sustenance, AL-UL axis harmony, and Chara Dasha progression."
+    }
+  };
+
+  const configMap = isRelationships ? RELATIONSHIPS_SCHOOL_METRIC_CONFIGS : (isCareer ? CAREER_SCHOOL_METRIC_CONFIGS : WWH_SCHOOL_METRIC_CONFIGS);
   const cfg = configMap[schoolKey] || configMap.parashari;
-  const archetype = d.archetype || (isCareer ? "The Master Craftsman" : "The Sovereign Architect");
+  const archetype = d.archetype || (isRelationships ? "The Devoted Companion" : (isCareer ? "The Master Craftsman" : "The Sovereign Architect"));
   const verdict = d.summary_verdict || "";
   const whatYouAre = d.what_you_are || {};
   const whatTraits = Array.isArray(whatYouAre.traits) ? whatYouAre.traits : (Array.isArray(d.traits) ? d.traits : []);
@@ -4215,7 +4883,9 @@ function renderSynthesisProgressive(markdown) {
   if (!box) return;
 
   if (metadata) {
-    if (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine) {
+    if (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint) {
+      box.innerHTML = renderRelationshipsDeck(metadata);
+    } else if (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine) {
       box.innerHTML = renderCraftWealthDeck(metadata);
     } else if (metadata.traits || metadata.the_why || metadata.archetype || metadata.qualities) {
       box.innerHTML = renderWhatWhyHowDeck(metadata);
@@ -4225,7 +4895,71 @@ function renderSynthesisProgressive(markdown) {
   } else {
     const trimmed = (markdown || "").trim();
     if (trimmed.startsWith("```json") || trimmed.startsWith("{")) {
+      const isRel = trimmed.includes('"attachment_wiring"') || trimmed.includes('"relational_archetype"') || trimmed.includes('"partner_blueprint"');
       const isCwp = trimmed.includes('"work_genius"') || trimmed.includes('"vocation_archetype"') || trimmed.includes('"wealth_engine"');
+
+      if (isRel) {
+        const archMatch = trimmed.match(/"relational_archetype"\s*:\s*"([^"]+)"/) || trimmed.match(/"archetype"\s*:\s*"([^"]+)"/);
+        const verdMatch = trimmed.match(/"summary_verdict"\s*:\s*"([^"]+)"/);
+
+        const hasS1 = trimmed.includes('"attachment_wiring"');
+        const hasS2 = trimmed.includes('"chemistry_vs_permanence"');
+        const hasS3 = trimmed.includes('"partner_blueprint"');
+        const hasS4 = trimmed.includes('"conflict_and_repair"');
+        const hasS5 = trimmed.includes('"union_architecture"');
+        const hasS6 = trimmed.includes('"timing_weather"') || trimmed.includes('"three_practical_rules"') || trimmed.includes('"astrological_proof"');
+
+        const stages = [
+          { label: "Mapping emotional attachment wiring & Sunday kitchen test", done: hasS2, active: hasS1 && !hasS2 },
+          { label: "Analyzing chemistry vs. sustainable long-term peace", done: hasS3, active: hasS2 && !hasS3 },
+          { label: "Constructing partner portrait & complementary mirror", done: hasS4, active: hasS3 && !hasS4 },
+          { label: "Decoding conflict cycle, defensive walls & 3-step repair reset", done: hasS5, active: hasS4 && !hasS5 },
+          { label: "Evaluating natural union architecture & commitment guardrails", done: hasS6, active: hasS5 && !hasS6 },
+          { label: "Forecasting 24-month relationship timing & classical derivations", done: false, active: hasS6 },
+        ];
+
+        const stageItemsHtml = stages.map(s => {
+          let icon = `<span style="display:inline-block; width:18px; color:var(--text-muted); opacity:0.4;">○</span>`;
+          let textStyle = `color: var(--text-muted); opacity: 0.6;`;
+          if (s.done) {
+            icon = `<span style="display:inline-block; width:18px; color: #10B981; font-weight: bold;">[✓]</span>`;
+            textStyle = `color: var(--text-primary); font-weight: 500;`;
+          } else if (s.active) {
+            icon = `<span class="loading-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:4px;"></span>`;
+            textStyle = `color: #E11D48; font-weight: 700;`;
+          }
+          return `
+            <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; ${textStyle} padding: 0.35rem 0;">
+              ${icon}
+              <span>${escapeHtml(s.label)}</span>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="ai-streaming-card" style="padding: 1.75rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border-top: 3px solid #E11D48;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem; color: #E11D48; font-weight: 700; font-size: 0.95rem;">
+                <span class="loading-spinner" style="width: 15px; height: 15px; border-width: 2px;"></span>
+                <span>Assembling Love, Intimacy & Sacred Partnership Blueprint...</span>
+              </div>
+              <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted);">Three Eyes Active</span>
+            </div>
+
+            ${(archMatch || verdMatch) ? `
+            <div style="margin-bottom: 1.35rem; padding: 1.1rem 1.35rem; background: linear-gradient(135deg, rgba(225, 29, 72, 0.12), rgba(225, 29, 72, 0.04)); border: 1px solid rgba(225, 29, 72, 0.35); border-radius: var(--radius-md);">
+              ${archMatch ? `<div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; font-weight: 800; margin-bottom: 0.35rem;">✦ Emerging Archetype: ${escapeHtml(archMatch[1])}</div>` : ""}
+              ${verdMatch ? `<div style="font-size: 0.94rem; font-weight: 600; color: var(--text-primary); line-height: 1.5; font-style: italic;">"${escapeHtml(verdMatch[1])}"</div>` : ""}
+            </div>
+            ` : ""}
+
+            <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+              ${stageItemsHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       if (isCwp) {
         const archMatch = trimmed.match(/"vocation_archetype"\s*:\s*"([^"]+)"/) || trimmed.match(/"archetype"\s*:\s*"([^"]+)"/);
@@ -4368,7 +5102,7 @@ function updateEyesRendered(eyes) {
 const PILLAR_CHAPTER_MAP = {
   comprehensive: { chapter: 1, name: "What, Why and How You Are", title: "Identity Blueprint & Traits" },
   career: { chapter: 2, name: "Craft, Wealth & Public Calling", title: "Vocational Mastery & Wealth Blueprint" },
-  relationships: { chapter: 3, name: "Relationships, Marriage & Compatibility", title: "Partnership & Intimacy Psychology" },
+  relationships: { chapter: 3, name: "Love, Intimacy & Sacred Partnership", title: "Love, Intimacy & Sacred Partnership Blueprint" },
   dasha: { chapter: 4, name: "Current Dasha & Future Timings", title: "Operating Life Season & Future Timings" },
 };
 
@@ -4497,8 +5231,9 @@ function displayAiReadingFromComprehensive(readingData, pillar) {
         </div>
       `;
     } else if (pillar === "relationships") {
-      domainTitle = "Partnership & Emotional Wiring Snapshot";
-      domainDesc = "Here is your intimate relationship reflex from your core blueprint. Ready for your complete 5-chapter love, marriage, and timing consultation?";
+      domainTitle = "Love, Intimacy & Sacred Partnership Snapshot";
+      domainDesc = "Here is your foundational relationship reflex from your core blueprint. Ready for your dedicated 8-card love, attachment wiring, partner portrait, and 24-month timing consultation?";
+      btnLabel = "✦ Generate Full Love, Intimacy & Sacred Partnership Consultation ➔";
       const arenaRel = renderArenaPanel(metadata, "relationships");
       const emotionalTrait = metadata.traits?.emotional?.bottom_line;
       previewContent = `
@@ -5112,6 +5847,173 @@ function buildMarkdownFromCraftWealth(d) {
 }
 window.buildMarkdownFromCraftWealth = buildMarkdownFromCraftWealth;
 
+function buildMarkdownFromRelationships(d) {
+  if (!d) return "";
+  let md = `# LOVE, INTIMACY & SACRED PARTNERSHIP\n\n`;
+  if (d.summary_verdict) md += `> "${d.summary_verdict}"\n\n`;
+  if (d.relational_archetype) md += `**Relational Archetype**: ${d.relational_archetype}\n`;
+  if (d.union_architecture?.recommended_structure) md += `**Recommended Union Architecture**: ${d.union_architecture.recommended_structure}\n\n`;
+
+  if (d.attachment_wiring) {
+    const a = d.attachment_wiring;
+    md += `## 1. How Your Heart Is Wired\n\n`;
+    if (a.emotional_safety_need) {
+      md += `### Emotional Safety Need: ${a.emotional_safety_need.headline || ""}\n`;
+      md += `${a.emotional_safety_need.description || ""}\n`;
+      if (a.emotional_safety_need.sunday_kitchen_test) {
+        md += `*Sunday Kitchen Test*: ${a.emotional_safety_need.sunday_kitchen_test}\n\n`;
+      }
+    }
+    if (a.quiet_devotion) {
+      md += `### Quiet Devotion: ${a.quiet_devotion.headline || ""}\n`;
+      md += `${a.quiet_devotion.description || ""}\n\n`;
+    }
+    if (a.closeness_vs_space) {
+      md += `### Closeness vs. Space: ${a.closeness_vs_space.headline || ""}\n`;
+      md += `${a.closeness_vs_space.space_ratio || ""}\n`;
+      if (a.closeness_vs_space.suffocation_trigger) {
+        md += `*Suffocation Trigger*: ${a.closeness_vs_space.suffocation_trigger}\n\n`;
+      }
+    }
+    if (a.private_vulnerability) {
+      md += `### Private Vulnerability: ${a.private_vulnerability.headline || ""}\n`;
+      md += `${a.private_vulnerability.description || ""}\n`;
+      if (a.private_vulnerability.deepest_fear) {
+        md += `*Deepest Vulnerability*: ${a.private_vulnerability.deepest_fear}\n\n`;
+      }
+    }
+  }
+
+  if (d.chemistry_vs_permanence) {
+    const c = d.chemistry_vs_permanence;
+    md += `## 2. Chemistry vs. Long-Term Peace\n\n`;
+    if (c.initial_spark) {
+      md += `### The Initial Spark: ${c.initial_spark.headline || ""}\n`;
+      md += `${c.initial_spark.description || ""}\n`;
+      if (c.initial_spark.blindspot) md += `*The Blindspot*: ${c.initial_spark.blindspot}\n\n`;
+    }
+    if (c.sustainable_anchor) {
+      md += `### The Sustainable Anchor: ${c.sustainable_anchor.headline || ""}\n`;
+      md += `${c.sustainable_anchor.description || ""}\n`;
+      if (c.sustainable_anchor.everyday_proof) md += `*Everyday Proof*: ${c.sustainable_anchor.everyday_proof}\n\n`;
+    }
+    if (c.attraction_bridge) {
+      md += `### Harmonizing Passion and Peace: ${c.attraction_bridge.headline || ""}\n`;
+      md += `${c.attraction_bridge.advice || ""}\n\n`;
+    }
+  }
+
+  if (d.partner_blueprint) {
+    const p = d.partner_blueprint;
+    md += `## 3. The Partner Who Truly Fits Your Soul\n\n`;
+    if (p.character_and_presence) {
+      md += `### Character & Presence: ${p.character_and_presence.headline || ""}\n`;
+      md += `${p.character_and_presence.temperament || ""}\n\n`;
+      if (Array.isArray(p.character_and_presence.core_traits)) {
+        p.character_and_presence.core_traits.forEach(t => { md += `- ${t}\n`; });
+        md += `\n`;
+      }
+    }
+    if (p.meeting_context) {
+      md += `### Where Life Crosses Paths: ${p.meeting_context.headline || ""}\n`;
+      if (p.meeting_context.likely_arena) md += `*Likely Arena*: ${p.meeting_context.likely_arena}\n`;
+      if (p.meeting_context.vibe) md += `${p.meeting_context.vibe}\n\n`;
+    }
+    if (p.complementary_mirror) {
+      md += `### What They Balance in You: ${p.complementary_mirror.headline || ""}\n`;
+      md += `${p.complementary_mirror.what_they_balance_in_you || ""}\n\n`;
+    }
+    if (Array.isArray(p.green_flags) && p.green_flags.length) {
+      md += `### Green Flags:\n`;
+      p.green_flags.forEach(f => { md += `- [✓] ${f}\n`; });
+      md += `\n`;
+    }
+    if (Array.isArray(p.red_flags) && p.red_flags.length) {
+      md += `### Red Flags:\n`;
+      p.red_flags.forEach(f => { md += `- [!] ${f}\n`; });
+      md += `\n`;
+    }
+    if (p.trajectory_d1_to_d9) {
+      md += `### Partnership Arc (Courtship to Decades Together):\n`;
+      md += `*Early Years*: ${p.trajectory_d1_to_d9.initial_years || ""}\n`;
+      md += `*Mature Phase*: ${p.trajectory_d1_to_d9.mature_phase || ""}\n\n`;
+    }
+  }
+
+  if (d.conflict_and_repair) {
+    const c = d.conflict_and_repair;
+    md += `## 4. Conflict, Repair & Shared Domestic Life\n\n`;
+    if (c.argument_cycle) {
+      md += `### Tension Trigger & Reflex:\n`;
+      md += `*Trigger*: ${c.argument_cycle.stress_trigger || ""}\n`;
+      md += `*Defensive Reflex*: ${c.argument_cycle.defensive_wall || ""}\n\n`;
+      if (c.argument_cycle.three_step_repair) {
+        const r = c.argument_cycle.three_step_repair;
+        md += `### 3-Step Repair Reset:\n`;
+        if (r.step_1) md += `1. **Pause & Ground**: ${r.step_1}\n`;
+        if (r.step_2) md += `2. **Speak Real Need**: ${r.step_2}\n`;
+        if (r.step_3) md += `3. **Reconnection Ritual**: ${r.step_3}\n`;
+        md += `\n`;
+      }
+    }
+    if (c.shared_boundaries) {
+      md += `### Shared Boundaries: ${c.shared_boundaries.headline || ""}\n`;
+      if (c.shared_boundaries.privacy_and_inlaws) md += `*Privacy & In-Laws*: ${c.shared_boundaries.privacy_and_inlaws}\n`;
+      if (c.shared_boundaries.financial_transparency) md += `*Financial Transparency*: ${c.shared_boundaries.financial_transparency}\n\n`;
+    }
+    if (c.trust_trap_and_antidote) {
+      md += `### Trust Trap & Antidote:\n`;
+      if (c.trust_trap_and_antidote.trap) md += `*Trap*: ${c.trust_trap_and_antidote.trap}\n`;
+      if (c.trust_trap_and_antidote.antidote) md += `*Antidote*: ${c.trust_trap_and_antidote.antidote}\n\n`;
+    }
+  }
+
+  if (d.union_architecture) {
+    const u = d.union_architecture;
+    md += `## 5. Union Architecture & Daily Rhythm\n\n`;
+    md += `**Structure**: ${u.recommended_structure || ""}\n\n`;
+    if (u.daily_rhythm) {
+      md += `### ${u.daily_rhythm.headline || "Daily Domestic Rhythm"}\n`;
+      md += `${u.daily_rhythm.description || ""}\n\n`;
+    }
+    if (u.commitment_guardrail) {
+      md += `### Guardrail: ${u.commitment_guardrail.headline || ""}\n`;
+      md += `*Warning*: ${u.commitment_guardrail.warning || ""}\n\n`;
+    }
+  }
+
+  if (d.timing_weather) {
+    const t = d.timing_weather;
+    md += `## 6. 24-Month Relationship Timing & Horizons\n\n`;
+    if (t.current_chapter_headline) md += `### Current Era: ${t.current_chapter_headline}\n`;
+    if (t.current_season_nature) md += `${t.current_season_nature}\n\n`;
+    if (Array.isArray(t.windows)) {
+      t.windows.forEach((w, idx) => {
+        md += `### Window ${idx + 1} (${w.window_label || ""}): ${w.phase_title || ""}\n`;
+        if (w.if_opening_to_love) md += `- **If Opening to Love**: ${w.if_opening_to_love}\n`;
+        if (w.if_in_committed_bond) md += `- **If in Committed Bond**: ${w.if_in_committed_bond}\n`;
+        if (w.caution) md += `- **Watch**: ${w.caution}\n`;
+        md += `\n`;
+      });
+    }
+  }
+
+  if (d.three_practical_rules) {
+    const r = d.three_practical_rules;
+    md += `## 7. Three Practical Rules for Love & Trust\n\n`;
+    if (r.best_habit) md += `1. **${r.best_habit.headline || "Golden Habit"}**: ${r.best_habit.practice || ""}\n`;
+    if (r.habit_to_unlearn) md += `2. **${r.habit_to_unlearn.headline || "Pattern to Unlearn"}**: ${r.habit_to_unlearn.pattern || ""}\n`;
+    if (r.hard_conversation_mantra) md += `3. **${r.hard_conversation_mantra.headline || "Hard-Conversation Mantra"}**: "${r.hard_conversation_mantra.mantra || ""}"\n\n`;
+  }
+
+  if (d.astrological_proof) {
+    md += `## Classical Astrological Footnotes & Technical Derivations\n\n${d.astrological_proof}\n`;
+  }
+
+  return md;
+}
+window.buildMarkdownFromRelationships = buildMarkdownFromRelationships;
+
 function buildSchoolEyeMarkdown(d, schoolType) {
   if (!d) return "";
   const schoolNames = { parashari: "Parashari (BPHS)", kp: "KP Stellar", jaimini: "Jaimini Sutras" };
@@ -5203,7 +6105,9 @@ function downloadAiSynthesis() {
   } else {
     if (cached && cached.fullSynthesisMarkdown) {
       const { metadata } = extractConfluenceMetadata(cached.fullSynthesisMarkdown);
-      if (metadata && (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine)) {
+      if (metadata && (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint)) {
+        content = buildMarkdownFromRelationships(metadata);
+      } else if (metadata && (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine)) {
         content = buildMarkdownFromCraftWealth(metadata);
       } else if (metadata && (metadata.traits || metadata.the_why || metadata.archetype || metadata.qualities)) {
         content = buildMarkdownFromWhatWhyHow(metadata);
@@ -5310,6 +6214,10 @@ function getActiveReadingContextForChat() {
   if (!cached || !cached.fullSynthesisMarkdown) return null;
 
   const { metadata, cleanMarkdown } = extractConfluenceMetadata(cached.fullSynthesisMarkdown);
+  if (metadata && (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint)) {
+    const text = buildMarkdownFromRelationships(metadata);
+    return text.slice(0, 3500);
+  }
   if (metadata && (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine)) {
     const text = buildMarkdownFromCraftWealth(metadata);
     return text.slice(0, 3500);

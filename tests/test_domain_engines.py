@@ -1159,6 +1159,154 @@ class TestAIContextEngine:
         assert "d10_sign" in payload["planets"][0]
         assert "gochar_transits" in payload
 
+        # v2 Tier 1 + Tier 2 markdown sections
+        assert "Chandra Lagna (Moon Anchor)" in md
+        assert "Elemental Balance" in md
+        assert "Ayurvedic Prakriti" in md
+        assert "Lagna Kaksha" in md
+        assert "| Avastha |" in md
+        assert "### Planetary Condition, Strength Drivers & Lordship Map" in md
+        assert "House-Lord Placement Map" in md
+        assert "Dispositor Anchors" in md
+        assert "### Planetary Aspects (Graha Drishti), Mutual Aspects & Conjunctions" in md
+        assert "Mutual Aspects (Paraspara Drishti)" in md
+        assert "Conjunctions (Yuti with Orb)" in md
+        assert "### Ashtakavarga Summary & Shodya Pinda" in md
+        assert "Shodya Pinda (Yoga / Reduced)" in md
+        assert "### D9 Navamsha & D10 Dashamsha House Occupants" in md
+        assert "### Active Dasha-Lord Activation Strip (MD / AD / PD)" in md
+        assert "Own BAV:" in md
+        assert "Kaksha:" in md
+        assert "## 7. JAIMINI SUTRAS, KARAKAS, ARUDHAS & CHARA DASHA" in md
+        assert "[Karakamsha]" in md
+        assert "### 12 Arudha Padas & Key Axes" in md
+        assert "2nd from UL" in md
+        assert "AL–UL Axis" in md
+        assert "### Key Jaimini Rashi Drishti (Sign Aspects)" in md
+        assert "### Jaimini Chara Dasha Chronology (K.N. Rao System)" in md
+        assert "## 8. KP 12 PLACIDUS HOUSE CUSPS, BHAVA CHALIT & PROMISE MATRIX" in md
+        assert "### Placidus Bhava Chalit Shifts (Whole Sign vs. Placidus)" in md
+        assert "CSL Promise (Star Lord → Self)" in md
+        assert "### KP House-Centric Significators (Strong A/B vs Support C/D)" in md
+        assert "## 9. TARGETED DIVISIONAL HIGHLIGHTS (D2, D3, D7, D12, D60)" in md
+        assert "D2 Hora (Wealth)" in md
+        assert "D60 Shashtyamsha (Deep Karma)" in md
+
+        # v2 structured_payload parity & token budget guard
+        for key in (
+            "planetary_conditions",
+            "houses_matrix",
+            "aspects_and_conjunctions",
+            "d9_d10_occupants",
+            "active_dasha_activation",
+            "shodya_pinda",
+            "gochar_summary",
+            "jaimini",
+            "kp",
+            "divisional_highlights",
+        ):
+            assert key in payload, f"Missing structured_payload key: {key}"
+        assert len(payload["jaimini"]["chara_karakas_7"]) == 7
+        assert len(payload["jaimini"]["arudha_padas"]) == 12
+        assert len(payload["kp"]["cusps"]) == 12
+        assert len(md) < 22000
+
+    def test_ai_dossier_reference_dt_overrides_age(self, reference_chart) -> None:
+        from datetime import datetime, timezone
+        from engines.ashtakavarga import AshtakavargaEngine
+        from engines.aspects import AspectsEngine
+        from engines.friendships import FriendshipEngine
+        from engines.functional import FunctionalNatureEngine
+        from engines.gochar import GocharEngine
+        from engines.parashari import VimshottariDashaEngine
+        from engines.strength import PlanetaryStrengthEngine
+        from engines.yogas import YogaDetectorEngine
+        from engines.ai_context import AIContextEngine
+
+        sav_report = AshtakavargaEngine.evaluate(reference_chart)
+        dashas = VimshottariDashaEngine.generate_dasha_tree(
+            reference_chart.utc_datetime,
+            reference_chart.planets[PlanetEnum.MOON].longitude,
+        )
+        aspects_report = AspectsEngine.evaluate(reference_chart)
+        friendships_report = FriendshipEngine.evaluate(reference_chart)
+        ref_dt = datetime(2015, 6, 1, 12, 0, tzinfo=timezone.utc)
+
+        dossier = AIContextEngine.generate(
+            chart=reference_chart,
+            yogas_report=YogaDetectorEngine.evaluate(reference_chart),
+            ashtakavarga_report=sav_report,
+            dashas=dashas,
+            gochar_report=GocharEngine.evaluate(reference_chart, sav_report, transit_dt=ref_dt),
+            aspects_report=aspects_report,
+            friendships_report=friendships_report,
+            functional_report=FunctionalNatureEngine.evaluate(reference_chart),
+            strength_report=PlanetaryStrengthEngine.evaluate(
+                reference_chart, sav_report, aspects_report, friendships_report
+            ),
+            dasha_summary={"md": "Jupiter", "ad": "Saturn", "pd": "Mercury", "md_range": "-", "ad_range": "-", "pd_range": "-"},
+            reference_dt=ref_dt,
+        )
+        assert dossier.structured_payload["baseline"]["operating_cycle"] == 2015
+        assert dossier.structured_payload["baseline"]["age"] == 19
+        assert "(Operating Cycle: 2015)" in dossier.markdown_dossier
+
+
+class TestClassicalAstroUtilsHelpers:
+    """Unit tests for Baladi Avastha, Gandanta, Rashi Sandhi, and Graha Yuddha helpers."""
+
+    def test_get_baladi_avastha_odd_and_even_signs(self) -> None:
+        from core.astro_utils import get_baladi_avastha
+
+        # Odd sign (Aries = 1): Bala -> Kumara -> Yuva -> Vriddha -> Mrita
+        assert [get_baladi_avastha(1, d) for d in (1.0, 7.0, 15.0, 21.0, 27.0)] == [
+            "Bala", "Kumara", "Yuva", "Vriddha", "Mrita"
+        ]
+        # Even sign (Taurus = 2): reversed
+        assert [get_baladi_avastha(2, d) for d in (1.0, 7.0, 15.0, 21.0, 27.0)] == [
+            "Mrita", "Vriddha", "Yuva", "Kumara", "Bala"
+        ]
+
+    def test_get_gandanta_status(self) -> None:
+        from core.astro_utils import get_gandanta_status
+
+        for water_sign in (4, 8, 12):
+            assert get_gandanta_status(water_sign, 28.0) == "Gandanta (Water-end)"
+            assert get_gandanta_status(water_sign, 15.0) is None
+        for fire_sign in (1, 5, 9):
+            assert get_gandanta_status(fire_sign, 1.5) == "Gandanta (Fire-start)"
+            assert get_gandanta_status(fire_sign, 15.0) is None
+        assert get_gandanta_status(2, 0.5) is None
+        assert get_gandanta_status(6, 29.5) is None
+
+    def test_is_rashi_sandhi(self) -> None:
+        from core.astro_utils import is_rashi_sandhi
+
+        assert is_rashi_sandhi(0.5) is True
+        assert is_rashi_sandhi(29.5) is True
+        assert is_rashi_sandhi(15.0) is False
+        assert is_rashi_sandhi(1.0) is False
+        assert is_rashi_sandhi(29.0) is False
+
+    def test_detect_graha_yuddha(self) -> None:
+        from types import SimpleNamespace
+        from core.astro_utils import detect_graha_yuddha
+
+        fake_planets = {
+            PlanetEnum.SUN: SimpleNamespace(longitude=10.0, latitude=0.0, sign=SimpleNamespace(sanskrit_name="Mesha")),
+            PlanetEnum.MOON: SimpleNamespace(longitude=10.2, latitude=5.0, sign=SimpleNamespace(sanskrit_name="Mesha")),
+            PlanetEnum.MARS: SimpleNamespace(longitude=10.1, latitude=0.5, sign=SimpleNamespace(sanskrit_name="Mesha")),
+            PlanetEnum.JUPITER: SimpleNamespace(longitude=10.6, latitude=1.8, sign=SimpleNamespace(sanskrit_name="Mesha")),
+            PlanetEnum.SATURN: SimpleNamespace(longitude=12.5, latitude=2.0, sign=SimpleNamespace(sanskrit_name="Mesha")),
+            PlanetEnum.RAHU: SimpleNamespace(longitude=10.3, latitude=0.0, sign=SimpleNamespace(sanskrit_name="Mesha")),
+        }
+        wars = detect_graha_yuddha(fake_planets)
+        assert len(wars) == 1
+        assert wars[0]["winner"] == "Jupiter"
+        assert wars[0]["loser"] == "Mars"
+        assert wars[0]["orb_deg"] == 0.5
+        assert wars[0]["sign"] == "Mesha"
+
 
 # =========================================================================
 # 11. Codebase Fix Verification: Targeted Regression Tests
@@ -1262,6 +1410,40 @@ class TestTrinetriOrchestratorElementalAndDoshaBalance:
         assert "paradox" in blueprint
         assert "stress_response" in blueprint
         assert "growth_levers" in blueprint
+
+        # Verify chart_signatures brief is populated with pure dossier facts
+        cs = blueprint["chart_signatures"]
+        for key in (
+            "lagna_signature",
+            "moon_signature",
+            "sun_signature",
+            "four_way_identity",
+            "loudest_signals",
+            "karmic_axis_facts",
+            "kp_lagna_promise",
+            "active_season_strip",
+        ):
+            assert key in cs, f"Missing chart_signatures key: {key}"
+        assert cs["lagna_signature"]["nakshatra_essence"]
+        assert cs["moon_signature"]["nakshatra_essence"]
+        assert "mercury" in cs["mind_and_connection"]
+        assert "venus" in cs["mind_and_connection"]
+        assert len(cs["loudest_signals"]) >= 1
+
+        gt = TrinetriOrchestrator.build_constitutional_ground_truth(data)
+        assert "Mind & Connection Anchors" in gt
+        assert "4-Way Identity Contrast" in gt
+        assert "Loudest Chart Signatures" in gt
+        assert "BESPOKE SYNTHESIS MANDATE" in gt
+        assert "you MUST adopt this computed 'character_archetype'" not in gt
+
+    def test_nakshatra_psych_essence_covers_all_27(self):
+        from core.constants import NAKSHATRAS
+        from engines.trinetri_orchestrator import NAKSHATRA_PSYCH_ESSENCE
+
+        expected_names = {v["sanskrit_name"] for v in NAKSHATRAS.values()}
+        assert set(NAKSHATRA_PSYCH_ESSENCE.keys()) == expected_names
+        assert all(isinstance(val, str) and len(val) >= 15 for val in NAKSHATRA_PSYCH_ESSENCE.values())
 
     def test_constitutional_blueprint_diversity_across_charts(self):
         from main import _compute_chart_and_visuals, ChartCalculationRequest
@@ -1520,6 +1702,61 @@ class TestTrinetriOrchestratorRelationalBlueprint:
 
         assert p_absent == p_cancelled
         assert p_high < p_absent
+
+
+class TestTrinetriOrchestratorTimingBlueprint:
+    """Validates Pillar 4 deterministic timing engine and upgraded confluence scoring."""
+
+    def test_compute_timing_blueprint_and_confluence(self) -> None:
+        from main import ChartCalculationRequest, _compute_chart_and_visuals
+        from engines.trinetri_orchestrator import TrinetriOrchestrator
+
+        data = _compute_chart_and_visuals(ChartCalculationRequest())
+        tp = TrinetriOrchestrator.compute_timing_blueprint(data)
+
+        assert tp["season_archetype"].startswith("The Season of ")
+        stance = tp["operating_posture"]["recommended_stance"]
+        assert stance in (
+            "Push Forward & Expand (High-Tailwind Execution Window)",
+            "Consolidate & Fortify (Disciplined Foundation-Building Window)",
+            "Recalibrate & Protect Energy (Strategic Pause & Pruning Window)",
+        )
+        assert set(tp["current_season_pulse"].keys()) == {"macro_era", "seasonal_chapter", "immediate_micro_dial"}
+        assert set(tp["transit_weather"].keys()) == {"saturn", "jupiter", "rahu_ketu"}
+        for d_key in ("career_and_craft", "money_and_assets", "love_and_home", "vitality_and_focus"):
+            assert tp["domain_forecast"][d_key]["weather"] in ("Tailwind", "Steady Build", "Navigate With Care")
+        assert len(tp["dated_windows"]) == 3
+        assert set(tp["three_seasonal_anchors"].keys()) == {"golden_habit", "trap_to_avoid", "steady_nerves_mantra"}
+
+        # Dasha & Career confluence scoring
+        for pillar in ("dasha", "career"):
+            conf = TrinetriOrchestrator.calculate_triangulated_confluence(data, pillar=pillar)
+            assert 40 <= conf["score"] <= 98
+            assert conf["level"] in ("Triple Confluence", "Double Confluence", "Karmic Tension")
+            for comp_val in conf["components"].values():
+                assert 35 <= comp_val <= 95
+
+        gt_block = TrinetriOrchestrator.build_timing_ground_truth(data)
+        assert "COMPUTED TIMING & DASHA ENGINE GROUND TRUTH" in gt_block
+        assert stance in gt_block
+
+        # Verify seasonal_chapter theme derives from AD lord rather than MD lord's sub-theme
+        from datetime import datetime, timezone
+        md_themes = {
+            "Sun": "Authority & Self-Definition",
+            "Moon": "Emotional Renewal & Sanctuary",
+            "Mars": "Decisive Initiative & Breakthrough",
+            "Mercury": "Craft, Strategy & Dealmaking",
+            "Jupiter": "Dharmic Expansion & Wisdom",
+            "Venus": "Harmony, Value & Connection",
+            "Saturn": "Patient Architecture & Endurance",
+            "Rahu": "Reinvention & Uncharted Reach",
+            "Ketu": "Simplification & Inner Clarity",
+        }
+        ad_lord = tp["current_season_pulse"]["seasonal_chapter"]["lord"]
+        if ad_lord in md_themes:
+            assert tp["current_season_pulse"]["seasonal_chapter"]["theme"] == md_themes[ad_lord]
+
 
 
 

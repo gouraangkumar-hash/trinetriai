@@ -8,7 +8,8 @@ import asyncio
 import hashlib
 import json
 import logging
-from typing import Any, AsyncIterator, Dict, List, Optional
+import re
+from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 from core.constants import ZODIAC_SIGNS, PlanetEnum
 from prompts.parashari_prompt import (
@@ -16,6 +17,7 @@ from prompts.parashari_prompt import (
     EYE_1_PARASHARI_WWH_SYSTEM_PROMPT,
     EYE_1_PARASHARI_CAREER_SYSTEM_PROMPT,
     EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT,
+    EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT,
     build_parashari_prompt,
 )
 from prompts.kp_prompt import (
@@ -23,6 +25,7 @@ from prompts.kp_prompt import (
     EYE_2_KP_WWH_SYSTEM_PROMPT,
     EYE_2_KP_CAREER_SYSTEM_PROMPT,
     EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT,
+    EYE_2_KP_DASHA_SYSTEM_PROMPT,
     build_kp_prompt,
 )
 from prompts.jaimini_prompt import (
@@ -30,6 +33,7 @@ from prompts.jaimini_prompt import (
     EYE_3_JAIMINI_WWH_SYSTEM_PROMPT,
     EYE_3_JAIMINI_CAREER_SYSTEM_PROMPT,
     EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT,
+    EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT,
     build_jaimini_prompt,
 )
 from prompts.synthesizer_prompt import (
@@ -37,6 +41,7 @@ from prompts.synthesizer_prompt import (
     WHAT_WHY_HOW_SYSTEM_PROMPT,
     CRAFT_WEALTH_CALLING_SYSTEM_PROMPT,
     LOVE_PARTNERSHIP_SYSTEM_PROMPT,
+    DASHA_TIMING_SYSTEM_PROMPT,
     build_synthesizer_prompt,
 )
 from prompts.chat_prompt import build_chat_system_instruction
@@ -319,6 +324,37 @@ MEETING_ARENA_BY_HOUSE: Dict[int, str] = {
     12: "In quiet contemplative environments, international travel, wellness retreats, creative sanctuaries, or solitary artistic spheres.",
 }
 
+# 27 Classical Nakshatra Psychological Essences (exact keys matching core.constants.NAKSHATRAS)
+NAKSHATRA_PSYCH_ESSENCE: Dict[str, str] = {
+    "Ashwini": "Rapid initiator; restless healer, decisive first-mover, impatient with slow drags",
+    "Bharani": "Intense transformer; strong appetites, holds heavy duty, fiercely protective creator",
+    "Krittika": "Sharp purist; cuts through illusion, blunt honesty, proud protective heat",
+    "Rohini": "Magnetic creator; sensory richness, artistic appetite, growth-oriented charm",
+    "Mrigashira": "Perpetual explorer; curious hunter of meaning, agile mind, easily restless once caught",
+    "Ardra": "Storm-to-clarity thinker; intense curiosity, sharp inquiry, breakthrough after friction",
+    "Punarvasu": "Resilient optimist; bounces back fast, principled thinker, seeks roomy freedom",
+    "Pushya": "Steadfast nurturer; dependable duty, calm wisdom, quietly anchors people and systems",
+    "Ashlesha": "Strategic psychologist; penetrating gaze, protective instincts, shrewd tactical mind",
+    "Magha": "Ancestral dignitary; proud self-respect, legacy-minded, natural sense of gravitas",
+    "Purva Phalguni": "Warm performer; craves joy, creative spark, generous charm, values pleasure and ease",
+    "Uttara Phalguni": "Honorable stabilizer; loyal pact-maker, structured warmth, takes pride in keeping promises",
+    "Hasta": "Skilled tactician; nimble hands and mind, observant humor, crafts order from details",
+    "Chitra": "Aesthetic architect; design-obsessed, bold originality, drawn to precision and standout form",
+    "Swati": "Independent breeze; fiercely self-directed, diplomatic tact, bends without ever breaking",
+    "Vishakha": "Relentless contender; single-minded goal pursuit, ambitious drive, thrives on hard milestones",
+    "Anuradha": "Devoted bridge-builder; fierce loyalty, thrives under adversity, deep emotional stamina",
+    "Jyeshtha": "Protective strategist; sharp seniority instinct, carries weight quietly, dislikes weakness",
+    "Mula": "Root-cause seeker; tears down false assumptions, blunt truth-hunger, fearless reset instinct",
+    "Purva Ashadha": "Conviction-driven persuader; optimistic spark, fiercely independent, energizes debates",
+    "Uttara Ashadha": "Unshakeable finisher; long-game integrity, disciplined authority, built for lasting wins",
+    "Shravana": "Perceptive listener; absorbs unspoken subtext, disciplined learner, quiet counsel",
+    "Dhanishta": "Rhythmic organizer; ambitious momentum, thrives on mastery, loves tangible impact",
+    "Shatabhisha": "Detached analyst; solitary truth-seeker, unconventional logic, allergic to crowd dogma",
+    "Purva Bhadrapada": "Radical idealist; passionate intensity, dual-sided depth, driven to break stale molds",
+    "Uttara Bhadrapada": "Calm deep-water sage; steady patience, absorbs chaos quietly, profound inner composure",
+    "Revati": "Compassionate guide; imaginative empathy, gentle closure instinct, wide emotional horizon",
+}
+
 
 class TrinetriOrchestrator:
     """Manages multi-agent parallel execution, fact sheet slicing, and streaming synthesis."""
@@ -486,6 +522,199 @@ class TrinetriOrchestrator:
             "Daily quiet reflection and consistent routines to steady your vital energy."
         )
 
+        # 10. Structural Chart Signatures Brief (pure dossier facts + Nakshatra psychology, zero canned prose)
+        st = data.get("ai_dossier", {}).get("structured_payload", {})
+        st_planets = {p.get("planet"): p for p in st.get("planets", [])}
+        st_base = st.get("baseline", {})
+        st_cond = st.get("planetary_conditions", {})
+        st_asp = st.get("aspects_and_conjunctions", {})
+        st_jaim = st.get("jaimini", {})
+        st_kp = st.get("kp", {})
+        st_av = st.get("ashtakavarga_summary", {})
+        st_act = st.get("active_dasha_activation", {})
+        st_houses = {h.get("house"): h for h in st.get("houses_matrix", [])}
+
+        def _extract_nak_name(nak_raw: str) -> str:
+            if not nak_raw:
+                return ""
+            return nak_raw.split(" (")[0].split(" P")[0].strip()
+
+        asc_nak_raw = st_base.get("lagna_nakshatra") or asc.get("nakshatra", "")
+        asc_nak_name = _extract_nak_name(asc_nak_raw)
+        asc_nak_essence = NAKSHATRA_PSYCH_ESSENCE.get(asc_nak_name, "")
+        ll_info = st_planets.get(asc_lord_str, {})
+        ll_flags = []
+        if ll_info.get("is_retrograde"):
+            ll_flags.append("Retro")
+        if ll_info.get("is_combust"):
+            ll_flags.append(f"Combust {ll_info.get('combustion_orb_deg', '')}°")
+        if ll_info.get("is_vargottama"):
+            ll_flags.append("Vargottama")
+        if ll_info.get("is_pushkara_navamsha"):
+            ll_flags.append("Pushkara")
+        ll_flag_s = f" [{', '.join(ll_flags)}]" if ll_flags else ""
+        h1_info = st_houses.get(1, {})
+        h1_occ = ", ".join(h1_info.get("occupants", [])) or "Vacant"
+        h1_asp = ", ".join(h1_info.get("aspecting_grahas", [])) or "None"
+        lagna_sig = {
+            "sign": asc_sign_name,
+            "nakshatra": asc_nak_raw,
+            "nakshatra_essence": asc_nak_essence,
+            "lagna_lord": asc_lord_str,
+            "lagna_lord_placement": (
+                f"{asc_lord_str} in H{ll_info.get('house', '-')} {ll_info.get('sign', '-')} "
+                f"({ll_info.get('dignity_label', '-')}, Bala {round(ll_info.get('strength_score', 0))}%){ll_flag_s}"
+            ),
+            "h1_occupants": h1_occ,
+            "h1_aspects": h1_asp,
+        }
+
+        moon_nak_name = _extract_nak_name(moon_nakshatra)
+        moon_nak_essence = NAKSHATRA_PSYCH_ESSENCE.get(moon_nak_name, "")
+        moon_st = st_planets.get("Moon", {})
+        moon_h_info = st_houses.get(moon_house_from_lagna, {})
+        moon_conj = [p for p in moon_h_info.get("occupants", []) if p != "Moon"]
+        moon_asp = list(moon_h_info.get("aspecting_grahas", []))
+        moon_sig = {
+            "sign": moon_sign_name,
+            "house": moon_house_from_lagna,
+            "nakshatra": moon_nakshatra,
+            "nakshatra_essence": moon_nak_essence,
+            "bala_pct": round(moon_st.get("strength_score", 0)) if moon_st else None,
+            "dignity": moon_st.get("dignity_label", "-"),
+            "conjunct_with": moon_conj,
+            "aspected_by": moon_asp,
+        }
+
+        sun_st = st_planets.get("Sun", {})
+        sun_h_info = st_houses.get(sun_house, {})
+        sun_sig = {
+            "sign": sun_sign_name,
+            "house": sun_house,
+            "dignity": sun_st.get("dignity_label", "-"),
+            "bala_pct": round(sun_st.get("strength_score", 0)) if sun_st else None,
+            "conjunct_with": [p for p in sun_h_info.get("occupants", []) if p != "Sun"],
+        }
+
+        def _compact_planet_anchor(p_name: str) -> Dict[str, Any]:
+            p_st = st_planets.get(p_name, {})
+            if not p_st:
+                return {}
+            p_h = p_st.get("house")
+            flags = []
+            if p_st.get("is_retrograde"):
+                flags.append("Retro")
+            if p_st.get("is_combust"):
+                flags.append(f"Combust {p_st.get('combustion_orb_deg', '')}°")
+            conjs = [p for p in st_houses.get(p_h, {}).get("occupants", []) if p != p_name]
+            return {
+                "sign": p_st.get("sign", "-"),
+                "house": p_h,
+                "dignity": p_st.get("dignity_label", "-"),
+                "bala_pct": round(p_st.get("strength_score", 0)),
+                "flags": flags,
+                "conjunct_with": conjs,
+            }
+
+        mind_and_connection = {
+            "mercury": _compact_planet_anchor("Mercury"),
+            "venus": _compact_planet_anchor("Venus"),
+        }
+
+        # 4-Way Identity Contrast (Lagna vs AL vs Moon vs AK/Karakamsha)
+        al_pada = next((ap for ap in st_jaim.get("arudha_padas", []) if ap.get("pada") in ("AL", "AL (A1)")), {})
+        if not al_pada:
+            raw_al = next((ap for ap in data.get("arudha_padas", []) if ap.get("house_number") == 1), {})
+            al_pada = {"sign": raw_al.get("sign", "-"), "house": raw_al.get("final_house", "-")}
+        al_key = f"AL ({al_pada.get('sign', '')})"
+        al_rd = st_jaim.get("rashi_drishti_key", {}).get(al_key, [])
+        ak_v2 = next((k for k in st_jaim.get("chara_karakas_7", []) if k.get("role_code") == "AK"), {})
+        four_way_identity = {
+            "lagna_wiring": f"{asc_sign_name} ({asc_nak_name}) ruled by {lagna_sig['lagna_lord_placement']}",
+            "public_mask_al": f"AL in {al_pada.get('sign', '-')} H{al_pada.get('house', '-')}" + (f" [Rashi Drishti: {', '.join(al_rd)}]" if al_rd else ""),
+            "private_mind_moon": f"{moon_sign_name} ({moon_nak_name}) in H{moon_house_from_lagna}" + (f" [with {', '.join(moon_conj)}]" if moon_conj else ""),
+            "soul_hunger_ak": f"AK {ak_graha} in H{ak_v2.get('d1_house', '-')} {ak_v2.get('d1_sign', '-')} | Karakamsha (D9): {ak_v2.get('d9_sign', '-')} H{ak_v2.get('d9_house', '-')}",
+        }
+
+        # Loudest Chart Signatures (anomalies that make this chart unmistakable)
+        loudest_signals: List[str] = []
+        for h_entry in st_asp.get("conjunctions_with_orb", []):
+            h_num_c = h_entry.get("house")
+            for pair in h_entry.get("pairs", []):
+                if pair.get("orb_deg", 99.0) <= 5.0:
+                    loudest_signals.append(f"Tight conjunction H{h_num_c}: {pair['planet1']}-{pair['planet2']} ({pair['orb_deg']}°)")
+        for h_num_s, h_obj in sorted(st_houses.items()):
+            occs = h_obj.get("occupants", [])
+            if len(occs) >= 3:
+                loudest_signals.append(f"Stellium in H{h_num_s} ({h_obj.get('sign', '')}): {', '.join(occs)}")
+        for pv in st_cond.get("parivartanas", []):
+            loudest_signals.append(f"{pv['type']}: {pv['planet1']}(H{pv['house1']})↔{pv['planet2']}(H{pv['house2']})")
+        for p_rec in st.get("planets", []):
+            tags = []
+            if p_rec.get("is_exalted"):
+                tags.append("Exalted")
+            elif p_rec.get("is_debilitated"):
+                tags.append("Debilitated[NB]" if p_rec.get("has_neechabhanga") else "Debilitated")
+            if p_rec.get("is_vargottama"):
+                tags.append("Vargottama")
+            if p_rec.get("is_pushkara_navamsha"):
+                tags.append("Pushkara")
+            if p_rec.get("gandanta"):
+                tags.append(p_rec["gandanta"])
+            if p_rec.get("is_combust"):
+                tags.append(f"Combust {p_rec.get('combustion_orb_deg', '')}°")
+            if tags:
+                loudest_signals.append(f"{p_rec['planet']} H{p_rec['house']} {p_rec['sign']}: {', '.join(tags)}")
+        for w in st_cond.get("graha_yuddha", []):
+            loudest_signals.append(f"Graha Yuddha: {w['winner']} defeats {w['loser']} ({w['orb_deg']}° in {w['sign']})")
+        if st_cond.get("strongest_planet") or st_cond.get("weakest_planet"):
+            loudest_signals.append(f"Strongest/Weakest Graha: {st_cond.get('strongest_planet', '-')} / {st_cond.get('weakest_planet', '-')}")
+        if st_av.get("strongest_house") is not None:
+            loudest_signals.append(
+                f"SAV Peak/Low: H{st_av.get('strongest_house')} ({st_av.get('strongest_house_bindus')}) / "
+                f"H{st_av.get('weakest_house')} ({st_av.get('weakest_house_bindus')})"
+            )
+
+        ketu_occ = [p for p in st_houses.get(ketu_h, {}).get("occupants", []) if p != "Ketu"]
+        rahu_occ = [p for p in st_houses.get(rahu_h, {}).get("occupants", []) if p != "Rahu"]
+        karmic_axis_facts = {
+            "ketu": f"H{ketu_h} {ketu_sign}" + (f" [with {', '.join(ketu_occ)}]" if ketu_occ else ""),
+            "rahu": f"H{rahu_h} {rahu_sign}" + (f" [with {', '.join(rahu_occ)}]" if rahu_occ else ""),
+        }
+
+        c1_v2 = next((c for c in st_kp.get("cusps", []) if c.get("cusp") == 1), {})
+        kp_lagna_promise = {
+            "cusp_1_csl": c1_v2.get("sub_lord", "-"),
+            "csl_star_lord": c1_v2.get("csl_star_lord", "-"),
+            "csl_star_lord_houses": c1_v2.get("csl_star_lord_houses", []),
+            "csl_self_houses": c1_v2.get("csl_self_houses", []),
+            "bhava_chalit_shifts": [
+                f"{s['planet']}: H{s['whole_sign_house']}→Placidus H{s['placidus_house']}"
+                for s in st_kp.get("bhava_chalit_shifts", [])
+            ],
+        }
+
+        age_val, op_cycle = cls._get_baseline_age_and_cycle(data)
+        active_season_strip = {
+            "age": age_val,
+            "operating_cycle": op_cycle,
+            "md": st_act.get("md", {}),
+            "ad": st_act.get("ad", {}),
+            "pd": st_act.get("pd", {}),
+        }
+
+        chart_signatures = {
+            "lagna_signature": lagna_sig,
+            "moon_signature": moon_sig,
+            "sun_signature": sun_sig,
+            "mind_and_connection": mind_and_connection,
+            "four_way_identity": four_way_identity,
+            "loudest_signals": loudest_signals,
+            "karmic_axis_facts": karmic_axis_facts,
+            "kp_lagna_promise": kp_lagna_promise,
+            "active_season_strip": active_season_strip,
+        }
+
         return {
             "element_pcts": elem_pcts,
             "element_label": element_label,
@@ -517,39 +746,79 @@ class TrinetriOrchestrator:
                 "habit_to_unlearn": comfort_desc,
                 "grounding_practice": grounding_practice,
             },
+            "chart_signatures": chart_signatures,
         }
 
     @classmethod
     def build_constitutional_ground_truth(cls, data: Dict[str, Any]) -> str:
-        """Formats the computed constitutional blueprint into an unambiguous ground-truth block for LLM synthesis."""
+        """Formats pure structural Chart Signatures & math invariants for bespoke Pillar 1 synthesis."""
         prof = cls.compute_constitutional_blueprint(data)
-        triad = prof["triad_tags"]
-        stress = prof["stress_response"]
-        levers = prof["growth_levers"]
+        cs = prof["chart_signatures"]
+        ls = cs["lagna_signature"]
+        ms = cs["moon_signature"]
+        ss = cs["sun_signature"]
+        fw = cs["four_way_identity"]
+        ka = cs["karmic_axis_facts"]
+        kp1 = cs["kp_lagna_promise"]
+        act = cs["active_season_strip"]
+
+        moon_rel = []
+        if ms["conjunct_with"]:
+            moon_rel.append(f"conj {', '.join(ms['conjunct_with'])}")
+        if ms["aspected_by"]:
+            moon_rel.append(f"asp by {', '.join(ms['aspected_by'])}")
+        moon_rel_str = f" | {', '.join(moon_rel)}" if moon_rel else ""
+
+        sun_conj_str = f" | conj {', '.join(ss['conjunct_with'])}" if ss["conjunct_with"] else ""
+        shifts_str = "; ".join(kp1["bhava_chalit_shifts"]) or "All aligned"
+
+        def _fmt_mc(label: str, rec: Dict[str, Any]) -> str:
+            if not rec:
+                return f"{label} -"
+            f_s = f" [{', '.join(rec['flags'])}]" if rec.get("flags") else ""
+            c_s = f" conj {', '.join(rec['conjunct_with'])}" if rec.get("conjunct_with") else ""
+            return f"{label} H{rec['house']} {rec['sign']} ({rec['dignity']}, Bala {rec['bala_pct']}%){f_s}{c_s}"
+
+        mc = cs.get("mind_and_connection", {})
+        mc_line = f"{_fmt_mc('Mercury', mc.get('mercury', {}))} | {_fmt_mc('Venus', mc.get('venus', {}))}"
+
         lines = [
-            "### COMPUTED CONSTITUTIONAL ENGINE & CHARACTER GROUND TRUTH (MATHEMATICAL FACT):",
-            f"- **Core Character Archetype (Immutable Identity)**: {prof['character_archetype']}",
+            "### COMPUTED CONSTITUTIONAL ENGINE & CHART SIGNATURES GROUND TRUTH (MATHEMATICAL FACT):",
+            f"- **Native Age & Operating Cycle**: ~{act.get('age', '-')} years (Cycle: {act.get('operating_cycle', '-')})",
             f"- **Elemental Balance (Exact Math)**: {prof['element_label']} [Fire: {prof['element_pcts']['Fire']}%, Earth: {prof['element_pcts']['Earth']}%, Air: {prof['element_pcts']['Air']}%, Water: {prof['element_pcts']['Water']}%]",
             f"- **Ayurvedic Prakriti (Exact Math)**: {prof['prakriti_label']} [Vata: {prof['dosha_pcts']['vata']}%, Pitta: {prof['dosha_pcts']['pitta']}%, Kapha: {prof['dosha_pcts']['kapha']}%]",
-            f"- **Outer Instinct (Lagna)**: {triad['natural_instinct_tag']}",
-            f"- **Emotional Core (Chandra)**: {triad['emotional_anchor_tag']}",
-            f"- **Core Drive (Surya)**: {triad['core_drive_tag']}",
-            f"- **Deepest Hunger (Atmakaraka)**: {triad['deepest_hunger_tag']}",
-            f"- **Core Inner Paradox (Primary Tension)**: {prof['paradox']['headline']}",
-            f"  *Psychological Dynamic*: {prof['paradox']['narrative']}",
-            f"- **Karmic Axis (Soul Evolution)**: {prof['karmic_axis']['headline']}",
-            f"  *Default Comfort Zone (When Tired/Cornered)*: {prof['karmic_axis']['comfort_zone']}",
-            f"  *Active Growth Edge (Unlock Next Level)*: {prof['karmic_axis']['growth_edge']}",
-            f"- **Stress & Nervous System Dynamics**:",
-            f"  *Stress Trigger*: {stress['trigger']}",
-            f"  *Stress Reaction*: {stress['reaction']}",
-            f"  *Nervous System Reset*: {stress['recovery']}",
-            f"- **Daily Growth & Grounding Anchors**:",
-            f"  *Golden Habit Lever*: {levers['golden_lever']}",
-            f"  *Habit to Catch & Let Go*: {levers['habit_to_unlearn']}",
-            f"  *Elemental Grounding Practice*: {levers['grounding_practice']}",
-            "(CRITICAL INSTRUCTION: In your JSON output, you MUST adopt this computed 'character_archetype' into 'archetype', use the exact elemental/prakriti labels, and anchor 'constitution.natural_instinct_tag', 'constitution.emotional_anchor_tag', 'constitution.core_drive_tag', and 'constitution.deepest_hunger_tag' directly into the computed ground-truth tags. Weave the dynamic paradox into 'the_why.inner_paradox' without copying prompt examples!)",
+            f"- **Lagna Signature**: {ls['sign']} | Nakshatra: {ls['nakshatra']} — *{ls['nakshatra_essence']}*",
+            f"  *Lagna Lord*: {ls['lagna_lord_placement']} | H1 Occupants: {ls['h1_occupants']} | H1 Aspects: {ls['h1_aspects']}",
+            f"- **Moon Signature**: {ms['sign']} H{ms['house']} ({ms['dignity']}, Bala {ms['bala_pct']}%) | Nakshatra: {ms['nakshatra']} — *{ms['nakshatra_essence']}*{moon_rel_str}",
+            f"- **Sun Signature**: {ss['sign']} H{ss['house']} ({ss['dignity']}, Bala {ss['bala_pct']}%){sun_conj_str}",
+            f"- **Mind & Connection Anchors**: {mc_line}",
+            "- **4-Way Identity Contrast (Primary Paradox Source)**:",
+            f"  *Outer Instinct (Lagna)*: {fw['lagna_wiring']}",
+            f"  *Public Mask Strangers See (AL)*: {fw['public_mask_al']}",
+            f"  *Private Nervous System (Moon)*: {fw['private_mind_moon']}",
+            f"  *Soul Hunger (AK / Karakamsha)*: {fw['soul_hunger_ak']}",
+            f"- **Karmic Axis (Pure Placement)**: Ketu {ka['ketu']} ↔ Rahu {ka['rahu']}",
+            f"- **KP 1st Cusp Promise**: CSL {kp1['cusp_1_csl']} (SL {kp1['csl_star_lord']}: {kp1['csl_star_lord_houses']}; Self: {kp1['csl_self_houses']}) | Bhava Chalit Shifts: {shifts_str}",
         ]
+
+        if cs["loudest_signals"]:
+            lines.append("- **Loudest Chart Signatures (Prioritize These for Distinctiveness)**:")
+            for sig in cs["loudest_signals"][:10]:
+                lines.append(f"  * {sig}")
+
+        if act.get("md") or act.get("ad") or act.get("pd"):
+            md_s = f"{act['md'].get('planet', '-')} (H{act['md'].get('d1_house', '-')}, rules {act['md'].get('houses_ruled', [])})" if act.get("md") else "-"
+            ad_s = f"{act['ad'].get('planet', '-')} (H{act['ad'].get('d1_house', '-')}, rules {act['ad'].get('houses_ruled', [])})" if act.get("ad") else "-"
+            pd_s = f"{act['pd'].get('planet', '-')} (H{act['pd'].get('d1_house', '-')}, rules {act['pd'].get('houses_ruled', [])})" if act.get("pd") else "-"
+            lines.append(f"- **Active Life-Season Strip**: MD {md_s} | AD {ad_s} | PD {pd_s}")
+
+        lines.append(
+            "(BESPOKE SYNTHESIS MANDATE: Use the exact Elemental Balance and Ayurvedic Prakriti strings verbatim. "
+            "For ALL human narratives — archetype, triad tags, traits, inner paradox, superpowers, blind spots, "
+            "stress response, growth levers, and arenas — DO NOT use generic clichés; synthesize fresh, unmistakably "
+            "specific human psychology directly from the Nakshatra essences, 4-way Lagna/AL/Moon/AK contrast, "
+            "tightest conjunctions, dignities, and active Dasha above.)"
+        )
         return "\n".join(lines)
 
     @classmethod
@@ -1328,127 +1597,542 @@ class TrinetriOrchestrator:
         return "\n".join(lines)
 
     @classmethod
-    def build_full_ground_truth_matrix(cls, data: Dict[str, Any]) -> str:
-        """Assembles a unified, zero-hallucination ground-truth reference matrix."""
-        sections = []
-
-        # 0. Deterministic Constitutional Blueprint & Psychological Paradoxes
-        sections.append(cls.build_constitutional_ground_truth(data))
-
-        # 0b. Deterministic Vocational Engine & Career Ground Truth
-        sections.append(cls.build_vocational_ground_truth(data))
-
-        # 0c. Deterministic Relational Engine & Sacred Partnership Ground Truth
-        sections.append(cls.build_relational_ground_truth(data))
-
-        # 1. Core Angles & Functional Nature
-        lines_core = ["### Natal Baseline & Functional Roles:"]
-        summary = data.get("summary", {})
-        asc = summary.get("ascendant", {})
-        moon = summary.get("moon", {})
-        sun = summary.get("sun", {})
-        gender = data.get("gender") or summary.get("gender") or "male"
-        rel_karaka = "Venus (Kalatrakaraka - Wife/Partner)" if gender.lower() == "male" else ("Jupiter (Patikaraka - Husband/Partner, with Mars for attraction)" if gender.lower() == "female" else "Venus & Jupiter (Primary Relationship Significators)")
-
-        eff_date = summary.get("effective_date", "")
-        age_str = ""
-        if eff_date:
-            try:
-                b_year = int(eff_date.split("-")[0])
-                from datetime import date
-                cur_yr = date.today().year
-                age_val = max(0, cur_yr - b_year)
-                age_str = f" | **Native Age**: ~{age_val} years (Operating Cycle: {cur_yr})"
-            except Exception:
-                pass
-
-        lines_core.append(f"- **Native Gender**: {gender.capitalize()}{age_str} | **Primary Natural Relationship Karaka**: {rel_karaka}")
-        lines_core.append(f"- **Lagna (Ascendant)**: {asc.get('sign')} at {asc.get('degree')} (Lord: **{asc.get('lord')}**, Nakshatra: {asc.get('nakshatra')})")
-        lines_core.append(f"- **Moon (Chandra)**: {moon.get('sign')} at {moon.get('degree')} (Lord: **{moon.get('lord')}**, Nakshatra: {moon.get('nakshatra')})")
-        lines_core.append(f"- **Sun (Surya)**: {sun.get('sign')} at {sun.get('degree')} (Lord: **{sun.get('lord')}**)")
-
-        func = data.get("functional_nature", {})
-        if func:
-            yk = ", ".join(func.get("yogakaraka_planets", [])) or "-"
-            mar = ", ".join(func.get("maraka_planets", [])) or "-"
-            lines_core.append(f"- **Yogakaraka Graha(s)**: {yk} | **Maraka Graha(s)**: {mar}")
-            lines_core.append(f"- **Badhaka House**: House {func.get('badhaka_house')} (Lord: {func.get('badhaka_lord')})")
-        sections.append("\n".join(lines_core))
-
-        # 2. 12 Houses Matrix
-        sections.append(cls.build_houses_matrix(data))
-
-        # 3. Planetary Placements & Strengths
-        lines_planets = ["### Natal Planetary Placements, Dignities & Strengths:"]
-        lines_planets.append("| Graha | Sign | Degree | House | D9 Sign | D10 Dashamsha | Dignity | Functional Role | Bala (%) | Grade |")
-        lines_planets.append("|---|---|---|---|---|---|---|---|---|---|")
-        for p in data.get("planets_table", []):
-            pl_name = p.get("planet")
-            d1_sign = p.get("sign")
-            deg = p.get("degree")
-            house = p.get("natal_house")
-            d9_sign = p.get("d9_sign", "-")
-            d10_sign = p.get("d10_sign", "-")
-            varg = " [V]" if bool(p.get("is_vargottama")) or p.get("vargottama_status", "").startswith("Vargottama") else ""
-            dig = p.get("dignity_label", "")
-            nb = " [Neechabhanga]" if p.get("has_neechabhanga") else ""
-            str_pct = p.get("strength_percentage", "-")
-            str_grade = p.get("strength_grade", "-")
-            func_role = p.get("functional_role", "")
-            lines_planets.append(
-                f"| **{pl_name}** | {d1_sign} | {deg} | H{house} | {d9_sign}{varg} | {d10_sign} | {dig}{nb} | {func_role} | {str_pct} | {str_grade} |"
-            )
-        sections.append("\n".join(lines_planets))
-
-        # 4. Aspects Summary
-        asp_str = cls.build_aspects_summary(data)
-        if asp_str:
-            sections.append(asp_str)
-
-        # 5. Vimshottari Dasha Timeline
-        sections.append(cls.build_dasha_timeline(data, count=5))
-
-        # 6. Real-Time Transits
-        transit_str = cls.build_transits_summary(data)
-        if transit_str:
-            sections.append(transit_str)
-
-        # 7. Jaimini Karakas & Padas
-        lines_jaimini = ["### Jaimini Chara Karakas & Key Arudha Padas:"]
-        karakas = data.get("chara_karakas_7", [])
-        if karakas:
-            k_strs = [f"**{k.get('role', k.get('karaka_name', ''))} ({k.get('code', k.get('karaka', ''))})**: {k.get('planet')} ({k.get('sign')})" for k in karakas]
-            lines_jaimini.append("- **7 Chara Karakas**: " + " | ".join(k_strs))
-
-        padas = data.get("arudha_padas", [])
-        if padas:
-            p_strs = [f"**{p.get('pada_name', p.get('pada', ''))}**: {p.get('sign')} ({p.get('house', '')})" for p in padas if p.get("pada_name", p.get("pada", "")) in ("AL (A1)", "UL (A12)", "AL", "UL", "A10", "A7", "A11")]
-            lines_jaimini.append("- **Key Arudha Padas**: " + " | ".join(p_strs))
-
-        cs = data.get("chara_dasha_summary", {})
-        if cs:
-            lines_jaimini.append(f"- **Chara Dasha**: Active MD **{cs.get('active_md')}** ({cs.get('md_range')}) → Active AD **{cs.get('active_ad')}** ({cs.get('ad_range')})")
-        sections.append("\n".join(lines_jaimini))
-
-        # 8. KP Cusps
-        lines_kp = ["### KP Cuspal Sub-Lords (CSL) Table:"]
-        lines_kp.append("| Cusp | Sign | Degree | Sign Lord | Star Lord | Cuspal Sub-Lord (CSL) |")
-        lines_kp.append("|---|---|---|---|---|---|")
-        for c in data.get("cusps_table", []):
-            h_name = c.get("house") or f"House {c.get('cusp', '')}"
-            sign = c.get("sign", "")
-            deg = c.get("degree", "")
-            sl = c.get("sign_lord", "")
-            nl = c.get("star_lord", "")
-            sub = c.get("sub_lord", "")
-            lines_kp.append(f"| **{h_name}** | {sign} | {deg} | {sl} | {nl} | **{sub}** |")
-        sections.append("\n".join(lines_kp))
-
-        return "\n\n".join(sections)
+    def _parse_dossier_sections(cls, data: Dict[str, Any]) -> Dict[int, str]:
+        """Splits AI Dossier v2 markdown into numbered sections {1..9}."""
+        md = data.get("ai_dossier", {}).get("markdown_dossier", "")
+        if not md:
+            return {}
+        sections: Dict[int, str] = {}
+        current_num: Optional[int] = None
+        buf: List[str] = []
+        for line in md.splitlines():
+            m = re.match(r"^##\s+(\d+)\.\s+", line)
+            if m:
+                if current_num is not None:
+                    sections[current_num] = "\n".join(buf).strip()
+                current_num = int(m.group(1))
+                buf = [line]
+            elif current_num is not None:
+                buf.append(line)
+        if current_num is not None:
+            sections[current_num] = "\n".join(buf).strip()
+        return sections
 
     @classmethod
-    def slice_parashari_facts(cls, data: Dict[str, Any]) -> str:
-        """Extracts facts relevant specifically to BPHS Parashari school."""
+    def _strip_none_literals(cls, text: str) -> str:
+        """Replaces standalone 'None' tokens with '-' to keep slices clean and unambiguous."""
+        return re.sub(r"\bNone\b", "-", text)
+
+    @classmethod
+    def _normalize_dasha_section_markers(cls, section_5: str) -> str:
+        """Ensures bold 3-tier Vimshottari markers exist alongside v2 markdown headings."""
+        if not section_5:
+            return section_5
+        out = section_5.replace(
+            "## 5. VIMSHOTTARI DASHA CHRONOLOGY & RUNNING PERIOD",
+            "## 5. VIMSHOTTARI DASHA CHRONOLOGY & RUNNING PERIOD\n**Vimshottari Dasha Timeline:**",
+        ).replace(
+            "### Macro Era Horizon (Mahadasha Eras):",
+            "**Macro Era Horizon (Mahadasha Eras):**",
+        ).replace(
+            "### Seasonal Strategic Timeline: Antardashas (Recent Past → Current → Upcoming):",
+            "**Seasonal Strategic Timeline: Antardashas (Recent Past → Current → Upcoming):**",
+        ).replace(
+            "### Tactical Micro-Dial: Pratyantardasha (PD) Timeline (Immediate 3–6 Months):",
+            "**Tactical Micro-Dial: Pratyantardasha (PD) Timeline (Immediate 3–6 Months):**",
+        )
+        return out
+
+    @classmethod
+    def _get_baseline_age_and_cycle(cls, data: Dict[str, Any]) -> Tuple[Optional[int], Optional[int]]:
+        """Reads age and operating cycle from AI Dossier baseline (honoring target_date)."""
+        baseline = data.get("ai_dossier", {}).get("structured_payload", {}).get("baseline", {})
+        age = baseline.get("age")
+        cycle = baseline.get("operating_cycle")
+        if age is not None and cycle is not None:
+            return int(age), int(cycle)
+        eff_date = data.get("summary", {}).get("effective_date", "")
+        if eff_date:
+            try:
+                from datetime import date
+                b_year = int(eff_date.split("-")[0])
+                cur_yr = date.today().year
+                return max(0, cur_yr - b_year), cur_yr
+            except Exception:
+                pass
+        return None, None
+
+    @classmethod
+    def compute_timing_blueprint(cls, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Deterministically computes Pillar 4 Timing, Operating Posture, Sky Weather & Dated Windows."""
+        st = data.get("ai_dossier", {}).get("structured_payload", {})
+        ds = data.get("dasha_summary", {})
+        md_lord = ds.get("md", "-")
+        ad_lord = ds.get("ad", "-")
+        pd_lord = ds.get("pd", "-")
+        md_range = ds.get("md_range", "-")
+        ad_range = ds.get("ad_range", "-")
+        pd_range = ds.get("pd_range", "-")
+
+        act = st.get("active_dasha_activation", {})
+        md_act = act.get("md", {})
+        ad_act = act.get("ad", {})
+        pd_act = act.get("pd", {})
+
+        func = data.get("functional_nature", {})
+        yks = set(func.get("yogakaraka_planets", []))
+        marakas = set(func.get("maraka_planets", []))
+        badhaka_lord = func.get("badhaka_lord", "")
+
+        planets_by_name = {p.get("planet"): p for p in data.get("planets_table", [])}
+
+        def _bala_num(lord_name: str, act_dict: Dict[str, Any]) -> float:
+            p_row = planets_by_name.get(lord_name, {})
+            val = p_row.get("strength_score")
+            if isinstance(val, (int, float)):
+                return float(val)
+            raw_pct = str(act_dict.get("bala_pct", "")).replace("%", "").strip()
+            try:
+                return float(raw_pct)
+            except Exception:
+                return 55.0
+
+        md_bala = _bala_num(md_lord, md_act)
+        ad_bala = _bala_num(ad_lord, ad_act)
+
+        md_kp_houses = set(md_act.get("kp_signified_houses") or [])
+        ad_kp_houses = set(ad_act.get("kp_signified_houses") or [])
+        if not md_kp_houses and md_lord in planets_by_name:
+            for k in ("sig_a", "sig_b", "sig_c", "sig_d"):
+                for tok in str(planets_by_name[md_lord].get(k, "")).split(","):
+                    if tok.strip().isdigit():
+                        md_kp_houses.add(int(tok.strip()))
+        if not ad_kp_houses and ad_lord in planets_by_name:
+            for k in ("sig_a", "sig_b", "sig_c", "sig_d"):
+                for tok in str(planets_by_name[ad_lord].get(k, "")).split(","):
+                    if tok.strip().isdigit():
+                        ad_kp_houses.add(int(tok.strip()))
+        combined_kp = md_kp_houses | ad_kp_houses
+
+        gochar_sum = st.get("gochar_summary") or data.get("gochar", {}).get("summary", {})
+        gochar_list = st.get("gochar_transits") or data.get("gochar", {}).get("transits", [])
+        sade_sati = gochar_sum.get("sade_sati_phase", "Inactive")
+        sade_active = bool(
+            sade_sati and sade_sati not in ("Inactive", "Inactive (Clear)", "No", "-") and "Not Active" not in sade_sati
+        )
+        sat_t = next((t for t in gochar_list if t.get("planet") == "Saturn"), {})
+        jup_t = next((t for t in gochar_list if t.get("planet") == "Jupiter"), {})
+        sat_bav = sat_t.get("bav_bindus", 4)
+        jup_bav = jup_t.get("bav_bindus", 4)
+        jup_benefic = bool(jup_t.get("is_benefic_from_moon", False)) or jup_bav >= 4
+
+        # 1. Score 3-Track Operating Posture
+        score_push = 45.0
+        if md_lord in yks:
+            score_push += 18.0
+        if ad_lord in yks:
+            score_push += 12.0
+        if md_bala >= 65.0:
+            score_push += 14.0
+        if ad_bala >= 65.0:
+            score_push += 8.0
+        score_push += min(len(combined_kp & {2, 10, 11}) * 5.0, 15.0)
+        if jup_benefic:
+            score_push += 10.0
+        if not sade_active:
+            score_push += 8.0
+
+        score_consolidate = 52.0
+        if md_lord in ("Saturn", "Mercury", "Sun") or ad_lord == "Saturn":
+            score_consolidate += 12.0
+        if 45.0 <= md_bala < 68.0:
+            score_consolidate += 14.0
+        if 3 <= sat_bav <= 5:
+            score_consolidate += 8.0
+        if combined_kp & {1, 3, 4, 6, 10}:
+            score_consolidate += 8.0
+
+        score_recalibrate = 40.0
+        if sade_active:
+            score_recalibrate += 20.0
+        if md_lord in marakas or md_lord == badhaka_lord:
+            score_recalibrate += 12.0
+        if ad_lord in marakas or ad_lord == badhaka_lord:
+            score_recalibrate += 8.0
+        if md_bala < 45.0:
+            score_recalibrate += 14.0
+        if ad_bala < 45.0:
+            score_recalibrate += 8.0
+        score_recalibrate += min(len(combined_kp & {6, 8, 12}) * 5.0, 15.0)
+        if jup_bav <= 3:
+            score_recalibrate += 8.0
+        if sat_bav <= 2:
+            score_recalibrate += 10.0
+
+        ranked = sorted(
+            [
+                ("push", score_push),
+                ("consolidate", score_consolidate),
+                ("recalibrate", score_recalibrate),
+            ],
+            key=lambda x: x[1],
+            reverse=True,
+        )
+        top_posture = ranked[0][0]
+
+        if top_posture == "push":
+            rec_stance = "Push Forward & Expand (High-Tailwind Execution Window)"
+            rationale = (
+                f"Your active {md_lord}-{ad_lord} cycle carries strong structural support with constructive "
+                f"growth house activation and supportive transit wind. Commit decisively to visible milestones."
+            )
+            when_to_push = "Green-light career moves, key agreements, launches, and long-horizon commitments during upcoming auspicious sub-windows."
+            when_to_pause = "Avoid over-extending into scattered side projects; concentrate effort on your highest-return priority."
+        elif top_posture == "consolidate":
+            rec_stance = "Consolidate & Fortify (Disciplined Foundation-Building Window)"
+            rationale = (
+                f"Your active {md_lord}-{ad_lord} cycle favors steady craftsmanship, upgrading systems, and tightening "
+                f"foundations over flashy gambles. Patient compounding now unlocks larger breakthroughs ahead."
+            )
+            when_to_push = "Double down on core skill mastery, durable partnerships, debt reduction, and completing half-finished work."
+            when_to_pause = "Avoid burning reserves on impulsive pivots or chasing external validation before foundations are tested."
+        else:
+            rec_stance = "Recalibrate & Protect Energy (Strategic Pause & Pruning Window)"
+            rationale = (
+                f"Your active {md_lord}-{ad_lord} cycle paired with demanding transit weather asks for deliberate "
+                f"pacing, honest pruning of dead weight, and disciplined nervous-system care rather than brute force."
+            )
+            when_to_push = "Simplify commitments, renegotiate draining boundaries, audit finances, and invest in restorative health routines."
+            when_to_pause = "Avoid forcing irreversible life gambles, reactive confrontations, or high-leverage financial speculation."
+
+        # 2. Season Archetype by MD Lord + Posture
+        md_themes = {
+            "Sun": ("Authority & Self-Definition", "Claiming Clear Voice & Quiet Ownership"),
+            "Moon": ("Emotional Renewal & Sanctuary", "Calibrating Inner Security & Home Rhythm"),
+            "Mars": ("Decisive Initiative & Breakthrough", "Channeling Drive Into Focused Action"),
+            "Mercury": ("Craft, Strategy & Dealmaking", "Sharpening Judgment & Communication"),
+            "Jupiter": ("Dharmic Expansion & Wisdom", "Scaling Vision Through Ethical Integrity"),
+            "Venus": ("Harmony, Value & Connection", "Curating Quality, Bonds & Financial Balance"),
+            "Saturn": ("Patient Architecture & Endurance", "Building Foundations That Outlast Trends"),
+            "Rahu": ("Reinvention & Uncharted Reach", "Outgrowing Old Limits With Grounded Focus"),
+            "Ketu": ("Simplification & Inner Clarity", "Shedding Noise to Keep What Truly Matters"),
+        }
+        base_theme, sub_theme = md_themes.get(md_lord, ("Steady Transition", "Navigating Shift With Clarity"))
+        season_archetype = f"The Season of {base_theme}"
+
+        # 3. Domain Forecast
+        def _domain_weather(target_houses: set[int], strain_houses: set[int], extra_boost: int = 0) -> Tuple[str, str]:
+            net = len(combined_kp & target_houses) - len(combined_kp & strain_houses) + extra_boost
+            if top_posture == "push" and net >= 0:
+                return "Tailwind", "Strong momentum for measurable progress when paired with decisive follow-through."
+            if net >= 1:
+                return "Tailwind", "Constructive alignment supporting clear steps forward and steady results."
+            if net <= -2 or (top_posture == "recalibrate" and net < 0):
+                return "Navigate With Care", "Mixed friction requiring patience, clear boundaries, and double-checked commitments."
+            return "Steady Build", "Incremental progress built through consistency rather than rushed leaps."
+
+        c_w, c_g = _domain_weather({6, 10, 11}, {8, 12}, 1 if jup_t.get("house_from_lagna") in (1, 2, 5, 9, 10, 11) else 0)
+        m_w, m_g = _domain_weather({2, 4, 11}, {6, 8, 12}, 1 if jup_bav >= 5 else (-1 if jup_bav <= 2 else 0))
+        l_w, l_g = _domain_weather({2, 5, 7, 11}, {6, 8, 12}, 0 if not sade_active else -1)
+        v_w, v_g = _domain_weather({1, 4, 5, 9}, {6, 8, 12}, -1 if sade_active else 0)
+
+        # 4. Dated Windows from actual active/upcoming PD & AD
+        mahadashas = data.get("mahadashas", [])
+        all_ads: List[Dict[str, Any]] = []
+        active_ad_obj: Optional[Dict[str, Any]] = None
+        for md in mahadashas:
+            for ad in md.get("antardashas", []):
+                entry = {**ad, "md_lord": md.get("lord", "")}
+                all_ads.append(entry)
+                if ad.get("is_active"):
+                    active_ad_obj = entry
+        active_ad_idx = next((i for i, a in enumerate(all_ads) if a.get("is_active")), None)
+
+        next_pd_str = pd_range
+        window2_start = ""
+        if active_ad_obj:
+            pds = active_ad_obj.get("pratyantardashas", [])
+            active_pd_idx = next((i for i, p in enumerate(pds) if p.get("is_active")), None)
+            if active_pd_idx is not None:
+                if active_pd_idx + 1 < len(pds):
+                    next_pd = pds[active_pd_idx + 1]
+                    next_pd_str = f"{pds[active_pd_idx].get('start', '')} → {next_pd.get('end', '')}"
+                if active_pd_idx + 2 < len(pds):
+                    window2_start = pds[active_pd_idx + 2].get("start", "")
+                elif active_ad_obj.get("end"):
+                    window2_start = active_ad_obj.get("end", "")
+
+        next_ad_1_dates = ad_range
+        next_ad_1_label = f"{md_lord}-{ad_lord}"
+        next_ad_2_dates = "Following 12 Months"
+        next_ad_2_label = "Next Chapter"
+        if active_ad_idx is not None:
+            if active_ad_idx + 1 < len(all_ads):
+                na1 = all_ads[active_ad_idx + 1]
+                w2_start = window2_start or na1.get("start", "")
+                next_ad_1_dates = f"{w2_start} → {na1.get('end', '')}"
+                next_ad_1_label = f"{na1.get('md_lord')}-{na1.get('lord')}"
+            if active_ad_idx + 2 < len(all_ads):
+                na2 = all_ads[active_ad_idx + 2]
+                next_ad_2_dates = f"{na2.get('start', '')} → {na2.get('end', '')}"
+                next_ad_2_label = f"{na2.get('md_lord')}-{na2.get('lord')}"
+
+        dated_windows = [
+            {
+                "window_label": "Immediate 0 to 3 Months",
+                "exact_dates": next_pd_str,
+                "phase_title": f"Immediate Micro-Dial ({md_lord}-{ad_lord}-{pd_lord})",
+                "opportunity": "Close open loops, stabilize daily cadence, and prepare concrete groundwork for the next sub-period transition.",
+                "caution": "Avoid reactive decisions during short-term fatigue or communication delays.",
+            },
+            {
+                "window_label": "Next 3 to 9 Months",
+                "exact_dates": next_ad_1_dates,
+                "phase_title": f"Upcoming Turning Point ({next_ad_1_label})",
+                "opportunity": "Shift focus toward the themes entering next in sequence; review partnerships, responsibilities, and resource allocation early.",
+                "caution": "Do not carry outdated obligations passively across the seasonal handoff.",
+            },
+            {
+                "window_label": "Months 9 to 24",
+                "exact_dates": next_ad_2_dates,
+                "phase_title": f"Longer Horizon Chapter ({next_ad_2_label})",
+                "opportunity": "Scale the foundations tested during the current chapter into enduring stability and recognition.",
+                "caution": "Stay grounded against complacency or over-promising when momentum picks up.",
+            },
+        ]
+
+        chara_sum = st.get("jaimini_chara_dasha") or data.get("chara_dasha_summary", {})
+        chara_md = chara_sum.get("active_mahadasha") or chara_sum.get("active_md", "-")
+        chara_ad = chara_sum.get("active_antardasha") or chara_sum.get("active_ad", "-")
+
+        anchors_map = {
+            "push": (
+                "Block one protected morning hour daily for your single highest-leverage move before checking messages.",
+                "Chasing too many openings at once until quality and focus dilute.",
+                "Move with steady purpose; momentum rewards clarity more than speed.",
+            ),
+            "consolidate": (
+                "Finish one tangible, durable piece of groundwork each week before starting anything new.",
+                "Comparing your quiet building phase to someone else's loud highlight reel.",
+                "Depth beats haste; what I strengthen today holds everything tomorrow.",
+            ),
+            "recalibrate": (
+                "Keep a strict evening shut-down rhythm and honor restorative sleep before making heavy calls.",
+                "Treating a necessary pause as failure and forcing answers out of sheer exhaustion.",
+                "Slowing down now is wisdom, not defeat; I protect my clarity first.",
+            ),
+        }
+        g_habit, g_trap, g_mantra = anchors_map[top_posture]
+
+        ad_theme = md_themes.get(ad_lord, ("Seasonal Shift", "Steady Adaptation"))[0]
+        return {
+            "season_archetype": season_archetype,
+            "operating_posture": {
+                "recommended_stance": rec_stance,
+                "strategic_rationale": rationale,
+                "when_to_push": when_to_push,
+                "when_to_pause": when_to_pause,
+                "scores": {
+                    "push": int(round(score_push)),
+                    "consolidate": int(round(score_consolidate)),
+                    "recalibrate": int(round(score_recalibrate)),
+                },
+            },
+            "current_season_pulse": {
+                "macro_era": {"lord": md_lord, "range": md_range, "theme": base_theme},
+                "seasonal_chapter": {"lord": ad_lord, "range": ad_range, "theme": ad_theme},
+                "immediate_micro_dial": {"lord": pd_lord, "range": pd_range, "chara_pair": f"{chara_md} / {chara_ad}"},
+            },
+            "transit_weather": {
+                "saturn": f"House {sat_t.get('house_from_lagna', '-')} from Lagna (House {sat_t.get('house_from_moon', '-')} from Moon), Own BAV {sat_bav}/8 | Sade Sati/Dhaiya: {sade_sati}",
+                "jupiter": f"House {jup_t.get('house_from_lagna', '-')} from Lagna (House {jup_t.get('house_from_moon', '-')} from Moon), Own BAV {jup_bav}/8 | {gochar_sum.get('guru_gochar_summary', '-')}",
+                "rahu_ketu": gochar_sum.get("rahu_ketu_summary", "-"),
+            },
+            "domain_forecast": {
+                "career_and_craft": {"weather": c_w, "guidance": c_g},
+                "money_and_assets": {"weather": m_w, "guidance": m_g},
+                "love_and_home": {"weather": l_w, "guidance": l_g},
+                "vitality_and_focus": {"weather": v_w, "guidance": v_g},
+            },
+            "dated_windows": dated_windows,
+            "three_seasonal_anchors": {
+                "golden_habit": g_habit,
+                "trap_to_avoid": g_trap,
+                "steady_nerves_mantra": g_mantra,
+            },
+        }
+
+    @classmethod
+    def build_timing_ground_truth(cls, data: Dict[str, Any]) -> str:
+        """Formats Pillar 4 deterministic timing ground truth for Synthesizer grounding."""
+        tp = cls.compute_timing_blueprint(data)
+        op = tp["operating_posture"]
+        pulse = tp["current_season_pulse"]
+        tw = tp["transit_weather"]
+        df = tp["domain_forecast"]
+        sa = tp["three_seasonal_anchors"]
+
+        lines = [
+            "### COMPUTED TIMING & DASHA ENGINE GROUND TRUTH (MATHEMATICAL FACT):",
+            f"- **Season Archetype (Immutable Identity)**: {tp['season_archetype']}",
+            f"- **Recommended Operating Posture**: {op['recommended_stance']} [Scores: Push {op['scores']['push']}, Consolidate {op['scores']['consolidate']}, Recalibrate {op['scores']['recalibrate']}]",
+            f"  *Strategic Rationale*: {op['strategic_rationale']}",
+            f"  *When to Push*: {op['when_to_push']}",
+            f"  *When to Pause*: {op['when_to_pause']}",
+            f"- **Current 3-Tier Season Pulse**:",
+            f"  *Macro Era (MD {pulse['macro_era']['lord']})*: {pulse['macro_era']['range']} — {pulse['macro_era']['theme']}",
+            f"  *Active Chapter (AD {pulse['seasonal_chapter']['lord']})*: {pulse['seasonal_chapter']['range']} — {pulse['seasonal_chapter']['theme']}",
+            f"  *Immediate Micro-Dial (PD {pulse['immediate_micro_dial']['lord']})*: {pulse['immediate_micro_dial']['range']} | Active Chara Dasha: {pulse['immediate_micro_dial']['chara_pair']}",
+            f"- **Live Sky Weather (Gochar + Own BAV)**:",
+            f"  *Saturn*: {tw['saturn']}",
+            f"  *Jupiter*: {tw['jupiter']}",
+            f"  *Rahu-Ketu Axis*: {tw['rahu_ketu']}",
+            f"- **4-Domain Weather Classification**:",
+            f"  *Career & Craft*: {df['career_and_craft']['weather']} — {df['career_and_craft']['guidance']}",
+            f"  *Money & Assets*: {df['money_and_assets']['weather']} — {df['money_and_assets']['guidance']}",
+            f"  *Love & Home*: {df['love_and_home']['weather']} — {df['love_and_home']['guidance']}",
+            f"  *Vitality & Focus*: {df['vitality_and_focus']['weather']} — {df['vitality_and_focus']['guidance']}",
+            f"- **24-Month Dated Windows**:",
+        ]
+        for w in tp["dated_windows"]:
+            lines.append(f"  *{w['window_label']} ({w['exact_dates']})*: {w['phase_title']} — {w['opportunity']}")
+        lines.extend([
+            f"- **Three Seasonal Anchors**:",
+            f"  *Golden Habit*: {sa['golden_habit']}",
+            f"  *Trap to Avoid*: {sa['trap_to_avoid']}",
+            f"  *Steady-Nerves Mantra*: {sa['steady_nerves_mantra']}",
+            f"(CRITICAL MANDATE: In your JSON output, set 'season_archetype' to '{tp['season_archetype']}' and set 'operating_posture.recommended_stance' to '{op['recommended_stance']}'. Use the exact computed dated windows and domain weather labels. Translate ALL planet names, house numbers, and Sanskrit labels from phase titles and transit descriptions into 100% plain human language outside 'astrological_proof'!)",
+        ])
+        return "\n".join(lines)
+
+    @classmethod
+    def build_full_ground_truth_matrix(cls, data: Dict[str, Any], pillar: Optional[str] = None) -> str:
+        """Assembles the unified ground-truth matrix: matching Section 0 pillar blueprint FIRST + AI Dossier v2."""
+        dossier_sections = cls._parse_dossier_sections(data)
+        blocks: List[str] = []
+
+        # Section 0: ONLY the matching Pillar blueprint placed FIRST so Synthesizer prompts referencing Section 0 match verbatim
+        if pillar == "comprehensive":
+            blocks.append(f"## 0. {cls.build_constitutional_ground_truth(data).removeprefix('### ')}")
+        elif pillar == "career":
+            blocks.append(f"## 0. {cls.build_vocational_ground_truth(data).removeprefix('### ')}")
+        elif pillar == "relationships":
+            blocks.append(f"## 0. {cls.build_relational_ground_truth(data).removeprefix('### ')}")
+        elif pillar == "dasha":
+            blocks.append(f"## 0. {cls.build_timing_ground_truth(data).removeprefix('### ')}")
+
+        if dossier_sections:
+            # Canonical AI Dossier v2 (Single Source of Truth) with inline backward-compatible labels (no double headings)
+            sec1 = dossier_sections.get(1, "")
+            if sec1:
+                blocks.append(
+                    sec1.replace(
+                        "## 1. NATAL BASELINE & ASTRONOMICAL ANCHORS",
+                        "## 1. NATAL BASELINE & ASTRONOMICAL ANCHORS — Natal Baseline & Functional Roles",
+                        1,
+                    )
+                )
+            sec2 = dossier_sections.get(2, "")
+            if sec2:
+                blocks.append(
+                    sec2.replace(
+                        "## 2. PLANETARY PLACEMENTS & VEDIC STRENGTH MATRIX",
+                        "## 2. PLANETARY PLACEMENTS & VEDIC STRENGTH MATRIX — Natal Planetary Placements, Dignities & Strengths",
+                        1,
+                    )
+                )
+            if 3 in dossier_sections:
+                blocks.append(dossier_sections[3])
+            sec4 = dossier_sections.get(4, "")
+            if sec4:
+                blocks.append(
+                    sec4.replace(
+                        "## 4. 12 BHAVAS (HOUSES) ASHTAKAVARGA & ENERGETIC MATRIX",
+                        "## 4. 12 BHAVAS (HOUSES) ASHTAKAVARGA & ENERGETIC MATRIX — 12 Bhavas (Houses) Ground-Truth",
+                        1,
+                    )
+                )
+            sec5 = cls._normalize_dasha_section_markers(dossier_sections.get(5, ""))
+            if sec5:
+                blocks.append(sec5)
+            if 6 in dossier_sections:
+                blocks.append(dossier_sections[6])
+            sec7 = dossier_sections.get(7, "")
+            if sec7:
+                # Ensure explicit AL (A1) / UL (A12) tags without nested parentheses
+                sec7 = sec7.replace("**Upapada Lagna (UL)**:", "**Upapada Lagna — UL (A12)**:")
+                if "AL (A1)" not in sec7:
+                    sec7 = sec7.replace("A1:", "AL (A1):")
+                if "UL (A12)" not in sec7:
+                    sec7 = sec7.replace("A12:", "UL (A12):")
+                blocks.append(sec7)
+            sec8 = dossier_sections.get(8, "")
+            if sec8:
+                blocks.append(
+                    sec8.replace(
+                        "## 8. KP 12 PLACIDUS HOUSE CUSPS, BHAVA CHALIT & PROMISE MATRIX",
+                        "## 8. KP 12 PLACIDUS HOUSE CUSPS, BHAVA CHALIT & PROMISE MATRIX — KP Cuspal Sub-Lords (CSL) Table",
+                        1,
+                    )
+                )
+            if 9 in dossier_sections:
+                blocks.append(dossier_sections[9])
+        else:
+            # Fallback if ai_dossier is not attached in a synthetic unit-test payload
+            summary = data.get("summary", {})
+            asc = summary.get("ascendant", {})
+            moon = summary.get("moon", {})
+            sun = summary.get("sun", {})
+            gender = data.get("gender") or summary.get("gender") or "male"
+            rel_karaka = (
+                "Venus (Kalatrakaraka - Wife/Partner)"
+                if gender.lower() == "male"
+                else (
+                    "Jupiter (Patikaraka - Husband/Partner, with Mars for attraction)"
+                    if gender.lower() == "female"
+                    else "Venus & Jupiter (Primary Relationship Significators)"
+                )
+            )
+            age_val, cur_yr = cls._get_baseline_age_and_cycle(data)
+            age_str = f" | **Native Age**: ~{age_val} years (Operating Cycle: {cur_yr})" if age_val is not None else ""
+            blocks.append("\n".join([
+                "### Natal Baseline & Functional Roles:",
+                f"- **Native Gender**: {gender.capitalize()}{age_str} | **Primary Natural Relationship Karaka**: {rel_karaka}",
+                f"- **Lagna (Ascendant)**: {asc.get('sign')} at {asc.get('degree')} (Lord: **{asc.get('lord')}**, Nakshatra: {asc.get('nakshatra')})",
+                f"- **Moon (Chandra)**: {moon.get('sign')} at {moon.get('degree')} (Lord: **{moon.get('lord')}**, Nakshatra: {moon.get('nakshatra')})",
+                f"- **Sun (Surya)**: {sun.get('sign')} at {sun.get('degree')} (Lord: **{sun.get('lord')}**)",
+            ]))
+            blocks.append(cls.build_houses_matrix(data))
+            blocks.append(cls.build_dasha_timeline(data, count=5))
+            transit_str = cls.build_transits_summary(data)
+            if transit_str:
+                blocks.append(transit_str)
+
+        return cls._strip_none_literals("\n\n".join(blocks))
+
+    @classmethod
+    def slice_parashari_facts(cls, data: Dict[str, Any], pillar: Optional[str] = None) -> str:
+        """Extracts Parashari (BPHS) facts directly from AI Dossier v2 (Sections 1-6 + 9). No prose blueprints."""
+        dossier_sections = cls._parse_dossier_sections(data)
+        if dossier_sections:
+            parts: List[str] = []
+            for s_num in (1, 2, 3, 4, 5, 6, 9):
+                sec = dossier_sections.get(s_num, "")
+                if not sec:
+                    continue
+                if s_num == 3:
+                    ys = data.get("yogas_summary", {})
+                    if ys:
+                        parts.append(
+                            f"**Vedic Yogas Summary**: Total: {ys.get('total_yogas')}, "
+                            f"Raja: {ys.get('raja_count')}, Dhana: {ys.get('dhana_count')}"
+                        )
+                if s_num == 5:
+                    sec = cls._normalize_dasha_section_markers(sec)
+                parts.append(sec)
+            return cls._strip_none_literals("\n\n".join(parts))
+
+        # Minimal fallback if ai_dossier absent
         lines = []
         summary = data.get("summary", {})
         asc = summary.get("ascendant", {})
@@ -1456,233 +2140,93 @@ class TrinetriOrchestrator:
         sun = summary.get("sun", {})
         gender = data.get("gender") or summary.get("gender") or "male"
         rel_karaka = "Venus (Kalatrakaraka - Wife/Partner)" if gender.lower() == "male" else ("Jupiter (Patikaraka - Husband/Partner, with Mars for attraction)" if gender.lower() == "female" else "Venus & Jupiter (Primary Relationship Significators)")
-
-        eff_date = summary.get("effective_date", "")
-        age_str = ""
-        if eff_date:
-            try:
-                b_year = int(eff_date.split("-")[0])
-                from datetime import date
-                cur_yr = date.today().year
-                age_val = max(0, cur_yr - b_year)
-                age_str = f" | **Native Age**: ~{age_val} years (Operating Cycle: {cur_yr})"
-            except Exception:
-                pass
-
+        age_val, cur_yr = cls._get_baseline_age_and_cycle(data)
+        age_str = f" | **Native Age**: ~{age_val} years (Operating Cycle: {cur_yr})" if age_val is not None else ""
         lines.append(f"- **Native Gender**: {gender.capitalize()}{age_str} | **Relationship Karaka**: {rel_karaka}")
         lines.append(f"- **Lagna (Ascendant)**: {asc.get('sign')} at {asc.get('degree')} (Lord: {asc.get('lord')}, Nakshatra: {asc.get('nakshatra')})")
-        asc_d9_sign = data.get("planet_details", {}).get("Ascendant (Lagna)", {}).get("d9_sign") or summary.get("ascendant", {}).get("d9_sign")
-        d9_7th_sign = summary.get("ascendant", {}).get("d9_7th_sign")
-        d9_7th_lord = summary.get("ascendant", {}).get("d9_7th_lord")
-        if asc_d9_sign:
-            lines.append(f"- **D9 Navamsha Lagna (Soul & Relational Ascendant)**: {asc_d9_sign} | **D9 7th House**: {d9_7th_sign} (Lord: {d9_7th_lord})")
-        asc_d10_sign = data.get("planet_details", {}).get("Ascendant (Lagna)", {}).get("d10_sign")
-        if asc_d10_sign:
-            lines.append(f"- **D10 Dashamsha Lagna (Career Ascendant)**: {asc_d10_sign}")
         lines.append(f"- **Moon (Chandra)**: {moon.get('sign')} at {moon.get('degree')} (Lord: {moon.get('lord')}, Nakshatra: {moon.get('nakshatra')})")
         lines.append(f"- **Sun (Surya)**: {sun.get('sign')} at {sun.get('degree')} (Lord: {sun.get('lord')})")
-
-        # Functional nature
-        func = data.get("functional_nature", {})
-        if func:
-            yk = ", ".join(func.get("yogakaraka_planets", [])) or "-"
-            mar = ", ".join(func.get("maraka_planets", [])) or "-"
-            lines.append(f"- **Yogakaraka Graha(s)**: {yk} | **Maraka Graha(s)**: {mar}")
-            lines.append(f"- **Badhaka House**: House {func.get('badhaka_house')} (Lord: {func.get('badhaka_lord')})")
-
-        # 12 Bhavas Rulership & Occupancy Matrix
         lines.append(f"\n{cls.build_houses_matrix(data)}")
-
-        # Planets summary with D9 & D10 Dignity & Strength
-        lines.append("\n**Planetary D1/D9/D10 Dignities & Strengths:**")
-        planets_table = data.get("planets_table", [])
-        for p in planets_table:
-            pl_name = p.get("planet")
-            d1_sign = p.get("sign")
-            deg = p.get("degree")
-            house = p.get("natal_house")
-            d9_sign = p.get("d9_sign")
-            d9_h = p.get("d9_house", "-")
-            varg = " (Vargottama)" if bool(p.get("is_vargottama")) or p.get("vargottama_status", "").startswith("Vargottama") else ""
-            pushk = " [Pushkara Navamsha]" if p.get("is_pushkara_navamsha") else ""
-            d10_sign = p.get("d10_sign", "-")
-            dig = p.get("dignity_label", "")
-            nb = " [Neechabhanga Cancelled]" if p.get("has_neechabhanga") else ""
-            str_pct = p.get("strength_percentage", "-")
-            str_grade = p.get("strength_grade", "-")
-            func_role = p.get("functional_role", "")
-            lines.append(
-                f"- **{pl_name}**: in {d1_sign} {deg} (House {house}) | D9: {d9_sign} (H{d9_h}){varg}{pushk} | D10 Dashamsha: {d10_sign} | "
-                f"Dignity: {dig}{nb} | Functional: {func_role} | Bala: {str_pct} ({str_grade})"
-            )
-
-        # Aspects summary
-        asp_summary = cls.build_aspects_summary(data)
-        if asp_summary:
-            lines.append(f"\n{asp_summary}")
-
-        # Active Yogas
-        yogas_summary = data.get("yogas_summary", {})
-        live_sade = data.get("gochar", {}).get("summary", {}).get("sade_sati_phase")
-        sade_sati_str = f"Live Transit: {live_sade}" if live_sade else "Inactive"
-        lines.append(f"\n**Vedic Yogas Summary**: Total: {yogas_summary.get('total_yogas')}, Raja: {yogas_summary.get('raja_count')}, Dhana: {yogas_summary.get('dhana_count')}")
-        lines.append(f"- Sade Sati: {sade_sati_str} | Kuja Dosha: {yogas_summary.get('kuja_dosha_status')}")
-        yogas_list = data.get("yogas_list", [])
-        active_yogas = [y for y in yogas_list if y.get("is_active")]
-        if active_yogas:
-            lines.append("**Key Formations:**")
-            for y in active_yogas[:8]:
-                lines.append(f"- {y.get('name')} ({y.get('category')}): {y.get('description')}")
-
-        # Dasha summary & upcoming timeline
+        ys = data.get("yogas_summary", {})
+        lines.append(f"\n**Vedic Yogas Summary**: Total: {ys.get('total_yogas')}, Raja: {ys.get('raja_count')}, Dhana: {ys.get('dhana_count')}")
         lines.append(f"\n{cls.build_dasha_timeline(data, count=4)}")
-
-        # Live transits
         transit_summary = cls.build_transits_summary(data)
         if transit_summary:
             lines.append(f"\n{transit_summary}")
-
-        # Constitutional, Vocational & Relational Ground Truth
-        lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
-        lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
-        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
-
-        return "\n".join(lines)
+        return cls._strip_none_literals("\n".join(lines))
 
     @classmethod
-    def slice_kp_facts(cls, data: Dict[str, Any]) -> str:
-        """Extracts facts relevant specifically to Krishnamurti Paddhati (KP)."""
-        lines = []
+    def slice_kp_facts(cls, data: Dict[str, Any], pillar: Optional[str] = None) -> str:
+        """Extracts KP facts directly from AI Dossier v2 (Sections 1, 5, 6, 8) including real Dasha dates."""
+        dossier_sections = cls._parse_dossier_sections(data)
+        if dossier_sections:
+            parts: List[str] = []
+            for s_num in (1, 5, 6, 8):
+                sec = dossier_sections.get(s_num, "")
+                if not sec:
+                    continue
+                if s_num == 5:
+                    sec = cls._normalize_dasha_section_markers(sec)
+                if s_num == 8:
+                    sec = sec.replace(
+                        "### KP 4-Fold Planetary Significators (Levels A, B, C, D):",
+                        "### KP 4-Fold Planetary Significators (Significator Levels A, B, C, D):",
+                    )
+                    sec = "**12 Placidus House Cusps & Cuspal Sub-Lords (CSL) — Significator Levels:**\n" + sec
+                parts.append(sec)
+            return cls._strip_none_literals("\n\n".join(parts))
 
-        # Cusps with Sub-Lords
-        lines.append("**12 Placidus House Cusps & Cuspal Sub-Lords (1–249):**")
-        cusps_table = data.get("cusps_table", [])
-        for c in cusps_table:
+        # Minimal fallback if ai_dossier absent
+        lines = ["**12 Placidus House Cusps & Cuspal Sub-Lords (1–249):**"]
+        for c in data.get("cusps_table", []):
             h_name = c.get("house") or f"House {c.get('cusp')}"
-            sign = c.get("sign")
-            deg = c.get("degree")
-            sl = c.get("sign_lord")
-            nl = c.get("star_lord")
-            sub = c.get("sub_lord")
-            lines.append(f"- **{h_name}**: {sign} {deg} | Sign Lord: {sl} | Star Lord: {nl} | **Sub-Lord (CSL): {sub}**")
-
-        # Planets Star & Sub-Lord Placements + 4-Fold Significators
-        lines.append("\n**Planetary KP Sub-Lord Placements & 4-Fold Significators:**")
-        planets_table = data.get("planets_table", [])
-        for p in planets_table:
-            pl_name = p.get("planet")
-            nl = p.get("star_lord")
-            sub = p.get("sub_lord")
-            sig_a = p.get("sig_a") or "-"
-            sig_b = p.get("sig_b") or "-"
-            sig_c = p.get("sig_c") or "-"
-            sig_d = p.get("sig_d") or "-"
-            lines.append(
-                f"- **{pl_name}**: Star: {nl}, Sub: **{sub}** | Significator Levels: "
-                f"A: [{sig_a}], B: [{sig_b}], C: [{sig_c}], D: [{sig_d}]"
-            )
-
-        # Active Dasha Significators
-        ds = data.get("dasha_summary", {})
-        lines.append(f"\n**Active Vimshottari Dasha Activation**: MD {ds.get('md')}, AD {ds.get('ad')}, PD {ds.get('pd')}")
-
-        # KP Relational Houses Significators & Sub-Lords Audit
-        lines.append("\n**KP Stellar Relationship, Romance & Intimacy Audit:**")
-        c7 = next((c for c in cusps_table if c.get("cusp") == 7 or c.get("house") == "House 07"), None)
-        c5 = next((c for c in cusps_table if c.get("cusp") == 5 or c.get("house") == "House 05"), None)
-        c12 = next((c for c in cusps_table if c.get("cusp") == 12 or c.get("house") == "House 12"), None)
-        if c7:
-            lines.append(f"- **Cusp 7 CSL (Marriage / Long-Term Partnership)**: Sub-Lord **{c7.get('sub_lord')}** in Star of {c7.get('star_lord')} | Sign: {c7.get('sign')} {c7.get('degree')}")
-        if c5:
-            lines.append(f"- **Cusp 5 CSL (Romance, Courtship & Emotional Chemistry)**: Sub-Lord **{c5.get('sub_lord')}** | Sign: {c5.get('sign')} {c5.get('degree')}")
-        if c12:
-            lines.append(f"- **Cusp 12 CSL (Intimacy, Bedroom Harmony & Private Bond)**: Sub-Lord **{c12.get('sub_lord')}** | Sign: {c12.get('sign')} {c12.get('degree')}")
-
-        # Constitutional, Vocational & Relational Ground Truth
-        lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
-        lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
-        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
-
-        return "\n".join(lines)
+            lines.append(f"- **{h_name}**: {c.get('sign')} {c.get('degree')} | Sign Lord: {c.get('sign_lord')} | Star Lord: {c.get('star_lord')} | **Sub-Lord (CSL): {c.get('sub_lord')}**")
+        lines.append("\n**Planetary KP Sub-Lord Placements & Significator Levels:**")
+        for p in data.get("planets_table", []):
+            lines.append(f"- **{p.get('planet')}**: Star: {p.get('star_lord')}, Sub: **{p.get('sub_lord')}** | Significator Levels: A: [{p.get('sig_a') or '-'}], B: [{p.get('sig_b') or '-'}], C: [{p.get('sig_c') or '-'}], D: [{p.get('sig_d') or '-'}]")
+        lines.append(f"\n{cls.build_dasha_timeline(data, count=4)}")
+        return cls._strip_none_literals("\n".join(lines))
 
     @classmethod
-    def slice_jaimini_facts(cls, data: Dict[str, Any]) -> str:
-        """Extracts facts relevant specifically to Jaimini Upadesha Sutras."""
-        lines = []
+    def slice_jaimini_facts(cls, data: Dict[str, Any], pillar: Optional[str] = None) -> str:
+        """Extracts Jaimini facts directly from AI Dossier v2 (Sections 1, 5, 7) with real Chara & Vimshottari dates."""
+        dossier_sections = cls._parse_dossier_sections(data)
+        if dossier_sections:
+            parts: List[str] = []
+            for s_num in (1, 5, 7):
+                sec = dossier_sections.get(s_num, "")
+                if not sec:
+                    continue
+                if s_num == 5:
+                    sec = cls._normalize_dasha_section_markers(sec)
+                if s_num == 7:
+                    # Keep explicit compatibility tags while preserving concise v2 tables
+                    sec = sec.replace(
+                        "### 7 Chara Karakas (with Karakamsha D9 & D10)",
+                        "### 7 Chara Karakas (with Karakamsha (D9) & D10 Dashamsha)",
+                    )
+                    if "AL (A1)" not in sec:
+                        sec = sec.replace("A1:", "AL (A1):")
+                    if "UL (A12)" not in sec:
+                        sec = sec.replace("A12:", "UL (A12):")
+                    if "AL (A1)" not in sec:
+                        sec = sec.replace("AL:", "AL (A1):")
+                    if "UL (A12)" not in sec:
+                        sec = sec.replace("UL:", "UL (A12):")
+                parts.append(sec)
+            return cls._strip_none_literals("\n\n".join(parts))
 
-        # Chara Karakas (7 and 8)
-        lines.append("**7 Chara Karakas (BPHS / Jaimini Classical):**")
-        karakas = data.get("chara_karakas_7", [])
-        planets_details = data.get("planet_details", {})
-        for k in karakas:
-            role = k.get("role") or k.get("karaka_name")
-            code = k.get("code") or k.get("karaka")
-            pl_name = k.get("planet")
-            pl_meta = planets_details.get(pl_name, {})
-            d9_sign = pl_meta.get("d9_sign", "-")
-            d10_sign = pl_meta.get("d10_sign", "-")
-            extra = ""
-            if code == "AK":
-                extra = f" | Karakamsha (D9): {d9_sign} | D10: {d10_sign}"
-            elif code == "AmK":
-                extra = f" | D9: {d9_sign} | D10 Dashamsha: {d10_sign}"
-            elif code == "DK":
-                d9_h = pl_meta.get("d9_house", "-")
-                d9_dig = pl_meta.get("d9_dignity", "Neutral")
-                pushk = " [Pushkara]" if pl_meta.get("is_pushkara_navamsha") else ""
-                extra = f" | D9 Navamsha: {d9_sign} (H{d9_h}) [{d9_dig}]{pushk}"
-            lines.append(f"- **{role} ({code})**: {pl_name} ({k.get('sign')} {k.get('degree')}){extra}")
-
-        # 12 Arudha Padas
-        lines.append("\n**12 Arudha Padas (Manifested World / Maya):**")
-        padas = data.get("arudha_padas", [])
-        for ap in padas:
-            ex = f" [{ap.get('exception')}]" if ap.get("exception") != "Standard" else ""
-            pada_name = ap.get("pada_name") or ap.get("pada")
-            house_str = ap.get("house") or f"House {ap.get('house_from_lagna')}"
-            lines.append(f"- **{pada_name}**: {ap.get('sign')} ({house_str}){ex}")
-
-        # Dedicated Upapada & Relational Padas Analysis
-        ul_item = next((p for p in padas if p.get("pada_name") in ("UL", "UL (A12)") or p.get("house_number") == 12), None)
-        al_item = next((p for p in padas if p.get("pada_name") in ("AL", "AL (A1)") or p.get("house_number") == 1), None)
-        a7_item = next((p for p in padas if p.get("pada_name") in ("A7", "A7 (Darapada)") or p.get("house_number") == 7), None)
-        if ul_item:
-            ul_sid = ul_item.get("sign_id", 12)
-            sec_ul_sid = ((ul_sid - 1 + 1) % 12) + 1
-            sec_ul_lord = ZODIAC_SIGNS[sec_ul_sid]["lord"].value
-            sec_ul_name = ZODIAC_SIGNS[sec_ul_sid]["sanskrit_name"]
-
-            pl_sec_ul = [p.get("planet") for p in data.get("planets_table", []) if p.get("sign_id") == sec_ul_sid and "Ascendant" not in p.get("planet", "")]
-            sec_ul_occ = ", ".join(pl_sec_ul) if pl_sec_ul else "Vacant"
-
-            lines.append("\n**Jaimini Upapada Lagna (UL) & Sacred Partnership Pillars:**")
-            lines.append(f"- **Upapada Lagna (UL)**: {ul_item.get('sign')} (Lord: {ul_item.get('sign_lord')}) in {ul_item.get('house')}")
-            lines.append(f"- **2nd from Upapada (Sustenance of Marriage)**: {sec_ul_name} (Lord: {sec_ul_lord}) | Occupants: {sec_ul_occ}")
-
-            if al_item:
-                ul_h = ul_item.get("final_house") or ul_item.get("house_from_lagna", 12)
-                al_h = al_item.get("final_house") or al_item.get("house_from_lagna", 1)
-                ax = ((ul_h - al_h) % 12) + 1
-                ax_desc = "Harmonious mutual support (Kendra/Trikona/3/11)" if ax in (1, 4, 7, 10, 5, 9, 3, 11) else "Adjustment axis (6/8 or 2/12) requiring conscious separation of public status and domestic life"
-                lines.append(f"- **AL-UL Axis**: {ax} houses apart -> {ax_desc}")
-
-            if a7_item:
-                lines.append(f"- **Darapada (A7 - Physical Magnetism)**: {a7_item.get('sign')} in {a7_item.get('house')} vs. **Upapada (UL - Soul Commitment)**: {ul_item.get('sign')}")
-
-        # Chara Dasha
+        # Minimal fallback if ai_dossier absent
+        lines = ["**7 Chara Karakas (BPHS / Jaimini Classical) — Karakamsha (D9) & D10 Dashamsha:**"]
+        for k in data.get("chara_karakas_7", []):
+            lines.append(f"- **{k.get('role', '')} ({k.get('code', '')})**: {k.get('planet')} ({k.get('sign')} {k.get('degree')})")
+        lines.append("\n**12 Arudha Padas (AL (A1) & UL (A12)):**")
+        for ap in data.get("arudha_padas", []):
+            lines.append(f"- **{ap.get('pada_name') or ap.get('pada')}**: {ap.get('sign')} ({ap.get('house')})")
         cs = data.get("chara_dasha_summary", {})
         if cs:
-            lines.append("\n**Jaimini Chara Dasha Progression:**")
-            lines.append(f"- **Progression Order**: {cs.get('order')}")
-            lines.append(f"- **Current Mahadasha**: {cs.get('active_md')} (Lord: {cs.get('active_md_lord')}) -> Dates: {cs.get('md_range')}")
-            lines.append(f"- **Active Antardasha**: {cs.get('active_ad')} (Lord: {cs.get('active_ad_lord')}) -> Dates: {cs.get('ad_range')}")
-
-        # Constitutional, Vocational & Relational Ground Truth
-        lines.append(f"\n{cls.build_constitutional_ground_truth(data)}")
-        lines.append(f"\n{cls.build_vocational_ground_truth(data)}")
-        lines.append(f"\n{cls.build_relational_ground_truth(data)}")
-
-        return "\n".join(lines)
+            lines.append(f"\n**Jaimini Chara Dasha**: MD {cs.get('active_md')} ({cs.get('md_range')}) -> AD {cs.get('active_ad')} ({cs.get('ad_range')})")
+        return cls._strip_none_literals("\n".join(lines))
 
     @classmethod
     def get_chart_fingerprint(cls, data: Dict[str, Any]) -> str:
@@ -1721,9 +2265,9 @@ class TrinetriOrchestrator:
 
         pillar_title = PILLAR_TITLES.get(pillar, PILLAR_TITLES["comprehensive"])
 
-        p_facts = cls.slice_parashari_facts(data)
-        kp_facts = cls.slice_kp_facts(data)
-        j_facts = cls.slice_jaimini_facts(data)
+        p_facts = cls.slice_parashari_facts(data, pillar=pillar)
+        kp_facts = cls.slice_kp_facts(data, pillar=pillar)
+        j_facts = cls.slice_jaimini_facts(data, pillar=pillar)
 
         p_prompt = build_parashari_prompt(pillar_title, p_facts, custom_query)
         kp_prompt = build_kp_prompt(pillar_title, kp_facts, custom_query)
@@ -1756,6 +2300,10 @@ class TrinetriOrchestrator:
             p_sys = EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT
             kp_sys = EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT
             j_sys = EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT
+        elif pillar == "dasha":
+            p_sys = EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT
+            kp_sys = EYE_2_KP_DASHA_SYSTEM_PROMPT
+            j_sys = EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT
         else:
             p_sys = EYE_1_PARASHARI_SYSTEM_PROMPT
             kp_sys = EYE_2_KP_SYSTEM_PROMPT
@@ -1934,20 +2482,102 @@ class TrinetriOrchestrator:
                     j_rel -= 6.0
 
             j_score = max(35.0, min(95.0, j_rel))
+        elif pillar == "dasha":
+            st_payload = data.get("ai_dossier", {}).get("structured_payload", {})
+            act = st_payload.get("active_dasha_activation", {})
+            ad_lord = ds.get("ad", "")
+            md_act = act.get("md", {})
+            ad_act = act.get("ad", {})
+            gochar_sum = st_payload.get("gochar_summary") or data.get("gochar", {}).get("summary", {})
+            gochar_list = st_payload.get("gochar_transits") or data.get("gochar", {}).get("transits", [])
+            planets_by_name = {p.get("planet"): p for p in data.get("planets_table", [])}
+
+            # 1. Parashari (40%)
+            p_dsh = 66.0
+            for l_name in (md_lord, ad_lord):
+                if not l_name:
+                    continue
+                if l_name in yks:
+                    p_dsh += 10.0 if l_name == md_lord else 6.0
+                elif l_name in marakas or l_name == badhaka_lord:
+                    p_dsh -= 8.0 if l_name == md_lord else 5.0
+                p_row = planets_by_name.get(l_name, {})
+                b_score = p_row.get("strength_score", 55.0)
+                if isinstance(b_score, (int, float)):
+                    if b_score >= 65.0:
+                        p_dsh += 6.0 if l_name == md_lord else 4.0
+                    elif b_score < 45.0:
+                        p_dsh -= 6.0 if l_name == md_lord else 4.0
+            sade_str = gochar_sum.get("sade_sati_phase", "")
+            if sade_str and sade_str not in ("Inactive", "Inactive (Clear)", "No", "-") and "Not Active" not in sade_str:
+                p_dsh -= 7.0
+            jup_t = next((t for t in gochar_list if t.get("planet") == "Jupiter"), {})
+            sat_t = next((t for t in gochar_list if t.get("planet") == "Saturn"), {})
+            if jup_t.get("is_benefic_from_moon") or jup_t.get("bav_bindus", 4) >= 4:
+                p_dsh += 5.0
+            sat_bav = sat_t.get("bav_bindus", 4)
+            if sat_bav >= 4:
+                p_dsh += 4.0
+            elif sat_bav <= 2:
+                p_dsh -= 4.0
+            p_score = max(35.0, min(95.0, p_dsh))
+
+            # 2. KP (30%) — active MD & AD signified houses
+            kp_dsh = 65.0
+            sig_houses = set(md_act.get("kp_signified_houses") or []) | set(ad_act.get("kp_signified_houses") or [])
+            if not sig_houses:
+                for l_name in (md_lord, ad_lord):
+                    p_row = planets_by_name.get(l_name, {})
+                    for sig_key in ("sig_a", "sig_b", "sig_c", "sig_d"):
+                        for tok in str(p_row.get(sig_key, "")).split(","):
+                            if tok.strip().isdigit():
+                                sig_houses.add(int(tok.strip()))
+            kp_dsh += min(len(sig_houses & {1, 2, 7, 9, 10, 11}) * 4.5, 20.0)
+            kp_dsh -= min(len(sig_houses & {6, 8, 12}) * 4.0, 14.0)
+            kp_score = max(35.0, min(95.0, kp_dsh))
+
+            # 3. Jaimini (30%) — active Chara MD & AD lord placement + Rashi Drishti key links
+            j_dsh = 65.0
+            cs = st_payload.get("jaimini_chara_dasha") or data.get("chara_dasha_summary", {})
+            c_md_lord = cs.get("active_mahadasha_lord") or cs.get("active_md_lord", "")
+            c_ad_lord = cs.get("active_antardasha_lord") or cs.get("active_ad_lord", "")
+            for cl in (c_md_lord, c_ad_lord):
+                if not cl:
+                    continue
+                p_row = planets_by_name.get(cl, {})
+                h = p_row.get("natal_house", 1)
+                if h in (1, 4, 7, 10, 5, 9, 11):
+                    j_dsh += 8.0 if cl == c_md_lord else 5.0
+                elif h in (6, 8, 12):
+                    j_dsh -= 6.0 if cl == c_md_lord else 4.0
+                d9_d = p_row.get("d9_dignity", "")
+                if "Exalted" in d9_d or "Own" in d9_d:
+                    j_dsh += 4.0
+                elif "Debilitated" in d9_d:
+                    j_dsh -= 4.0
+            j_score = max(35.0, min(95.0, j_dsh))
         else:
             p_score = max(35.0, min(95.0, p_score))
 
-            # 2. KP Score (0-100)
+            # 2. KP Score (0-100) — uses pre-resolved CSL Promise houses when available
             kp_score = 70.0
             target_cusp_num = 10 if pillar == "career" else 1
-            target_cusp = next((c for c in cusps if c.get("cusp") == target_cusp_num or c.get("house") == f"House {target_cusp_num:02d}"), None)
-            if target_cusp:
-                csl = target_cusp.get("sub_lord", "")
-                csl_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == csl), None)
-                if csl_planet:
-                    str_pct = csl_planet.get("strength_score", 60.0)
-                    if isinstance(str_pct, (int, float)):
-                        kp_score = 45.0 + (str_pct * 0.45)
+            kp_cusps_v2 = data.get("ai_dossier", {}).get("structured_payload", {}).get("kp", {}).get("cusps", [])
+            v2_cusp = next((c for c in kp_cusps_v2 if c.get("cusp") == target_cusp_num), None)
+            if v2_cusp and pillar == "career":
+                prom_houses = set(v2_cusp.get("csl_star_lord_houses") or []) | set(v2_cusp.get("csl_self_houses") or [])
+                pos_hits = len(prom_houses & {2, 6, 10, 11})
+                neg_hits = len(prom_houses & {5, 8, 12})
+                kp_score = 65.0 + min(pos_hits * 6.5, 22.0) - min(neg_hits * 4.5, 14.0)
+            else:
+                target_cusp = next((c for c in cusps if c.get("cusp") == target_cusp_num or c.get("house") == f"House {target_cusp_num:02d}"), None)
+                if target_cusp:
+                    csl = target_cusp.get("sub_lord", "")
+                    csl_planet = next((p for p in data.get("planets_table", []) if p.get("planet") == csl), None)
+                    if csl_planet:
+                        str_pct = csl_planet.get("strength_score", 60.0)
+                        if isinstance(str_pct, (int, float)):
+                            kp_score = 45.0 + (str_pct * 0.45)
 
             kp_score = max(35.0, min(95.0, kp_score))
 
@@ -2019,8 +2649,8 @@ class TrinetriOrchestrator:
         yield f"event: confluence\ndata: {json.dumps(confluence_meta)}\n\n"
         yield f"event: status\ndata: {json.dumps({'message': 'Three Eyes evaluated. Synthesizing unified reading...', 'stage': 'synthesis'})}\n\n"
 
-        # 5. Prepare Maha-Synthesizer Prompt
-        natal_summary = cls.build_full_ground_truth_matrix(data)
+        # 5. Prepare Maha-Synthesizer Prompt (AI Dossier v2 + matching single pillar blueprint)
+        natal_summary = cls.build_full_ground_truth_matrix(data, pillar=pillar)
         synth_prompt = build_synthesizer_prompt(
             pillar_title=pillar_title,
             parashari_verdict=eyes_verdicts["parashari"],
@@ -2040,6 +2670,8 @@ class TrinetriOrchestrator:
             if pillar == "career"
             else LOVE_PARTNERSHIP_SYSTEM_PROMPT
             if pillar == "relationships"
+            else DASHA_TIMING_SYSTEM_PROMPT
+            if pillar == "dasha"
             else MAHA_SYNTHESIZER_SYSTEM_PROMPT
         )
 

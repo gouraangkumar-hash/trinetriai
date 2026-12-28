@@ -66,6 +66,7 @@ def generate_south_indian_svg(
     height: int = 800,
     sign_mode: str = "sanskrit",
     theme_mode: str = "light",
+    id_prefix: str = "",
 ) -> str:
     """Generates an Architectural South Indian Fixed Grid SVG."""
     cell_w = width / 4.0   # 200px
@@ -198,12 +199,13 @@ def generate_south_indian_svg(
             })
 
     # Theme parameters
+    p = id_prefix
     if is_dark:
-        bg_fill = "url(#southEspressoBg)"
+        bg_fill = f"url(#{p}southEspressoBg)"
         bg_border = "#38332E"
         cell_fill = "#1A1715"
         cell_stroke = "#2A2622"
-        hud_fill = "url(#southCenterHudDark)"
+        hud_fill = f"url(#{p}southCenterHudDark)"
         hud_stroke = "#F59E0B"
         hud_title_color = "#FBBF24"
         hud_text_color = "#F5F2EB"
@@ -215,11 +217,11 @@ def generate_south_indian_svg(
         asc_stroke = "#F59E0B"
         asc_text = "#FDE68A"
     else:
-        bg_fill = "url(#southIvoryBg)"
+        bg_fill = f"url(#{p}southIvoryBg)"
         bg_border = "#DDD6C9"
         cell_fill = "#FFFFFF"
         cell_stroke = "#E7E1D7"
-        hud_fill = "url(#southCenterHudLight)"
+        hud_fill = f"url(#{p}southCenterHudLight)"
         hud_stroke = "#D97706"
         hud_title_color = "#B45309"
         hud_text_color = "#1C1917"
@@ -237,31 +239,31 @@ def generate_south_indian_svg(
         f'style="width:100%;height:100%;max-width:100%;display:block;" class="vedic-chart south-chart select-none">',
         f"""
         <defs>
-            <radialGradient id="southEspressoBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}southEspressoBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#1E1B18" />
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
-            <radialGradient id="southOnyxBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}southOnyxBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#1E1B18" />
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
-            <radialGradient id="southIvoryBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}southIvoryBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />
             </radialGradient>
-            <radialGradient id="southPorcelainBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}southPorcelainBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />
             </radialGradient>
-            <radialGradient id="southCenterHudDark" cx="50%" cy="50%" r="65%">
+            <radialGradient id="{p}southCenterHudDark" cx="50%" cy="50%" r="65%">
                 <stop offset="0%" stop-color="#26221E" stop-opacity="0.8" />
                 <stop offset="100%" stop-color="#161412" stop-opacity="0.5" />
             </radialGradient>
-            <radialGradient id="southCenterHudLight" cx="50%" cy="50%" r="65%">
+            <radialGradient id="{p}southCenterHudLight" cx="50%" cy="50%" r="65%">
                 <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.3" />
                 <stop offset="100%" stop-color="#FAF7F2" stop-opacity="0.1" />
             </radialGradient>

@@ -70,6 +70,7 @@ def generate_north_indian_svg(
     height: int = 800,
     sign_mode: str = "sanskrit",
     theme_mode: str = "light",
+    id_prefix: str = "",
 ) -> str:
     """Generates a clean North Indian Diamond Kundali SVG with Ivory and Amber theme support."""
     is_dark = (theme_mode == "dark")
@@ -209,8 +210,9 @@ def generate_north_indian_svg(
             })
 
     # Theme-specific color parameters (Warm Ivory vs Deep Espresso)
+    p = id_prefix
     if is_dark:
-        bg_fill = "url(#espressoBg)"
+        bg_fill = f"url(#{p}espressoBg)"
         bg_border = "#38332E"
         kendra_stroke = "#F59E0B"
         diag_stroke = "#78716C"
@@ -222,7 +224,7 @@ def generate_north_indian_svg(
         lagna_stroke = "#F59E0B"
         lagna_text = "#FDE68A"
     else:
-        bg_fill = "url(#ivoryBg)"
+        bg_fill = f"url(#{p}ivoryBg)"
         bg_border = "#DDD6C9"
         kendra_stroke = "#D97706"
         diag_stroke = "#A8A29E"
@@ -242,34 +244,34 @@ def generate_north_indian_svg(
         f'<desc>{title.upper()} Asc: {asc_sign_name} {asc_dms} D1 RASHI CHART</desc>',
         f"""
         <defs>
-            <radialGradient id="espressoBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}espressoBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#1E1B18" />
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
-            <radialGradient id="swissOnyxBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}swissOnyxBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#1E1B18" />
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
 
-            <radialGradient id="ivoryBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}ivoryBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />
             </radialGradient>
-            <radialGradient id="swissPorcelainBg" cx="50%" cy="50%" r="70%">
+            <radialGradient id="{p}swissPorcelainBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />
             </radialGradient>
             
-            <radialGradient id="kendraShadeDark" cx="50%" cy="50%" r="60%">
+            <radialGradient id="{p}kendraShadeDark" cx="50%" cy="50%" r="60%">
                 <stop offset="0%" stop-color="#26221E" stop-opacity="0.6" />
                 <stop offset="100%" stop-color="#181513" stop-opacity="0.2" />
             </radialGradient>
 
-            <radialGradient id="kendraShadeLight" cx="50%" cy="50%" r="60%">
+            <radialGradient id="{p}kendraShadeLight" cx="50%" cy="50%" r="60%">
                 <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.25" />
                 <stop offset="100%" stop-color="#FAF7F2" stop-opacity="0.05" />
             </radialGradient>
@@ -281,7 +283,7 @@ def generate_north_indian_svg(
         f'<rect x="0" y="0" width="800" height="800" rx="16" fill="none" stroke="{bg_border}" stroke-width="2" />',
 
         # Soft Central Kendra Shading (Houses 1, 4, 7, 10)
-        f'<polygon points="400,0 800,400 400,800 0,400" fill="url({"#kendraShadeDark" if is_dark else "#kendraShadeLight"})" />',
+        f'<polygon points="400,0 800,400 400,800 0,400" fill="url(#{p}{"kendraShadeDark" if is_dark else "kendraShadeLight"})" />',
 
         # Outer Square Boundary
         f'<rect x="0" y="0" width="800" height="800" fill="none" stroke="{cross_stroke}" stroke-width="2" />',

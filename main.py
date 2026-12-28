@@ -57,6 +57,8 @@ from engines.yogas import YogaDetectorEngine
 from engines.functional import FunctionalNatureEngine
 from engines.strength import PlanetaryStrengthEngine
 from engines.ai_context import AIContextEngine
+from engines.compatibility import CompatibilityEngine
+from engines.compatibility.schemas import CompatibilityRequest, PartnerBirthInput
 from engines.trinetri_orchestrator import TrinetriOrchestrator
 from services.llm import (
     get_effective_api_key,
@@ -69,6 +71,7 @@ from services.llm import (
 )
 from schemas.models import BirthInput, GeoLocationModel, UnifiedChartData
 from visualizers.ashtakavarga_svg import generate_ashtakavarga_svg
+from visualizers.compatibility_radar_svg import generate_compatibility_radar_svg
 from visualizers.north_indian_svg import generate_north_indian_svg
 from visualizers.south_indian_svg import generate_south_indian_svg
 
@@ -932,6 +935,12 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
         effective_date_str=effective_dt.strftime("%Y-%m-%d"),
         chara_dasha=chara_dasha,
         gender=req.gender,
+        chara_karakas_7=karakas_7,
+        chara_karakas_8=karakas_8,
+        arudhas=arudhas,
+        rashi_drishti=rashi_drishti,
+        kp_matrix=kp_matrix,
+        reference_dt=target_dt if req.target_date else None,
     )
 
     mahadashas = []
@@ -1150,6 +1159,107 @@ def calculate_vargas(req: VargaCalculationRequest):
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+def _build_partner_birth_input(
+    partner: PartnerBirthInput,
+    ayanamsha: str,
+    node_type: str,
+) -> BirthInput:
+    """Normalizes a PartnerBirthInput into a BirthInput for Swiss Ephemeris calculation."""
+    ayanamsha_val = ayanamsha.replace("-", "_") if ayanamsha == "Fagan-Bradley" else ayanamsha
+    ayan_enum = AyanamshaType(ayanamsha_val)
+    node_enum = NodeType.TRUE if node_type == "True" else NodeType.MEAN
+    return BirthInput(
+        year=partner.year,
+        month=partner.month,
+        day=partner.day,
+        hour=partner.hour,
+        minute=partner.minute,
+        second=partner.second,
+        location=GeoLocationModel(
+            latitude=partner.latitude,
+            longitude=partner.longitude,
+            city=partner.city,
+            timezone_str=partner.timezone_str,
+        ),
+        ayanamsha=ayan_enum,
+        node_type=node_enum,
+        house_system=HouseSystemType.PLACIDUS,
+        gender=partner.gender,
+    )
+
+
+def _compute_compatibility_and_visuals(req: CompatibilityRequest) -> dict[str, Any]:
+    """Runs full 5-layer deterministic Trinetri compatibility analysis + isolated SVGs."""
+    bi_a = _build_partner_birth_input(req.partner_a, req.ayanamsha, req.node_type)
+    bi_b = _build_partner_birth_input(req.partner_b, req.ayanamsha, req.node_type)
+
+    chart_a = ephemeris_engine.calculate_chart(bi_a)
+    chart_b = ephemeris_engine.calculate_chart(bi_b)
+
+    ref_dt = _parse_target_datetime(req.reference_date)
+    report = CompatibilityEngine.evaluate(
+        chart_a=chart_a,
+        chart_b=chart_b,
+        label_a=(req.partner_a.label or "Partner A").strip() or "Partner A",
+        label_b=(req.partner_b.label or "Partner B").strip() or "Partner B",
+        sign_mode=req.sign_mode,
+        reference_dt=ref_dt,
+    )
+
+    d9_a = VargaChartEngine.generate_varga_chart(chart_a, VargaType.D9)
+    d9_b = VargaChartEngine.generate_varga_chart(chart_b, VargaType.D9)
+
+    svg_fn = generate_north_indian_svg if req.chart_style == "north" else generate_south_indian_svg
+    lbl_a = report.partner_a_summary["label"]
+    lbl_b = report.partner_b_summary["label"]
+
+    report.partner_a_d1_svg = svg_fn(
+        chart=chart_a,
+        title=f"{lbl_a} — D1 Rashi",
+        sign_mode=req.sign_mode,
+        theme_mode=req.theme_mode,
+        id_prefix="pa_d1_",
+    )
+    report.partner_b_d1_svg = svg_fn(
+        chart=chart_b,
+        title=f"{lbl_b} — D1 Rashi",
+        sign_mode=req.sign_mode,
+        theme_mode=req.theme_mode,
+        id_prefix="pb_d1_",
+    )
+    report.partner_a_d9_svg = svg_fn(
+        chart=chart_a,
+        varga_chart=d9_a,
+        title=f"{lbl_a} — D9 Navamsha",
+        sign_mode=req.sign_mode,
+        theme_mode=req.theme_mode,
+        id_prefix="pa_d9_",
+    )
+    report.partner_b_d9_svg = svg_fn(
+        chart=chart_b,
+        varga_chart=d9_b,
+        title=f"{lbl_b} — D9 Navamsha",
+        sign_mode=req.sign_mode,
+        theme_mode=req.theme_mode,
+        id_prefix="pb_d9_",
+    )
+    report.radar_svg = generate_compatibility_radar_svg(
+        pillars=report.pillars,
+        theme_mode=req.theme_mode,
+    )
+
+    return report.model_dump()
+
+
+@app.post("/api/compatibility/calculate")
+def calculate_compatibility(req: CompatibilityRequest):
+    """Calculates full 5-layer Trinetri romantic/marriage compatibility with SVGs and AI dossier."""
+    try:
+        return _compute_compatibility_and_visuals(req)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @app.get("/api/geocode")
 def geocode_city(query: str = Query(..., min_length=2)):
     """Geocodes a city or location query, returning coordinates and IANA timezone."""
@@ -1187,6 +1297,25 @@ def serve_favicon():
             },
         )
     return JSONResponse(status_code=404, content={"message": "Favicon not found."})
+
+@app.get("/compatibility")
+def serve_compatibility():
+    """Serves the dedicated Trinetri Compatibility Analysis HTML page."""
+    compat_file = FRONTEND_DIR / "compatibility.html"
+    if not compat_file.exists():
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Compatibility page not yet created."},
+        )
+    return FileResponse(
+        str(compat_file),
+        headers={
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
+
 
 @app.get("/")
 def serve_index():

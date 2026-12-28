@@ -1,7 +1,7 @@
 """Angle normalization, DMS formatting, and sign/nakshatra placement utilities."""
 
 import math
-from typing import Any
+from typing import Any, Optional
 
 from core.constants import (
     NAKSHATRA_ARC_DEG,
@@ -159,3 +159,67 @@ def is_pushkara_navamsha(sign_id: int, intra_sign_deg: float) -> bool:
     elif sign_id in (4, 8, 12):
         return part in (0, 2)
     return False
+
+
+_BALADI_ODD: tuple[str, ...] = ("Bala", "Kumara", "Yuva", "Vriddha", "Mrita")
+_BALADI_EVEN: tuple[str, ...] = ("Mrita", "Vriddha", "Yuva", "Kumara", "Bala")
+_STAR_PLANETS: tuple[PlanetEnum, ...] = (
+    PlanetEnum.MARS,
+    PlanetEnum.MERCURY,
+    PlanetEnum.JUPITER,
+    PlanetEnum.VENUS,
+    PlanetEnum.SATURN,
+)
+
+
+def get_baladi_avastha(sign_id: int, intra_sign_deg: float) -> str:
+    """Returns the classical Baladi Avastha (age state) based on 6° sign segments.
+
+    Odd signs: Bala (0-6°), Kumara (6-12°), Yuva (12-18°), Vriddha (18-24°), Mrita (24-30°).
+    Even signs: reversed order (Mrita -> Bala).
+    """
+    idx = min(max(int(intra_sign_deg // 6.0), 0), 4)
+    return _BALADI_ODD[idx] if (sign_id % 2 == 1) else _BALADI_EVEN[idx]
+
+
+def get_gandanta_status(sign_id: int, intra_sign_deg: float) -> Optional[str]:
+    """Detects whether a placement falls in a Water-Fire Gandanta junction (3°20' orb)."""
+    arc = 10.0 / 3.0
+    if sign_id in (4, 8, 12) and intra_sign_deg >= (30.0 - arc):
+        return "Gandanta (Water-end)"
+    if sign_id in (1, 5, 9) and intra_sign_deg < arc:
+        return "Gandanta (Fire-start)"
+    return None
+
+
+def is_rashi_sandhi(intra_sign_deg: float) -> bool:
+    """Returns True if a point sits within 1° of a sign boundary (Rashi Sandhi)."""
+    return bool(intra_sign_deg < 1.0 or intra_sign_deg > 29.0)
+
+
+def detect_graha_yuddha(planets: dict[PlanetEnum, Any]) -> list[dict[str, Any]]:
+    """Detects classical Planetary War (Graha Yuddha) among the 5 star planets.
+
+    Occurs when two of Mars, Mercury, Jupiter, Venus, Saturn lie within 1.0°
+    of ecliptic longitude. Winner holds the higher northern ecliptic latitude.
+    """
+    present = [p for p in _STAR_PLANETS if p in planets]
+    wars: list[dict[str, Any]] = []
+    for i in range(len(present)):
+        for j in range(i + 1, len(present)):
+            p1, p2 = present[i], present[j]
+            pos1, pos2 = planets[p1], planets[p2]
+            dist = angular_distance(pos1.longitude, pos2.longitude)
+            if dist <= 1.0:
+                if pos1.latitude >= pos2.latitude:
+                    w_enum, w_pos, l_enum = p1, pos1, p2
+                else:
+                    w_enum, w_pos, l_enum = p2, pos2, p1
+                wars.append({
+                    "winner": w_enum.value,
+                    "loser": l_enum.value,
+                    "orb_deg": round(dist, 2),
+                    "sign": w_pos.sign.sanskrit_name,
+                })
+    wars.sort(key=lambda item: item["orb_deg"])
+    return wars

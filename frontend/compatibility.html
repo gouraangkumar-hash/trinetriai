@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrinetriAI — Multi-System Compatibility & Synastry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/favicon.png?v=2.6.0">
+  <link rel="apple-touch-icon" href="/static/favicon.png?v=2.6.0">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.6.0">
+  <link rel="stylesheet" href="/static/css/compatibility.css?v=2.6.0">
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- Top Navigation Header (Shared Brand Identity)                           -->
+  <!-- ======================================================================= -->
+  <header class="header-bar">
+    <a href="/" class="brand-section" style="text-decoration: none; color: inherit;" title="Return to TrinetriAI Vedic Studio">
+      <img src="/static/favicon.png?v=2.6.0" alt="Trinetri AI Logo" class="brand-logo" width="36" height="36" />
+      <span class="brand-title">TRINETRI AI</span>
+    </a>
+
+    <!-- Compact Couple Capsule (Visible Once Calculated) -->
+    <div id="couple-capsule-wrap" class="compat-header-center" hidden>
+      <button type="button" id="btn-toggle-inputs" class="birth-capsule" title="Edit Partner A & Partner B Birth Profiles">
+        <span>⚭</span>
+        <span id="couple-capsule-text">Partner A & Partner B</span>
+        <span class="edit-hint">Edit ✎</span>
+      </button>
+    </div>
+
+    <!-- Header Utilities -->
+    <nav class="header-actions" aria-label="Primary utilities">
+      <a href="/" class="action-pill" style="text-decoration: none;" title="Open Single-Chart Vedic Studio">← Studio</a>
+      <span class="action-pill primary-action-pill" aria-current="page" style="cursor: default;">✦ Compatibility</span>
+      <button type="button" id="btn-compat-dossier" class="action-pill" hidden
+        style="background: linear-gradient(135deg, rgba(217, 119, 6, 0.18), rgba(180, 83, 9, 0.28)); border-color: var(--accent-primary); color: var(--accent-primary); font-weight: 700;"
+        title="View & Export Zero-PII Compatibility AI Dossier">✦ AI Dossier</button>
+      <button type="button" id="compat-chart-style-toggle" class="action-pill" title="Toggle North Diamond / South Grid">North Diamond</button>
+      <button type="button" id="compat-sign-mode-toggle" class="action-pill" title="Toggle Sanskrit / English Sign Names">Sanskrit</button>
+      <button type="button" id="compat-theme-toggle" class="theme-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">🌙</button>
+    </nav>
+  </header>
+
+  <main class="compat-main">
+
+    <!-- ===================================================================== -->
+    <!-- Hero Intro & Dual Birth Input Stage                                   -->
+    <!-- ===================================================================== -->
+    <section id="compat-input-stage" class="compat-input-stage" aria-labelledby="compat-hero-title">
+      <div class="compat-hero-header">
+        <div class="hero-badge">Parashara • Jaimini • KP • Ashtakavarga • 15-Yr Dasha Sync</div>
+        <h1 id="compat-hero-title" class="compat-hero-title">Trinetri Multi-System Compatibility</h1>
+        <p class="compat-hero-subtitle">
+          Expanding canonical 36-point Ashtakoot with classical <em>Bhanga</em> cancellations, D9 Navamsha cross-locks,
+          symmetric Papa Samya, Cross-Ashtakavarga vitality, Jaimini Upapada &amp; AK–DK bonds, KP 7th Cusp Sub-Lords,
+          and a 15-year synchronized Dasha timeline — computed 100% locally via Swiss Ephemeris.
+        </p>
+      </div>
+
+      <form id="compat-birth-form" class="compat-form-shell">
+        <div class="partners-grid">
+
+          <!-- Partner A Card -->
+          <div class="partner-card">
+            <div class="partner-card-head">
+              <div class="partner-card-title-group">
+                <span class="partner-badge">A</span>
+                <h2>Partner A</h2>
+              </div>
+              <button type="button" id="btn-import-studio" class="btn-mini-pill" hidden title="Import your active Studio chart as Partner A">
+                ↓ Import Studio Chart
+              </button>
+            </div>
+
+            <input type="hidden" id="pa-lat" value="26.9124">
+            <input type="hidden" id="pa-lon" value="75.7873">
+            <input type="hidden" id="pa-tz" value="Asia/Kolkata">
+
+            <div class="compat-field-row">
+              <div class="form-group" style="flex: 1.3;">
+                <label class="form-label" for="pa-label">Display Label (Local Only)</label>
+                <input type="text" id="pa-label" class="form-input" value="Partner A" maxlength="48" placeholder="Partner A">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label" for="pa-gender">Gender</label>
+                <select id="pa-gender" class="form-select">
+                  <option value="male" selected>Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other / Non-Binary</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pa-city">Birth City / Location</label>
+              <div class="form-input-row">
+                <input type="text" id="pa-city" class="form-input" value="Jaipur, India" placeholder="e.g. Jaipur, Delhi, London" required>
+                <button type="button" id="btn-pa-geocode" class="btn-secondary">Search</button>
+              </div>
+              <span id="pa-geo-status" class="geo-status-hint geo-locked">26.9124°N, 75.7873°E • Asia/Kolkata — Locked</span>
+            </div>
+
+            <div class="compat-field-row">
+              <div class="form-group" style="flex: 1.2;">
+                <label class="form-label">Birth Date</label>
+                <div class="form-select-row">
+                  <select id="pa-day" class="form-select" aria-label="Partner A Birth Day"></select>
+                  <select id="pa-month" class="form-select" aria-label="Partner A Birth Month"></select>
+                  <select id="pa-year" class="form-select" aria-label="Partner A Birth Year"></select>
+                </div>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label">Birth Time (24h)</label>
+                <div class="form-select-row">
+                  <select id="pa-hour" class="form-select" aria-label="Partner A Birth Hour"></select>
+                  <select id="pa-minute" class="form-select" aria-label="Partner A Birth Minute"></select>
+                  <select id="pa-second" class="form-select" aria-label="Partner A Birth Second"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Swap Column -->
+          <div class="swap-column">
+            <button type="button" id="btn-swap-partners" class="swap-btn" title="Swap Partner A and Partner B (Order-Invariant Math)">
+              ⇄
+              <span>Swap</span>
+            </button>
+          </div>
+
+          <!-- Partner B Card -->
+          <div class="partner-card">
+            <div class="partner-card-head">
+              <div class="partner-card-title-group">
+                <span class="partner-badge partner-badge-b">B</span>
+                <h2>Partner B</h2>
+              </div>
+              <span class="privacy-chip" title="All calculations run strictly in memory; zero database storage">🔒 In-Memory Only</span>
+            </div>
+
+            <input type="hidden" id="pb-lat" value="19.0760">
+            <input type="hidden" id="pb-lon" value="72.8777">
+            <input type="hidden" id="pb-tz" value="Asia/Kolkata">
+
+            <div class="compat-field-row">
+              <div class="form-group" style="flex: 1.3;">
+                <label class="form-label" for="pb-label">Display Label (Local Only)</label>
+                <input type="text" id="pb-label" class="form-input" value="Partner B" maxlength="48" placeholder="Partner B">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label" for="pb-gender">Gender</label>
+                <select id="pb-gender" class="form-select">
+                  <option value="male">Male</option>
+                  <option value="female" selected>Female</option>
+                  <option value="other">Other / Non-Binary</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pb-city">Birth City / Location</label>
+              <div class="form-input-row">
+                <input type="text" id="pb-city" class="form-input" value="Mumbai, India" placeholder="e.g. Mumbai, Bengaluru, New York" required>
+                <button type="button" id="btn-pb-geocode" class="btn-secondary">Search</button>
+              </div>
+              <span id="pb-geo-status" class="geo-status-hint geo-locked">19.0760°N, 72.8777°E • Asia/Kolkata — Locked</span>
+            </div>
+
+            <div class="compat-field-row">
+              <div class="form-group" style="flex: 1.2;">
+                <label class="form-label">Birth Date</label>
+                <div class="form-select-row">
+                  <select id="pb-day" class="form-select" aria-label="Partner B Birth Day"></select>
+                  <select id="pb-month" class="form-select" aria-label="Partner B Birth Month"></select>
+                  <select id="pb-year" class="form-select" aria-label="Partner B Birth Year"></select>
+                </div>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label">Birth Time (24h)</label>
+                <div class="form-select-row">
+                  <select id="pb-hour" class="form-select" aria-label="Partner B Birth Hour"></select>
+                  <select id="pb-minute" class="form-select" aria-label="Partner B Birth Minute"></select>
+                  <select id="pb-second" class="form-select" aria-label="Partner B Birth Second"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Inline Accessible Form Error Banner -->
+        <div id="compat-form-error" class="compat-error-banner" role="alert" hidden></div>
+
+        <!-- Shared Calculation Settings & Submit Bar -->
+        <div class="compat-settings-bar">
+          <div class="compat-settings-inputs">
+            <div class="form-group">
+              <label class="form-label" for="compat-ayanamsha">Ayanamsha</label>
+              <select id="compat-ayanamsha" class="form-select">
+                <option value="Lahiri" selected>Lahiri (Chitrapaksha)</option>
+                <option value="Krishnamurti">Krishnamurti (KP)</option>
+                <option value="Raman">B.V. Raman</option>
+                <option value="Yukteshwar">Sri Yukteshwar</option>
+                <option value="Fagan_Bradley">Fagan-Bradley</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="compat-node-type">Lunar Nodes</label>
+              <select id="compat-node-type" class="form-select">
+                <option value="Mean" selected>Mean Nodes (Classical)</option>
+                <option value="True">True Nodes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="compat-ref-date">Timeline Start Date</label>
+              <input type="date" id="compat-ref-date" class="form-input" title="Start date for 15-Year Dasha & Transit Synchronization">
+            </div>
+          </div>
+
+          <div class="compat-form-actions">
+            <button type="button" id="btn-reset-couple" class="btn-secondary">Reset</button>
+            <button type="button" id="btn-load-sample-couple" class="btn-hero-secondary">Load Sample Couple</button>
+            <button type="submit" id="btn-run-compatibility" class="btn-hero-primary">
+              Calculate Trinetri Compatibility ➔
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Loading Indicator -->
+    <div id="compat-loading" class="compat-loading-banner" hidden role="status" aria-live="polite">
+      <span class="compat-spinner" aria-hidden="true"></span>
+      <span>Computing Parashari D1/D9, Expanded Ashtakoot, Papa Samya, Cross-Ashtakavarga, Jaimini, KP &amp; 15-Year Dasha Synchronization…</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- RESULTS WORKSPACE (Shown After Calculation)                           -->
+    <!-- ===================================================================== -->
+    <div id="compat-results" class="compat-results" hidden>
+
+      <!-- HERO VERDICT DASHBOARD (ALL 3 PERSPECTIVES TOGETHER) -->
+      <section class="verdict-dashboard" aria-label="Compatibility Verdict Summary">
+        <!-- 1. Composite Trinetri Harmony Index -->
+        <div class="card verdict-composite-card">
+          <span class="verdict-eyebrow">Composite Trinetri Index</span>
+          <div class="ring-gauge-wrap">
+            <svg viewBox="0 0 180 180" class="ring-gauge-svg" role="img" aria-label="Composite Harmony Score">
+              <circle cx="90" cy="90" r="76" class="ring-track"></circle>
+              <circle cx="90" cy="90" r="76" id="composite-ring-arc" class="ring-progress"
+                stroke-dasharray="477.52" stroke-dashoffset="477.52"></circle>
+            </svg>
+            <div class="ring-center-text">
+              <span id="composite-score-num" class="ring-score-val">--%</span>
+              <span class="ring-score-sub">Multi-System</span>
+            </div>
+          </div>
+          <h2 id="composite-tier-title" class="verdict-tier-title">—</h2>
+          <p id="composite-tier-sub" class="verdict-tier-sub">—</p>
+          <button type="button" id="composite-veto-pill" class="veto-cap-pill" hidden aria-expanded="false" aria-controls="composite-veto-details"></button>
+          <div id="composite-veto-details" class="veto-details-list" hidden></div>
+
+          <div class="verdict-quick-pills">
+            <div class="verdict-stat-pill">
+              <span class="vsp-label">Ashtakoot (Eff.)</span>
+              <strong id="pill-ashtakoot-val">— / 36</strong>
+              <small id="pill-ashtakoot-raw">Raw —</small>
+            </div>
+            <div class="verdict-stat-pill">
+              <span class="vsp-label">Papa Samya</span>
+              <strong id="pill-papa-val">—</strong>
+              <small id="pill-papa-sub">—</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Six-Pillar Radar & Breakdown -->
+        <div class="card verdict-radar-card">
+          <div class="verdict-card-head">
+            <span class="card-title">6-Pillar Compatibility Profile</span>
+            <span class="muted-mono">Click any pillar to inspect evidence</span>
+          </div>
+          <div class="radar-and-bars">
+            <div id="compat-radar-container" class="radar-svg-box"></div>
+            <div id="compat-pillars-list" class="pillars-bars-list"></div>
+          </div>
+        </div>
+
+        <!-- 3. Qualitative Dynamics Snapshot (Redesigned Editorial Summary) -->
+        <div class="card verdict-snapshot-card">
+          <div class="snapshot-card-top">
+            <span class="verdict-eyebrow">Quick Snapshot</span>
+            <span id="snapshot-horizon-badge" class="snapshot-horizon-badge" hidden></span>
+          </div>
+
+          <div id="snapshot-anchor-strip" class="snapshot-anchor-strip">
+            <div class="snapshot-anchor-tile anchor-good">
+              <span class="sat-label">↑ Strongest Pillar</span>
+              <strong id="snap-top-pillar-name">—</strong>
+              <span id="snap-top-pillar-score" class="sat-score">—</span>
+            </div>
+            <div class="snapshot-anchor-tile anchor-care">
+              <span class="sat-label">↓ Primary Care Focus</span>
+              <strong id="snap-low-pillar-name">—</strong>
+              <span id="snap-low-pillar-score" class="sat-score">—</span>
+            </div>
+          </div>
+
+          <div id="snapshot-horizon-strip" class="snapshot-horizon-strip"></div>
+
+          <div class="snapshot-chips-group">
+            <div>
+              <h3 class="snapshot-mini-head snapshot-strength-head">✦ Top Strengths</h3>
+              <div id="snapshot-strengths-list" class="snapshot-chips-row"></div>
+            </div>
+            <div>
+              <h3 class="snapshot-mini-head snapshot-watch-head">◈ Watch-Points</h3>
+              <div id="snapshot-watch-list" class="snapshot-chips-row"></div>
+            </div>
+          </div>
+
+          <div id="snapshot-audit-card" class="snapshot-audit-card">
+            <div class="audit-card-head">
+              <span class="audit-eyebrow">Multi-System Lens &amp; Score Audit</span>
+              <span id="audit-cap-chip" class="audit-cap-chip" hidden></span>
+            </div>
+            <div id="snapshot-score-bridge" class="snapshot-score-bridge"></div>
+            <div id="snapshot-veto-flags" class="snapshot-veto-flags" hidden></div>
+            <p id="snapshot-ashtakoot-context" class="audit-context-text"></p>
+          </div>
+
+          <button type="button" id="btn-jump-playbook" class="btn-mini-pill snapshot-playbook-cta">
+            Open Full Couple Playbook &amp; Baselines →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- Accessible Six-Tab Deep-Dive Navigation                             -->
+      <!-- =================================================================== -->
+      <div class="compat-tabs-shell">
+        <div class="compat-tablist" role="tablist" aria-label="Compatibility deep-dive sections">
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-charts" data-panel="panel-charts" aria-selected="true">
+            1. Dual Charts &amp; Overlay
+          </button>
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-ashtakoot" data-panel="panel-ashtakoot" aria-selected="false">
+            2. Ashtakoot &amp; Papa Samya
+          </button>
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-parashari" data-panel="panel-parashari" aria-selected="false">
+            3. Parashari D1/D9 &amp; Cross-AV
+          </button>
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-jaimini-kp" data-panel="panel-jaimini-kp" aria-selected="false">
+            4. Jaimini &amp; KP Interlock
+          </button>
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-timeline" data-panel="panel-timeline" aria-selected="false">
+            5. 15-Year Timeline Sync
+          </button>
+          <button type="button" class="compat-tab-btn" role="tab" id="tab-btn-dynamics" data-panel="panel-dynamics" aria-selected="false">
+            6. Dynamics &amp; Guidance
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: Dual Charts & Interactive Cross-Overlay -->
+        <section id="panel-charts" role="tabpanel" aria-labelledby="tab-btn-charts" tabindex="0">
+          <div class="panel-inner">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Side-by-Side Kundali Charts &amp; Cross-Chart Inspector</span>
+                  <span class="card-subtitle">Hover or click any planet below to see where it lands inside the partner's D1 &amp; D9 houses, SAV/BAV bindus, and aspects</span>
+                </div>
+                <div class="chart-varga-toggle-group">
+                  <button type="button" class="action-pill active" data-dual-varga="D1">D1 Rashi</button>
+                  <button type="button" class="action-pill" data-dual-varga="D9">D9 Navamsha</button>
+                </div>
+              </div>
+
+              <!-- Interactive Cross-Highlight Strip -->
+              <div class="cross-inspector-bar">
+                <div class="inspector-dir-toggle">
+                  <button type="button" class="btn-mini-pill active" data-inspect-dir="AtoB" id="btn-dir-ab">Partner A → B</button>
+                  <button type="button" class="btn-mini-pill" data-inspect-dir="BtoA" id="btn-dir-ba">Partner B → A</button>
+                </div>
+                <div id="inspector-planet-pills" class="inspector-pills-row"></div>
+                <div id="inspector-readout" class="inspector-readout">
+                  Select a planet pill to inspect cross-chart house placement, Ashtakavarga bindus, and exact aspects.
+                </div>
+              </div>
+
+              <!-- Dual SVG Grid -->
+              <div class="dual-charts-grid">
+                <div class="dual-chart-box" id="chart-box-a">
+                  <div class="dual-chart-head">
+                    <strong id="chart-head-a">Partner A</strong>
+                    <span id="chart-meta-a" class="muted-mono"></span>
+                  </div>
+                  <div class="dual-svg-stage">
+                    <div id="svg-host-a"></div>
+                    <div id="overlay-badge-a" class="chart-overlay-badge" hidden></div>
+                  </div>
+                </div>
+
+                <div class="dual-chart-box" id="chart-box-b">
+                  <div class="dual-chart-head">
+                    <strong id="chart-head-b">Partner B</strong>
+                    <span id="chart-meta-b" class="muted-mono"></span>
+                  </div>
+                  <div class="dual-svg-stage">
+                    <div id="svg-host-b"></div>
+                    <div id="overlay-badge-b" class="chart-overlay-badge" hidden></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Constitutional Elemental & Ayurvedic Prakriti Comparison -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Constitutional Elements &amp; Ayurvedic Prakriti Pairing</span>
+                  <span id="prakriti-summary-line" class="card-subtitle"></span>
+                </div>
+                <span id="prakriti-score-badge" class="status-pill-lg">—</span>
+              </div>
+              <div id="prakriti-anchors-strip" class="prakriti-anchors-strip"></div>
+              <div class="prakriti-grid">
+                <div class="prakriti-col">
+                  <h3>Elemental Distribution (Fire / Earth / Air / Water)</h3>
+                  <div id="elements-compare-bars"></div>
+                </div>
+                <div class="prakriti-col">
+                  <h3>Ayurvedic Dosha Balance (Vata / Pitta / Kapha)</h3>
+                  <div id="doshas-compare-bars"></div>
+                  <p id="prakriti-conflict-note" class="prakriti-note-box"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 2: Expanded Ashtakoot & Papa Samya -->
+        <section id="panel-ashtakoot" role="tabpanel" aria-labelledby="tab-btn-ashtakoot" hidden="until-found">
+          <div class="panel-inner">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Expanded 36-Point Ashtakoot &amp; Classical Bhanga Audit</span>
+                  <span id="ak-eval-mode-note" class="card-subtitle"></span>
+                </div>
+                <div class="ak-header-scores">
+                  <span id="ak-raw-badge" class="badge-muted">Raw: — / 36</span>
+                  <span id="ak-eff-badge" class="status-pill-lg">Effective: — / 36</span>
+                </div>
+              </div>
+
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="Ashtakoot 8-Koota compatibility table">
+                <table class="studio-table compat-table">
+                  <thead>
+                    <tr>
+                      <th>Koota &amp; Domain</th>
+                      <th id="th-ak-a">Partner A</th>
+                      <th id="th-ak-b">Partner B</th>
+                      <th>Raw</th>
+                      <th>Effective</th>
+                      <th>Status &amp; Cancellation</th>
+                      <th>Interpretation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ashtakoot-tbody"></tbody>
+                </table>
+              </div>
+              <p id="ak-bhakoot-footnote" class="ak-footnote"></p>
+
+              <!-- D7 Saptamsha & 5th-House Progeny / Vitality Cross-Check -->
+              <div id="d7-vitality-box" class="d7-vitality-section"></div>
+
+              <!-- South Indian Dashakoota Supporting Checks -->
+              <div class="south-indian-section">
+                <h3 class="sub-section-title">Supporting South Indian Dashakoota Checks</h3>
+                <div id="south-indian-grid" class="south-indian-grid"></div>
+              </div>
+            </div>
+
+            <!-- Symmetric Papa Samya & Manglik Balance -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Symmetric Papa Samya &amp; Kuja (Manglik) Balance Matrix</span>
+                  <span id="papa-verdict-line" class="card-subtitle"></span>
+                </div>
+                <span id="papa-status-badge" class="status-pill-lg">—</span>
+              </div>
+
+              <div class="papa-compare-grid">
+                <div id="papa-card-a" class="papa-partner-box"></div>
+                <div id="papa-balance-mid" class="papa-center-meter"></div>
+                <div id="papa-card-b" class="papa-partner-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 3: Parashari D1/D9 & Cross-Ashtakavarga -->
+        <section id="panel-parashari" role="tabpanel" aria-labelledby="tab-btn-parashari" hidden="until-found">
+          <div class="panel-inner">
+            <!-- Lagna & D9 Header Metrics -->
+            <div class="metrics-strip-grid">
+              <div class="metric-tile">
+                <span class="metric-label">Lagna-to-Lagna Axis</span>
+                <strong id="p-lagna-axis">—</strong>
+                <small id="p-lagna-lords">—</small>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">D9 Navamsha Lock</span>
+                <strong id="p-d9-score">—</strong>
+                <small id="p-d9-axis">—</small>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Cross-Ashtakavarga</span>
+                <strong id="p-cross-av-score">—</strong>
+                <small id="p-cross-av-sym">—</small>
+              </div>
+            </div>
+
+            <!-- D1 -> D9 Cross-Lock Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">D1 ↔ D9 Navamsha Cross-Lock Matrix</span>
+                  <span class="card-subtitle">Where each partner's D1 anchors fall inside the other's D9 marriage chart</span>
+                </div>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="D1 to D9 Navamsha Cross-Lock table">
+                <table class="studio-table compat-table">
+                  <thead>
+                    <tr>
+                      <th>Direction</th>
+                      <th>Source Anchor</th>
+                      <th>D1 Sign</th>
+                      <th>Lands in Partner's D9</th>
+                      <th>Quality</th>
+                      <th>Interpretation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="d9-cross-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- D9-to-D9 Planetary Contacts -->
+              <div class="d9-links-section">
+                <h3 class="sub-section-title">D9-to-D9 Navamsha Planetary Interlocks</h3>
+                <div id="d9-to-d9-grid" class="d9-links-grid"></div>
+              </div>
+            </div>
+
+            <!-- D1 -> D1 Relational House Overlays Summary (Bundle B) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">D1 → D1 Relational House Overlays</span>
+                  <span class="card-subtitle">Where each partner's key planets land in the other's natal D1 houses (1, 4, 5, 7, 8, 9, 10, 11, 12)</span>
+                </div>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="D1 to D1 Relational House Overlays table">
+                <table class="studio-table compat-table">
+                  <thead>
+                    <tr>
+                      <th>Direction</th>
+                      <th>Planet</th>
+                      <th>Sign</th>
+                      <th>Partner's House</th>
+                      <th>Quality</th>
+                      <th>Interpretation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="d1-overlays-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Cross-Ashtakavarga Nourishment -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Cross-Chart Ashtakavarga Vitality (SAV &amp; BAV Bindus)</span>
+                  <span id="cross-av-note-line" class="card-subtitle"></span>
+                </div>
+              </div>
+              <div class="cross-av-dual-grid">
+                <div>
+                  <h3 class="sub-section-title" id="cav-head-ab">Partner A Anchors in Partner B's Chart</h3>
+                  <div class="table-wrapper" tabindex="0" role="region" aria-label="Partner A in Partner B Ashtakavarga">
+                    <table class="studio-table compat-table">
+                      <thead>
+                        <tr><th>Anchor</th><th>Sign</th><th>Target House</th><th>SAV</th><th>BAV</th><th>Quality</th></tr>
+                      </thead>
+                      <tbody id="cross-av-ab-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <h3 class="sub-section-title" id="cav-head-ba">Partner B Anchors in Partner A's Chart</h3>
+                  <div class="table-wrapper" tabindex="0" role="region" aria-label="Partner B in Partner A Ashtakavarga">
+                    <table class="studio-table compat-table">
+                      <thead>
+                        <tr><th>Anchor</th><th>Sign</th><th>Target House</th><th>SAV</th><th>BAV</th><th>Quality</th></tr>
+                      </thead>
+                      <tbody id="cross-av-ba-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Key Planetary & Nodal Aspects -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Exact-Orb Planetary &amp; Nodal Synastry Aspects</span>
+                  <span class="card-subtitle">Sorted by orb tightness and relational impact</span>
+                </div>
+                <div id="aspect-domain-filters" class="filter-pills-row">
+                  <button type="button" class="btn-mini-pill active" data-asp-filter="all">All</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Chemistry">Chemistry</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Emotional">Emotional</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Communication">Communication</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Growth & Dharma">Dharma</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Stability">Stability</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="Karmic">Karmic Nodes</button>
+                  <button type="button" class="btn-mini-pill" data-asp-filter="special">Special Drishti</button>
+                </div>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="Cross-chart planetary aspects">
+                <table class="studio-table compat-table">
+                  <thead>
+                    <tr>
+                      <th id="th-asp-a">Partner A</th>
+                      <th>Aspect</th>
+                      <th id="th-asp-b">Partner B</th>
+                      <th>Orb</th>
+                      <th>Domain</th>
+                      <th>Polarity</th>
+                      <th>Insight</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cross-aspects-tbody"></tbody>
+                </table>
+              </div>
+              <div id="aspects-toggle-wrap" class="aspects-toggle-wrap" hidden>
+                <button type="button" id="btn-toggle-all-aspects" class="btn-mini-pill">Show all contacts</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 4: Jaimini & KP Deep Interlock -->
+        <section id="panel-jaimini-kp" role="tabpanel" aria-labelledby="tab-btn-jaimini-kp" hidden="until-found">
+          <div class="panel-inner">
+            <!-- Jaimini Section -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Eye 2 — Jaimini Soul-Bond Interlock</span>
+                  <span id="jaimini-scheme-note" class="card-subtitle">7-Chara-Karaka Standard (AK, DK, UL, AL, A7 &amp; Karakamsha)</span>
+                </div>
+                <span id="jaimini-overall-badge" class="status-pill-lg">—</span>
+              </div>
+
+              <div class="jaimini-anchors-compare" id="jaimini-anchors-box"></div>
+              <div id="jaimini-sensitivity-box" class="jaimini-sensitivity-box" hidden></div>
+              <div class="jaimini-links-grid" id="jaimini-links-grid"></div>
+            </div>
+
+            <!-- KP Section -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Eye 3 — KP Cuspal Promise &amp; Cross-Stellar Resonance</span>
+                  <span class="card-subtitle">Canonical 7th/5th/11th Cusp Sub-Lords (CSL + Star-Lord Rule) &amp; 4-Fold Significators</span>
+                </div>
+                <span id="kp-overall-badge" class="status-pill-lg">—</span>
+              </div>
+
+              <div class="kp-promises-grid" id="kp-promises-grid"></div>
+
+              <h3 class="sub-section-title" style="margin-top: 1.5rem;">Cross-Chart Stellar (Star-Lord / Sub-Lord) Resonance</h3>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="KP cross-chart stellar resonance">
+                <table class="studio-table compat-table">
+                  <thead>
+                    <tr>
+                      <th>Direction</th>
+                      <th>Anchor</th>
+                      <th>Star Lord → Houses</th>
+                      <th>Sub Lord → Houses</th>
+                      <th>Synergy</th>
+                      <th>Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kp-stellar-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 5: 15-Year Timeline & Dasha Sync -->
+        <section id="panel-timeline" role="tabpanel" aria-labelledby="tab-btn-timeline" hidden="until-found">
+          <div class="panel-inner">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">15-Year Synchronized Dasha &amp; Slow-Transit Timeline</span>
+                  <span id="timeline-outlook-line" class="card-subtitle"></span>
+                </div>
+                <span id="timeline-score-badge" class="status-pill-lg">—</span>
+              </div>
+
+              <!-- Current Active Periods Strip -->
+              <div class="active-couple-dasha-grid">
+                <div class="active-dasha-pill-card">
+                  <span class="adpc-label" id="td-lbl-a">Partner A Active Period</span>
+                  <strong id="td-cur-a">—</strong>
+                  <small id="td-chara-a">Chara MD: —</small>
+                </div>
+                <div class="active-dasha-pill-card">
+                  <span class="adpc-label" id="td-lbl-b">Partner B Active Period</span>
+                  <strong id="td-cur-b">—</strong>
+                  <small id="td-chara-b">Chara MD: —</small>
+                </div>
+                <div class="active-dasha-pill-card">
+                  <span class="adpc-label">15-Year Event Summary</span>
+                  <strong id="td-counts-summary">—</strong>
+                  <small id="td-window-range">—</small>
+                </div>
+              </div>
+
+              <!-- Parallel Visual Ribbon -->
+              <div class="ribbon-stage">
+                <div class="ribbon-legend">
+                  <span><i class="dot-benefic"></i> Supportive Dasha</span>
+                  <span><i class="dot-neutral"></i> Steady / Neutral</span>
+                  <span><i class="dot-challenging"></i> Challenging / Sade Sati</span>
+                </div>
+                <div class="ribbon-row">
+                  <span class="ribbon-partner-tag" id="ribbon-tag-a">Partner A</span>
+                  <div class="ribbon-track" id="ribbon-track-a"></div>
+                </div>
+                <div class="ribbon-row">
+                  <span class="ribbon-partner-tag" id="ribbon-tag-b">Partner B</span>
+                  <div class="ribbon-track" id="ribbon-track-b"></div>
+                </div>
+                <div class="ribbon-year-axis" id="ribbon-year-axis"></div>
+              </div>
+
+              <!-- Explicit Saturn Transit Phases: Sade Sati, Kantak & Ashtama Shani -->
+              <div class="saturn-phases-section">
+                <h3 class="sub-section-title">Saturn Transit Phases (Sade Sati, Kantak &amp; Ashtama Shani — 15-Year View)</h3>
+                <div id="saturn-phases-grid" class="saturn-phases-grid"></div>
+              </div>
+
+              <!-- Detected Couple Events -->
+              <div class="timeline-events-header">
+                <h3 class="sub-section-title">Key 15-Year Milestones, Anchor Windows &amp; Transition Alerts</h3>
+                <div id="timeline-event-filters" class="filter-pills-row">
+                  <button type="button" class="btn-mini-pill active" data-ev-filter="all">All Events</button>
+                  <button type="button" class="btn-mini-pill" data-ev-filter="Golden Union Window">Golden Windows</button>
+                  <button type="button" class="btn-mini-pill" data-ev-filter="Anchor Window">Anchor Windows</button>
+                  <button type="button" class="btn-mini-pill" data-ev-filter="Dasha-Sandhi Alert">Dasha-Sandhi</button>
+                  <button type="button" class="btn-mini-pill" data-ev-filter="Stress Convergence">Stress Convergence</button>
+                  <button type="button" class="btn-mini-pill" data-ev-filter="Background Supportive Period">Backdrop</button>
+                </div>
+              </div>
+              <div id="timeline-events-grid" class="timeline-events-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 6: Couple Playbook, Dynamics & Baselines -->
+        <section id="panel-dynamics" role="tabpanel" aria-labelledby="tab-btn-dynamics" hidden="until-found">
+          <div class="panel-inner">
+            <!-- Practical Couple Playbook -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Practical Couple Playbook</span>
+                  <span class="card-subtitle">Actionable communication, conflict cool-down, daily rhythm &amp; home/financial guidance distilled from your charts</span>
+                </div>
+              </div>
+              <div id="couple-playbook-grid" class="couple-playbook-grid"></div>
+            </div>
+
+            <div class="dynamics-split-grid">
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">✦ Top Relational Strengths</span>
+                </div>
+                <div id="dynamics-strengths-cards" class="dynamics-cards-stack"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">◈ Watch-Points &amp; Practical Guidance</span>
+                </div>
+                <div id="dynamics-watch-cards" class="dynamics-cards-stack"></div>
+              </div>
+            </div>
+
+            <!-- Karmic Signature Card -->
+            <div class="card karmic-highlight-card" id="dynamics-karmic-card"></div>
+
+            <!-- Side-by-Side Individual Relational Baselines -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Individual Relational Baselines (Layer 1 Audit)</span>
+                  <span class="card-subtitle">Standalone D1/D9 7th house, Venus/Jupiter, Darakaraka, Upapada &amp; KP 7th CSL promise</span>
+                </div>
+              </div>
+              <div class="baselines-dual-grid">
+                <div id="baseline-card-a" class="baseline-partner-box"></div>
+                <div id="baseline-card-b" class="baseline-partner-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- Native Modal <dialog> for Zero-PII Compatibility AI Dossier Export      -->
+  <!-- ======================================================================= -->
+  <dialog id="compat-dossier-dialog" closedby="any" aria-labelledby="dossier-dialog-title" class="compat-modal-dialog">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h1 id="dossier-dialog-title" class="dialog-title">✦ Zero-PII Compatibility AI Dossier</h1>
+          <p class="dialog-subtitle">Names &amp; birth cities stripped automatically • Ground-truth payload ready for any LLM</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" class="dialog-close-btn" aria-label="Close dossier dialog">✕</button>
+        </form>
+      </div>
+
+      <div class="dialog-mode-tabs">
+        <button type="button" class="btn-mini-pill active" data-dossier-mode="markdown">Markdown Dossier</button>
+        <button type="button" class="btn-mini-pill" data-dossier-mode="json">Structured JSON</button>
+        <button type="button" class="btn-mini-pill" data-dossier-mode="prompt">Recommended System Prompt</button>
+      </div>
+
+      <pre id="dossier-preview-code" class="dossier-code-box"></pre>
+
+      <div class="dialog-footer">
+        <span id="dossier-copy-feedback" class="copy-feedback-msg" role="status" aria-live="polite"></span>
+        <div class="dialog-actions">
+          <button type="button" id="btn-copy-dossier" class="btn-hero-secondary" autofocus>Copy to Clipboard</button>
+          <button type="button" id="btn-download-md" class="btn-secondary">Download .md</button>
+          <button type="button" id="btn-download-json" class="btn-hero-primary">Download .json</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/js/compatibility.js?v=2.6.0"></script>
+</body>
+</html>

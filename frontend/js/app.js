@@ -138,6 +138,22 @@ async function calculateChart() {
 
     const data = await res.json();
     state.currentData = data;
+    try {
+      localStorage.setItem("trinetri_studio_chart", JSON.stringify({
+        year: state.year,
+        month: state.month,
+        day: state.day,
+        hour: state.hour,
+        minute: state.minute,
+        second: state.second,
+        city: state.city,
+        latitude: state.latitude,
+        longitude: state.longitude,
+        timezone_str: state.timezone_str,
+        ayanamsha: state.ayanamsha,
+        gender: state.gender,
+      }));
+    } catch (_) {}
     renderAll();
   } catch (err) {
     console.error("Calculation failed:", err);
@@ -2518,72 +2534,92 @@ function calculatePolaritySpectrum(d) {
   const aPct = elems.Air / total;
   const wPct = elems.Water / total;
 
-  // 1. Pacing & Stamina: Sprint Bursts (Fire/Air) vs Marathon Grind (Earth/Water)
+  // Read live Moon element & house occupancy for distinct, non-duplicated slider positions
+  const signElemMap = {
+    1: "Fire", 2: "Earth", 3: "Air", 4: "Water",
+    5: "Fire", 6: "Earth", 7: "Air", 8: "Water",
+    9: "Fire", 10: "Earth", 11: "Air", 12: "Water"
+  };
+  const pTable = state.currentData?.planets_table || [];
+  const moonRow = pTable.find(p => (p.planet || "").includes("Moon"));
+  const moonElem = moonRow ? signElemMap[moonRow.sign_id] : "";
+  const moonBias = (moonElem === "Water" || moonElem === "Earth") ? 14 : (moonElem === "Fire" || moonElem === "Air") ? -12 : 0;
+
+  let socialOut = 0;
+  let socialIn = 0;
+  pTable.forEach(p => {
+    if ((p.planet || "").includes("Ascendant")) return;
+    if ([3, 7, 10, 11].includes(p.natal_house)) socialOut += 1;
+    if ([4, 8, 12].includes(p.natal_house)) socialIn += 1;
+  });
+  const socialHouseBias = (socialIn - socialOut) * 6;
+
+  // 1. Physical Pace -> traits.physical: Quick Bursts (Fire/Air) vs Steady Endurance (Earth/Water)
   let staminaScore = Math.round(((ePct * 1.3 + wPct * 0.7) / (ePct * 1.3 + wPct * 0.7 + fPct * 1.2 + aPct * 0.8 || 1)) * 100);
-  staminaScore = Math.max(22, Math.min(84, staminaScore || 68));
+  staminaScore = Math.max(20, Math.min(86, staminaScore || 62));
 
-  // 2. Emotional Shield & Vulnerability: Open Receiver (Fire/Air) vs Selective Inner Vault (Water/Earth)
-  let vaultScore = Math.round(((wPct * 1.4 + ePct * 0.8) / (wPct * 1.4 + ePct * 0.8 + aPct * 1.0 + fPct * 0.8 || 1)) * 100);
-  vaultScore = Math.max(28, Math.min(88, vaultScore || 76));
+  // 2. Emotional Style -> traits.emotional: Outward & Expressive vs Deep & Internal (Moon-element weighted)
+  let emotionalScore = Math.round(((wPct * 1.45 + ePct * 0.65) / (wPct * 1.45 + ePct * 0.65 + fPct * 1.15 + aPct * 0.85 || 1)) * 100) + moonBias;
+  emotionalScore = Math.max(18, Math.min(88, emotionalScore || 58));
 
-  // 3. Cognitive Strategy: Intuitive Synthesis (Fire/Water) vs Empirical Deconstruction (Earth/Air)
+  // 3. Thinking & Problem-Solving -> traits.mental: Intuitive Leaps (Fire/Water) vs Step-by-Step Logic (Air/Earth)
   let logicScore = Math.round(((aPct * 1.3 + ePct * 1.0) / (aPct * 1.3 + ePct * 1.0 + fPct * 0.9 + wPct * 0.8 || 1)) * 100);
-  logicScore = Math.max(25, Math.min(85, logicScore || 72));
+  logicScore = Math.max(20, Math.min(86, logicScore || 65));
 
-  // 4. Crisis Stance: Immediate Action (Fire/Air) vs Strategic Deliberate Hold (Earth/Water)
-  let pauseScore = Math.round(((ePct * 1.2 + wPct * 1.1) / (ePct * 1.2 + wPct * 1.1 + fPct * 1.2 + aPct * 0.7 || 1)) * 100);
-  pauseScore = Math.max(24, Math.min(82, pauseScore || 64));
+  // 4. Social Presence -> traits.social: Open & Expansive vs Selective & Private (House-weighted)
+  let socialScore = Math.round(((wPct * 1.1 + ePct * 1.0) / (wPct * 1.1 + ePct * 1.0 + aPct * 1.15 + fPct * 0.95 || 1)) * 100) + socialHouseBias;
+  socialScore = Math.max(18, Math.min(88, socialScore || 60));
 
   const traits = d?.traits || {};
 
   return [
     {
       id: "pacing",
-      title: "ENERGY & STAMINA PACING",
-      leftLabel: "Sprint Bursts (High Acceleration)",
-      rightLabel: "Marathon Grind (Deep Endurance)",
+      title: "ENERGY & PHYSICAL PACE",
+      leftLabel: "Quick Bursts",
+      rightLabel: "Steady Endurance",
       score: staminaScore,
-      verdictTag: staminaScore >= 50 ? `${staminaScore}% Sustained Marathoner` : `${100 - staminaScore}% High-Velocity Sprinter`,
-      bottomLine: traits.physical?.bottom_line || "Steady constitutional endurance that compounds over prolonged execution.",
-      headline: traits.physical?.headline || "Physical Constitution & Energy Flow",
+      verdictTag: staminaScore >= 50 ? `${staminaScore}% Steady Endurance` : `${100 - staminaScore}% Quick Bursts`,
+      bottomLine: traits.physical?.bottom_line || "",
+      headline: traits.physical?.headline || "Physical Vitality & Daily Tempo",
       description: traits.physical?.description || "",
       keyPoints: Array.isArray(traits.physical?.key_points) ? traits.physical.key_points : []
     },
     {
-      id: "social",
-      title: "EMOTIONAL ARMOR & SOCIAL FILTER",
-      leftLabel: "Open Empathic Receiver",
-      rightLabel: "Selective Vault (Vetted Circle)",
-      score: vaultScore,
-      verdictTag: vaultScore >= 50 ? `${vaultScore}% Selective Inner Circle` : `${100 - vaultScore}% Expansive Networker`,
-      bottomLine: traits.social?.bottom_line || traits.emotional?.bottom_line || "Few are admitted inside, but loyalty to the vetted inner circle is absolute.",
-      headline: traits.social?.headline || "Social Boundary Architecture & Filter",
-      description: traits.social?.description || "",
-      keyPoints: Array.isArray(traits.social?.key_points) ? traits.social.key_points : []
+      id: "emotional",
+      title: "EMOTIONAL STYLE & DEPTH",
+      leftLabel: "Outward & Expressive",
+      rightLabel: "Deep & Internal",
+      score: emotionalScore,
+      verdictTag: emotionalScore >= 50 ? `${emotionalScore}% Deep & Internal` : `${100 - emotionalScore}% Outward & Expressive`,
+      bottomLine: traits.emotional?.bottom_line || "",
+      headline: traits.emotional?.headline || "Emotional Rhythm & Processing",
+      description: traits.emotional?.description || "",
+      keyPoints: Array.isArray(traits.emotional?.key_points) ? traits.emotional.key_points : []
     },
     {
       id: "cognition",
-      title: "COGNITIVE & DECISION STRATEGY",
-      leftLabel: "Intuitive Synthesis (Pattern Flash)",
-      rightLabel: "Empirical Deconstruction (Logical Proof)",
+      title: "THINKING & PROBLEM-SOLVING",
+      leftLabel: "Intuitive Leaps",
+      rightLabel: "Step-by-Step Logic",
       score: logicScore,
-      verdictTag: logicScore >= 50 ? `${logicScore}% Empirical Validation` : `${100 - logicScore}% Intuitive Synthesis`,
-      bottomLine: traits.mental?.bottom_line || "Separates signal from noise through structured, empirical reasoning.",
-      headline: traits.mental?.headline || "Intellectual Wiring & Problem Solving",
+      verdictTag: logicScore >= 50 ? `${logicScore}% Step-by-Step Logic` : `${100 - logicScore}% Intuitive Leaps`,
+      bottomLine: traits.mental?.bottom_line || "",
+      headline: traits.mental?.headline || "Mental Wiring & Problem-Solving",
       description: traits.mental?.description || "",
       keyPoints: Array.isArray(traits.mental?.key_points) ? traits.mental.key_points : []
     },
     {
-      id: "crisis",
-      title: "CRISIS & PRESSURE REFLEX",
-      leftLabel: "Immediate Action (Direct Doer)",
-      rightLabel: "Strategic Deliberate Pause (Calculated Hold)",
-      score: pauseScore,
-      verdictTag: pauseScore >= 50 ? `${pauseScore}% Strategic Deliberate Hold` : `${100 - pauseScore}% Immediate Action First`,
-      bottomLine: traits.emotional?.bottom_line || "Preserves calm under acute friction while quietly architecting the exit plan.",
-      headline: traits.emotional?.headline || "Emotional Armor & Pressure Reflex",
-      description: traits.emotional?.description || "",
-      keyPoints: Array.isArray(traits.emotional?.key_points) ? traits.emotional.key_points : []
+      id: "social",
+      title: "SOCIAL PRESENCE & BOUNDARIES",
+      leftLabel: "Open & Expansive",
+      rightLabel: "Selective & Private",
+      score: socialScore,
+      verdictTag: socialScore >= 50 ? `${socialScore}% Selective & Private` : `${100 - socialScore}% Open & Expansive`,
+      bottomLine: traits.social?.bottom_line || "",
+      headline: traits.social?.headline || "Social Energy & First Impressions",
+      description: traits.social?.description || "",
+      keyPoints: Array.isArray(traits.social?.key_points) ? traits.social.key_points : []
     }
   ];
 }
@@ -2596,7 +2632,7 @@ function togglePolarityCard(btn) {
   const drawer = card.querySelector(".wwh-polarity-drawer");
   if (!drawer) return;
   const isOpen = drawer.classList.toggle("open");
-  btn.textContent = isOpen ? "[-] Close Expression Details" : "[+] View Real-World Expression";
+  btn.textContent = isOpen ? "[-] Hide Real-Life Details" : "[+] How This Shows Up in Real Life";
 }
 window.togglePolarityCard = togglePolarityCard;
 
@@ -2672,43 +2708,43 @@ function getArenaData(d, arenaKey) {
   switch (arenaKey) {
     case "work":
       fallback = {
-        posture: manual.decision_style || traits.mental?.bottom_line || "Thoughtful and methodical—you take time to understand the problem before diving in, and you take real pride in doing things right.",
-        advantage: (superpowers[0]?.name) || "Spotting what's broken before others do",
-        advantage_desc: (superpowers[0]?.manifestation) || (superpowers[0]?.description) || "When a situation gets chaotic, you don't panic. You quietly organize the mess and handle the hardest piece first.",
-        tripwire: (shadows[0]?.name) || "Taking on everything yourself because you don't trust others to do it right",
-        antidote: (shadows[0]?.antidote) || "Learn to let others help with the day-to-day work so you don't burn out carrying the whole load.",
-        master_rule: levers.golden_lever || "Pick one important thing each day and do it well, rather than scattering your energy across ten things."
+        posture: manual.decision_style || traits.mental?.bottom_line || "",
+        advantage: "Natural Professional Edge",
+        advantage_desc: "",
+        tripwire: "Watch for your primary work blind spot",
+        antidote: levers.golden_lever || "",
+        master_rule: levers.golden_lever || ""
       };
       break;
     case "relationships":
       fallback = {
-        posture: traits.social?.bottom_line || traits.emotional?.bottom_line || "Cautious and slow to trust at first, but deeply devoted and protective once someone is in your inner circle.",
-        advantage: (superpowers[1]?.name) || (superpowers[0]?.name) || "A steady, reliable presence",
-        advantage_desc: (superpowers[1]?.manifestation) || (superpowers[0]?.manifestation) || "You show love through practical care and showing up when it really matters, not through empty words.",
-        tripwire: (shadows[1]?.name) || (shadows[0]?.name) || "Bottling up your feelings and hoping your partner guesses what's wrong",
-        antidote: (shadows[1]?.antidote) || (shadows[0]?.antidote) || "Say what you need out loud in simple, kind words instead of pulling away into silent frustration.",
-        master_rule: levers.habit_to_unlearn || "You are responsible for speaking your truth, but not for managing how the other person reacts to it."
+        posture: traits.social?.bottom_line || traits.emotional?.bottom_line || "",
+        advantage: "Natural Relational Strength",
+        advantage_desc: "",
+        tripwire: "Watch for your primary relational blind spot",
+        antidote: levers.habit_to_unlearn || "",
+        master_rule: levers.habit_to_unlearn || ""
       };
       break;
     case "crisis":
       fallback = {
-        posture: manual.stress_response?.reaction || "Quiet and watchful—you pull back to catch your breath and figure out your next move.",
-        advantage: (superpowers[2]?.name) || (superpowers[0]?.name) || "Quiet resilience under fire",
-        advantage_desc: manual.stress_response?.recovery || "You reset best by stepping away from the noise, getting into quiet space, and letting your mind clear.",
-        tripwire: manual.stress_response?.trigger || "Feeling trapped or having your independence stripped away.",
-        antidote: (shadows[2]?.antidote) || (Array.isArray(manual.drainers) && manual.drainers[0]) || "Step back from the panic. Don't solve the next five years right now; just take the very next right step.",
-        master_rule: "Never make big, irreversible life decisions when your mind and body are completely exhausted."
+        posture: manual.stress_response?.reaction || "",
+        advantage: "Resilience Under Pressure",
+        advantage_desc: "",
+        tripwire: manual.stress_response?.trigger || "",
+        antidote: manual.stress_response?.recovery || "",
+        master_rule: manual.stress_response?.recovery || ""
       };
       break;
     case "solo":
     default:
       fallback = {
-        posture: theWhy.driving_hunger?.headline || "Needing real solitude to breathe, think clearly, and feel like yourself again.",
-        advantage: (Array.isArray(manual.energizers) && manual.energizers[0]) || "Deep, uninterrupted creative flow",
-        advantage_desc: theWhy.driving_hunger?.explanation || "Your energy and clarity return the moment you have time to think without anyone demanding your attention.",
-        tripwire: (theWhy.comfort_zone_vs_growth_edge?.comfort_zone) || "Getting trapped in your own head and putting off action until everything feels 100% safe.",
-        antidote: (theWhy.comfort_zone_vs_growth_edge?.growth_edge) || (shadows[3]?.antidote) || "Take a small step forward into the real world even when you still feel some self-doubt.",
-        master_rule: levers.grounding_practice || "Give yourself at least thirty minutes of quiet each day before the noise of the world rushes in."
+        posture: theWhy.driving_hunger?.headline || "",
+        advantage: "Solo Renewal & Clarity",
+        advantage_desc: "",
+        tripwire: theWhy.comfort_zone_vs_growth_edge?.comfort_zone || "",
+        antidote: theWhy.comfort_zone_vs_growth_edge?.growth_edge || "",
+        master_rule: levers.grounding_practice || ""
       };
       break;
   }
@@ -2719,7 +2755,7 @@ function getArenaData(d, arenaKey) {
   return {
     posture: a.posture || fallback.posture,
     advantage: a.advantage || fallback.advantage,
-    advantage_desc: a.advantage_manifestation || a.advantage_desc || fallback.advantage_desc,
+    advantage_desc: a.advantage_desc || a.advantage_manifestation || (a.advantage ? "" : fallback.advantage_desc),
     tripwire: a.tripwire || fallback.tripwire,
     antidote: a.antidote || a.defuser || fallback.antidote,
     master_rule: a.master_rule || fallback.master_rule
@@ -2743,7 +2779,7 @@ function renderArenaPanel(d, arenaKey) {
       <div class="wwh-arena-card advantage">
         <div class="wwh-arena-card-tag">[YOUR GREATEST STRENGTH]</div>
         <div class="wwh-arena-card-title">${escapeHtml(data.advantage)}</div>
-        <p class="wwh-arena-card-desc">${escapeHtml(data.advantage_desc)}</p>
+        ${data.advantage_desc ? `<p class="wwh-arena-card-desc">${escapeHtml(data.advantage_desc)}</p>` : ""}
       </div>
 
       <!-- 3. Recurring Trap & Fix -->
@@ -2866,13 +2902,16 @@ function renderDilemmaCounselCard(dc, domainOrIsCareer = false) {
   if (!directAns && !primaryWin && !guidance) return "";
 
   const isRel = domainOrIsCareer === "relationships";
+  const isDasha = domainOrIsCareer === "dasha";
   const isCareer = domainOrIsCareer === true || domainOrIsCareer === "career";
   const tagLabel = isRel
     ? "[RELATIONSHIP CONSULTATION &bull; DATED TIMELINE]"
+    : isDasha
+    ? "[TIMING CONSULTATION &bull; DATED TIMELINE]"
     : isCareer
     ? "[CAREER CONSULTATION &bull; DATED TIMELINE]"
     : "[SEEKER CONSULTATION &bull; DATED TIMELINE]";
-  const cardClass = isRel ? "rel-dilemma-card" : isCareer ? "cwp-dilemma-card" : "";
+  const cardClass = isRel ? "rel-dilemma-card" : isDasha ? "dsh-dilemma-card" : isCareer ? "cwp-dilemma-card" : "";
 
   return `
     <div class="wwh-dilemma-card ${cardClass}">
@@ -3029,7 +3068,7 @@ function renderWhatWhyHowDeck(d) {
       <div class="wwh-season-card">
         <div class="wwh-season-badge-row">
           <span class="wwh-season-tag">[WHERE YOU STAND TODAY]</span>
-          <span class="wwh-season-cycle">Operating Cycle: ${new Date().getFullYear()}</span>
+          <span class="wwh-season-cycle">Operating Cycle: ${escapeHtml(String(state.currentData?.ai_dossier?.structured_payload?.baseline?.operating_cycle || new Date().getFullYear()))}</span>
         </div>
         <h3 class="wwh-season-headline">${escapeHtml(season.headline || "Your Current Life Chapter")}</h3>
         <p class="wwh-season-desc">${escapeHtml(season.season_summary || "")}</p>
@@ -4309,11 +4348,329 @@ function renderRelationshipsDeck(d) {
 }
 window.renderRelationshipsDeck = renderRelationshipsDeck;
 
+// --- Pillar 4: Current Dasha & Upcoming Shifts Deck ---
+function scrollToDshSection(evt, sectionId) {
+  if (evt && evt.currentTarget) {
+    const nav = evt.currentTarget.closest("nav");
+    if (nav) {
+      nav.querySelectorAll(".wwh-nav-pill").forEach(btn => btn.classList.remove("active"));
+      evt.currentTarget.classList.add("active");
+    }
+  }
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+window.scrollToDshSection = scrollToDshSection;
+
+function renderDashaDeck(d) {
+  if (!d) return "";
+  const archetype = d.season_archetype || d.archetype || "The Season of Deliberate Alignment";
+  const verdict = d.summary_verdict || "";
+  const posture = d.operating_posture || {};
+  const pulse = d.current_season_pulse || {};
+  const macro = pulse.macro_era || {};
+  const chapter = pulse.seasonal_chapter || {};
+  const micro = pulse.immediate_micro_dial || {};
+  const shedBuild = d.shed_vs_build || {};
+  const expiring = shedBuild.expiring_patterns || {};
+  const emerging = shedBuild.emerging_foundations || {};
+  const bridge = shedBuild.turning_point_bridge || {};
+  const weather = d.transit_weather || {};
+  const sat = weather.saturn_discipline || {};
+  const jup = weather.jupiter_opening || {};
+  const axis = weather.karmic_axis_shift || {};
+  const domains = d.domain_forecast || {};
+  const roadmap = d.timeline_roadmap || {};
+  const windows = Array.isArray(roadmap.windows) ? roadmap.windows : [];
+  const anchors = d.three_seasonal_anchors || {};
+  const proof = d.astrological_proof || "";
+
+  const weatherBadgeClass = (w) => {
+    const lw = String(w || "").toLowerCase();
+    if (lw.includes("tailwind")) return "tailwind";
+    if (lw.includes("care") || lw.includes("caution") || lw.includes("friction")) return "care";
+    return "steady";
+  };
+
+  let html = `<div class="dsh-container what-why-how-container">`;
+
+  // 0. Quick-jump nav
+  html += `
+    <nav class="wwh-sticky-nav dsh-sticky-nav">
+      <button type="button" class="wwh-nav-pill active" onclick="scrollToDshSection(event, 'dsh-sec-hero')">Overview</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-pulse')">Season Pulse</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-polarity')">Shed vs. Build</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-sky')">Sky Weather</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-domains')">Life Domains</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-roadmap')">24-Month Map</button>
+      <button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-anchors')">Anchors</button>
+      ${proof ? `<button type="button" class="wwh-nav-pill" onclick="scrollToDshSection(event, 'dsh-sec-proof')">Technical Proof</button>` : ""}
+    </nav>
+  `;
+
+  // 1. Hero Card
+  html += `
+    <div class="wwh-hero-card dsh-hero-card" id="dsh-sec-hero">
+      <div class="wwh-section-tag">[PILLAR 04 &bull; LIVING TIMELINE &amp; UPCOMING SHIFTS]</div>
+      <h2 class="wwh-hero-title">${escapeHtml(archetype)}</h2>
+      ${verdict ? `<div class="wwh-verdict">"${escapeHtml(verdict)}"</div>` : ""}
+
+      <div class="wwh-badges-row">
+        ${posture.recommended_stance ? `<span class="wwh-badge primary dsh-stance-badge">STANCE: ${escapeHtml(posture.recommended_stance)}</span>` : ""}
+        ${d.confluence_level ? `<span class="wwh-badge">${escapeHtml(d.confluence_level)} (${escapeHtml(String(d.confluence_score || ""))}%)</span>` : ""}
+      </div>
+
+      <div class="dsh-quad-strip" style="margin-top: 1.25rem;">
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">MACRO ERA</span>
+          <span class="wwh-triad-val">${escapeHtml(macro.headline || "-")}</span>
+          ${macro.period_label ? `<span class="dsh-period-sub">${escapeHtml(macro.period_label)}</span>` : ""}
+        </div>
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">ACTIVE CHAPTER</span>
+          <span class="wwh-triad-val">${escapeHtml(chapter.headline || "-")}</span>
+          ${chapter.period_label ? `<span class="dsh-period-sub">${escapeHtml(chapter.period_label)}</span>` : ""}
+        </div>
+        <div class="wwh-triad-col">
+          <span class="wwh-triad-role">IMMEDIATE MICRO-DIAL</span>
+          <span class="wwh-triad-val">${escapeHtml(micro.headline || "-")}</span>
+          ${micro.period_label ? `<span class="dsh-period-sub">${escapeHtml(micro.period_label)}</span>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 1.1 Optional Dilemma Counsel
+  const userTypedQuery = (document.getElementById("ai-custom-query-input")?.value || "").trim();
+  const rawQuery = (d.dilemma_counsel?.seeker_query || userTypedQuery || "").trim();
+  if (rawQuery && d.dilemma_counsel) {
+    html += renderDilemmaCounselCard({ ...d.dilemma_counsel, seeker_query: rawQuery }, "dasha");
+  }
+
+  // 2. Operating Posture
+  if (posture.recommended_stance || posture.strategic_rationale) {
+    html += `
+      <div class="wwh-section-block dsh-posture-card">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[RECOMMENDED OPERATING POSTURE]</span>
+          <h3 class="wwh-section-title">${escapeHtml(posture.recommended_stance || "Strategic Seasonal Stance")}</h3>
+        </div>
+        ${posture.strategic_rationale ? `<p class="dsh-body-text">${escapeHtml(posture.strategic_rationale)}</p>` : ""}
+        <div class="dsh-polarity-grid" style="margin-top: 1rem;">
+          <div class="dsh-polarity-card push">
+            <span class="wwh-col-label">[+] WHEN TO PUSH FORWARD</span>
+            <p class="dsh-body-text" style="margin-top: 0.5rem;">${escapeHtml(posture.when_to_push || "-")}</p>
+          </div>
+          <div class="dsh-polarity-card pause">
+            <span class="wwh-col-label">[-] WHEN TO PAUSE &amp; PROTECT</span>
+            <p class="dsh-body-text" style="margin-top: 0.5rem;">${escapeHtml(posture.when_to_pause || "-")}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. 3-Tier Season Pulse
+  html += `
+    <div class="wwh-section-block" id="dsh-sec-pulse">
+      <div class="wwh-section-header">
+        <span class="wwh-section-tag">[THREE-TIER SEASON PULSE]</span>
+        <h3 class="wwh-section-title">How Your Long Era, Current Chapter &amp; Immediate Weeks Fit Together</h3>
+      </div>
+      <div class="dsh-pulse-grid">
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">MACRO ERA ${macro.period_label ? `&bull; ${escapeHtml(macro.period_label)}` : ""}</div>
+          <h4 class="dsh-card-title">${escapeHtml(macro.headline || "Overarching Era")}</h4>
+          <p class="dsh-body-text">${escapeHtml(macro.description || "")}</p>
+        </div>
+        <div class="dsh-card active">
+          <div class="dsh-card-kicker">ACTIVE CHAPTER ${chapter.period_label ? `&bull; ${escapeHtml(chapter.period_label)}` : ""}</div>
+          <h4 class="dsh-card-title">${escapeHtml(chapter.headline || "Current Focus")}</h4>
+          <p class="dsh-body-text">${escapeHtml(chapter.description || "")}</p>
+        </div>
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">IMMEDIATE PULSE ${micro.period_label ? `&bull; ${escapeHtml(micro.period_label)}` : ""}</div>
+          <h4 class="dsh-card-title">${escapeHtml(micro.headline || "Near-Term Tempo")}</h4>
+          <p class="dsh-body-text">${escapeHtml(micro.description || "")}</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 4. Shed vs. Build
+  html += `
+    <div class="wwh-section-block" id="dsh-sec-polarity">
+      <div class="wwh-section-header">
+        <span class="wwh-section-tag">[SEASONAL TRANSITION]</span>
+        <h3 class="wwh-section-title">What Is Expiring vs. What Is Taking Root</h3>
+      </div>
+      <div class="dsh-polarity-grid">
+        <div class="dsh-polarity-card pause">
+          <span class="wwh-col-label">[-] EXPIRING PATTERNS</span>
+          <h4 class="dsh-card-title" style="margin-top: 0.45rem;">${escapeHtml(expiring.headline || "What to Release")}</h4>
+          <p class="dsh-body-text">${escapeHtml(expiring.description || "")}</p>
+          ${expiring.release_step ? `<div class="dsh-step-box"><strong>Release Step:</strong> ${escapeHtml(expiring.release_step)}</div>` : ""}
+        </div>
+        <div class="dsh-polarity-card push">
+          <span class="wwh-col-label">[+] EMERGING FOUNDATIONS</span>
+          <h4 class="dsh-card-title" style="margin-top: 0.45rem;">${escapeHtml(emerging.headline || "What to Build")}</h4>
+          <p class="dsh-body-text">${escapeHtml(emerging.description || "")}</p>
+          ${emerging.build_step ? `<div class="dsh-step-box"><strong>Build Step:</strong> ${escapeHtml(emerging.build_step)}</div>` : ""}
+        </div>
+      </div>
+      ${bridge.advice ? `
+        <div class="wwh-golden-strip dsh-bridge-strip" style="margin-top: 1.15rem;">
+          <div class="wwh-golden-tag">[${escapeHtml(bridge.headline || "NAVIGATING THE HANDOFF")}]:</div>
+          <p class="wwh-golden-text">${escapeHtml(bridge.advice)}</p>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  // 5. Sky Weather
+  html += `
+    <div class="wwh-section-block" id="dsh-sec-sky">
+      <div class="wwh-section-header">
+        <span class="wwh-section-tag">[LIVE SKY WEATHER]</span>
+        <h3 class="wwh-section-title">The Three Big Outer Currents Active Right Now</h3>
+      </div>
+      <div class="dsh-weather-grid">
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">STRUCTURE &amp; PATIENCE</div>
+          <h4 class="dsh-card-title">${escapeHtml(sat.headline || "Patient Discipline")}</h4>
+          <p class="dsh-body-text">${escapeHtml(sat.impact || "")}</p>
+          ${sat.practical_move ? `<div class="dsh-step-box"><strong>Move:</strong> ${escapeHtml(sat.practical_move)}</div>` : ""}
+        </div>
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">EXPANSION &amp; GRACE</div>
+          <h4 class="dsh-card-title">${escapeHtml(jup.headline || "Quiet Growth Opening")}</h4>
+          <p class="dsh-body-text">${escapeHtml(jup.impact || "")}</p>
+          ${jup.practical_move ? `<div class="dsh-step-box"><strong>Move:</strong> ${escapeHtml(jup.practical_move)}</div>` : ""}
+        </div>
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">REINVENTION &amp; DETACHMENT</div>
+          <h4 class="dsh-card-title">${escapeHtml(axis.headline || "Shifting Priorities")}</h4>
+          <p class="dsh-body-text">${escapeHtml(axis.impact || "")}</p>
+          ${axis.practical_move ? `<div class="dsh-step-box"><strong>Move:</strong> ${escapeHtml(axis.practical_move)}</div>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 6. 4-Domain Weather Forecast
+  const domainItems = [
+    { key: "CAREER & CRAFT", obj: domains.career_and_craft || {} },
+    { key: "MONEY & ASSETS", obj: domains.money_and_assets || {} },
+    { key: "LOVE & HOME", obj: domains.love_and_home || {} },
+    { key: "VITALITY & FOCUS", obj: domains.vitality_and_focus || {} },
+  ];
+  html += `
+    <div class="wwh-section-block" id="dsh-sec-domains">
+      <div class="wwh-section-header">
+        <span class="wwh-section-tag">[LIFE DOMAIN FORECAST]</span>
+        <h3 class="wwh-section-title">Where to Expect Tailwinds vs. Deliberate Pacing</h3>
+      </div>
+      <div class="dsh-domain-grid">
+        ${domainItems.map(item => `
+          <div class="dsh-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+              <span class="dsh-card-kicker" style="margin-bottom:0;">${item.key}</span>
+              <span class="dsh-weather-pill ${weatherBadgeClass(item.obj.weather)}">${escapeHtml(item.obj.weather || "Steady Build")}</span>
+            </div>
+            <h4 class="dsh-card-title">${escapeHtml(item.obj.headline || item.key)}</h4>
+            <p class="dsh-body-text">${escapeHtml(item.obj.guidance || "")}</p>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  // 7. 24-Month Dated Roadmap
+  if (windows.length) {
+    html += `
+      <div class="wwh-section-block" id="dsh-sec-roadmap">
+        <div class="wwh-section-header">
+          <span class="wwh-section-tag">[24-MONTH DATED ROADMAP]</span>
+          <h3 class="wwh-section-title">${escapeHtml(roadmap.headline || "Upcoming Windows & Key Handoffs")}</h3>
+        </div>
+        <div class="dsh-timing-grid">
+          ${windows.map((w, idx) => `
+            <div class="dsh-card dsh-window-card ${idx === 0 ? "active" : ""}">
+              <div class="dsh-card-kicker">${escapeHtml(w.window_label || `Window ${idx + 1}`)}</div>
+              ${w.exact_dates ? `<div class="dsh-date-pill">${escapeHtml(w.exact_dates)}</div>` : ""}
+              <h4 class="dsh-card-title" style="margin-top:0.55rem;">${escapeHtml(w.phase_title || "")}</h4>
+              <p class="dsh-body-text"><strong>Focus:</strong> ${escapeHtml(w.opportunity || "")}</p>
+              ${w.caution ? `<div class="dsh-step-box caution"><strong>Watch:</strong> ${escapeHtml(w.caution)}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // 8. Three Seasonal Anchors
+  html += `
+    <div class="wwh-section-block" id="dsh-sec-anchors">
+      <div class="wwh-section-header">
+        <span class="wwh-section-tag">[THREE SEASONAL ANCHORS]</span>
+        <h3 class="wwh-section-title">How to Stay Steady Across Every Transition</h3>
+      </div>
+      <div class="dsh-anchors-grid">
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">GOLDEN HABIT</div>
+          <h4 class="dsh-card-title">${escapeHtml(anchors.golden_habit?.headline || "Daily Anchor")}</h4>
+          <p class="dsh-body-text">${escapeHtml(anchors.golden_habit?.practice || "")}</p>
+        </div>
+        <div class="dsh-card">
+          <div class="dsh-card-kicker">TRAP TO AVOID</div>
+          <h4 class="dsh-card-title">${escapeHtml(anchors.trap_to_avoid?.headline || "Seasonal Trap")}</h4>
+          <p class="dsh-body-text">${escapeHtml(anchors.trap_to_avoid?.pattern || "")}</p>
+        </div>
+        <div class="dsh-card active">
+          <div class="dsh-card-kicker">STEADY-NERVES MANTRA</div>
+          <h4 class="dsh-card-title">${escapeHtml(anchors.steady_nerves_mantra?.headline || "Anchor Thought")}</h4>
+          <p class="dsh-body-text" style="font-style:italic;">"${escapeHtml(anchors.steady_nerves_mantra?.mantra || "")}"</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 9. Collapsible Technical Proof Accordion
+  if (proof) {
+    html += `
+      <div class="wwh-proof-accordion" id="dsh-sec-proof">
+        <button type="button" class="wwh-proof-toggle" onclick="toggleLifeProof(this)">
+          <span style="display:flex; align-items:center; gap:0.55rem;">
+            <strong>[+] Classical Astrological Footnotes &amp; Timing Derivations</strong>
+            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(Parashari &bull; KP &bull; Jaimini)</span>
+          </span>
+          <span class="proof-chevron">▼</span>
+        </button>
+        <div class="wwh-proof-content">
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem; font-style:italic;">
+            Technical derivations reconciling Vimshottari MD/AD/PD Activation Strip, Chara Dasha windows, Key Rashi Drishti, KP Bhava Chalit shifts &amp; CSL Promise, Shodya Pinda, and Gochar Own-BAV bindus.
+          </p>
+          <div class="markdown-body">
+            ${formatMarkdown(proof)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+  return html;
+}
+window.renderDashaDeck = renderDashaDeck;
+
 function renderSchoolEyeDeck(d, schoolType) {
   if (!d) return "";
   const schoolKey = (schoolType || d.school || "parashari").toLowerCase();
   const isCareer = (d.pillar === "career" || state.selected_pillar === "career");
   const isRelationships = (d.pillar === "relationships" || state.selected_pillar === "relationships");
+  const isDasha = (d.pillar === "dasha" || state.selected_pillar === "dasha");
 
   const WWH_SCHOOL_METRIC_CONFIGS = {
     parashari: {
@@ -4540,9 +4897,90 @@ function renderSchoolEyeDeck(d, schoolType) {
     }
   };
 
-  const configMap = isRelationships ? RELATIONSHIPS_SCHOOL_METRIC_CONFIGS : (isCareer ? CAREER_SCHOOL_METRIC_CONFIGS : WWH_SCHOOL_METRIC_CONFIGS);
+  const DASHA_SCHOOL_METRIC_CONFIGS = {
+    parashari: {
+      name: "Parashari (BPHS)",
+      traditionTag: "[PARASHARI PERSPECTIVE • VIMSHOTTARI, SHODYA PINDA & GOCHAR BAV]",
+      accentClass: "school-parashari",
+      navWhatLabel: "Current Weather",
+      navWhyLabel: "Tailwinds & Care",
+      navHowLabel: "24-Month Move",
+      metric1Label: "ACTIVE MD / AD / PD",
+      metric1Val: d.metrics?.active_vimshottari_md_ad || "-",
+      metric2Label: "LORD STRENGTH & D9",
+      metric2Val: d.metrics?.dasha_lord_strength_and_d9 || "-",
+      metric3Label: "GOCHAR BAV & SHANI",
+      metric3Val: d.metrics?.gochar_bav_and_sade_sati || "-",
+      metric4Label: "NEXT KEY SHIFT",
+      metric4Val: d.metrics?.upcoming_shift_window || "-",
+      whatTag: "[CLASSICAL TIMING BACKDROP]",
+      whatTitle: "Your Active Multi-Year Era & Immediate Seasonal Weather",
+      whyTag: "[TAILWINDS VS. PRESSURE POINTS]",
+      whyTitle: "Where Support Runs Strong vs. What Demands Patience",
+      howTag: "[SEASONAL EXECUTION RHYTHM]",
+      howTitle: "How to Move With This Season Over the Next 24 Months",
+      proofTitle: "Classical Parashari Timing Footnotes",
+      proofSub: "Active Dasha-Lord Activation Strip, Baladi Avastha, Combustion/Gandanta/Parivartana, Shodya Pinda, Gochar Own-BAV, and Vimshottari chronology."
+    },
+    kp: {
+      name: "KP Stellar",
+      traditionTag: "[KP STELLAR PERSPECTIVE • ACTIVE SIGNIFICATORS & BHAVA CHALIT]",
+      accentClass: "school-kp",
+      navWhatLabel: "Open Windows",
+      navWhyLabel: "Triggers & Delays",
+      navHowLabel: "Next Switch",
+      metric1Label: "MD SIGNIFICATIONS",
+      metric1Val: d.metrics?.md_lord_kp_significations || "-",
+      metric2Label: "AD / PD TRIGGERS",
+      metric2Val: d.metrics?.ad_pd_active_triggers || "-",
+      metric3Label: "BHAVA CHALIT SHIFTS",
+      metric3Val: d.metrics?.bhava_chalit_shifts || "-",
+      metric4Label: "NEXT TRIGGER WINDOW",
+      metric4Val: d.metrics?.next_fructification_window || "-",
+      whatTag: "[ACTIVE EVENT TRIGGERS]",
+      whatTitle: "What Concrete Doors Are Opening vs. Paused Right Now",
+      whyTag: "[GREEN LIGHTS & OPERATIONAL DELAYS]",
+      whyTitle: "Where Momentum Lands Fast vs. Where to Wait",
+      howTag: "[DATED TRIGGER TIMELINE]",
+      howTitle: "Timing Triggers for the Next 24 Months",
+      proofTitle: "KP Stellar Timing Footnotes & CSL Promise",
+      proofSub: "Active Dasha-Lord KP signified houses, Placidus Bhava Chalit shifts, Pre-Resolved CSL Promise chains, and House-Centric Significators."
+    },
+    jaimini: {
+      name: "Jaimini Sutras",
+      traditionTag: "[JAIMINI SUTRAS PERSPECTIVE • CHARA DASHA & RASHI DRISHTI]",
+      accentClass: "school-jaimini",
+      navWhatLabel: "Inner vs. Outer",
+      navWhyLabel: "Alignments & Ends",
+      navHowLabel: "Chara Shift",
+      metric1Label: "ACTIVE CHARA MD / AD",
+      metric1Val: d.metrics?.active_chara_md_ad || "-",
+      metric2Label: "KARAKA ACTIVATION",
+      metric2Val: d.metrics?.karaka_activation_from_dasha || "-",
+      metric3Label: "ARUDHA & RASHI DRISHTI",
+      metric3Val: d.metrics?.arudha_and_rashi_drishti || "-",
+      metric4Label: "NEXT CHARA SHIFT",
+      metric4Val: d.metrics?.next_chara_shift || "-",
+      whatTag: "[SOUL CHAPTER TRANSITION]",
+      whatTitle: "Inner Identity vs. Outward Life Shift Happening Right Now",
+      whyTag: "[MANIFESTATION VS. RELEASE]",
+      whyTitle: "What Is Aligning Now vs. Old Attachments Ending",
+      howTag: "[UPCOMING CHARA ERA]",
+      howTitle: "Stepping Cleanly Into Your Next Life Chapter",
+      proofTitle: "Jaimini Upadesha Sutras Timing Footnotes",
+      proofSub: "Active and upcoming Chara Dasha MD/AD windows, Karaka activation, Arudha Padas (AL/UL/A10/A11), and Key Rashi Drishti."
+    }
+  };
+
+  const configMap = isDasha
+    ? DASHA_SCHOOL_METRIC_CONFIGS
+    : isRelationships
+    ? RELATIONSHIPS_SCHOOL_METRIC_CONFIGS
+    : isCareer
+    ? CAREER_SCHOOL_METRIC_CONFIGS
+    : WWH_SCHOOL_METRIC_CONFIGS;
   const cfg = configMap[schoolKey] || configMap.parashari;
-  const archetype = d.archetype || (isRelationships ? "The Devoted Companion" : (isCareer ? "The Master Craftsman" : "The Sovereign Architect"));
+  const archetype = d.archetype || (isDasha ? "The Season of Deliberate Alignment" : isRelationships ? "The Devoted Companion" : (isCareer ? "The Master Craftsman" : "The Sovereign Architect"));
   const verdict = d.summary_verdict || "";
   const whatYouAre = d.what_you_are || {};
   const whatTraits = Array.isArray(whatYouAre.traits) ? whatYouAre.traits : (Array.isArray(d.traits) ? d.traits : []);
@@ -4575,7 +5013,7 @@ function renderSchoolEyeDeck(d, schoolType) {
       <div class="wwh-badges-row">
         <span class="wwh-badge primary">ARCHETYPE: ${escapeHtml(archetype)}</span>
         <span class="wwh-badge">TRADITION: ${escapeHtml(cfg.name)}</span>
-        ${isCareer ? `<span class="wwh-badge">PILLAR: Craft & Wealth</span>` : ""}
+        ${isDasha ? `<span class="wwh-badge">PILLAR: Dasha &amp; Shifts</span>` : isRelationships ? `<span class="wwh-badge">PILLAR: Love &amp; Partnership</span>` : isCareer ? `<span class="wwh-badge">PILLAR: Craft &amp; Wealth</span>` : ""}
       </div>
 
       <div class="wwh-triad-strip" style="margin-top: 1.25rem;">
@@ -4758,6 +5196,14 @@ function renderSchoolEyeDeck(d, schoolType) {
           <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem; font-style:italic;">
             ${escapeHtml(cfg.proofSub)}
           </p>
+          ${Array.isArray(d.key_signatures) && d.key_signatures.length ? `
+            <div style="margin-bottom:0.85rem; padding:0.75rem 0.9rem; border-radius:var(--radius-sm); background:rgba(200,155,60,0.08); border:1px solid rgba(200,155,60,0.25);">
+              <div style="font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-primary); margin-bottom:0.4rem;">Key Chart Signals</div>
+              <ul style="margin:0; padding-left:1.1rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.5;">
+                ${d.key_signatures.map(sig => `<li>${escapeHtml(String(sig))}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
           <div class="markdown-body">
             ${formatMarkdown(proof)}
           </div>
@@ -4883,7 +5329,9 @@ function renderSynthesisProgressive(markdown) {
   if (!box) return;
 
   if (metadata) {
-    if (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint) {
+    if (metadata.current_season_pulse || metadata.season_archetype || metadata.operating_posture) {
+      box.innerHTML = renderDashaDeck(metadata);
+    } else if (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint) {
       box.innerHTML = renderRelationshipsDeck(metadata);
     } else if (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine) {
       box.innerHTML = renderCraftWealthDeck(metadata);
@@ -4895,8 +5343,69 @@ function renderSynthesisProgressive(markdown) {
   } else {
     const trimmed = (markdown || "").trim();
     if (trimmed.startsWith("```json") || trimmed.startsWith("{")) {
+      const isDsh = trimmed.includes('"current_season_pulse"') || trimmed.includes('"season_archetype"') || trimmed.includes('"operating_posture"');
       const isRel = trimmed.includes('"attachment_wiring"') || trimmed.includes('"relational_archetype"') || trimmed.includes('"partner_blueprint"');
       const isCwp = trimmed.includes('"work_genius"') || trimmed.includes('"vocation_archetype"') || trimmed.includes('"wealth_engine"');
+
+      if (isDsh) {
+        const archMatch = trimmed.match(/"season_archetype"\s*:\s*"([^"]+)"/) || trimmed.match(/"archetype"\s*:\s*"([^"]+)"/);
+        const verdMatch = trimmed.match(/"summary_verdict"\s*:\s*"([^"]+)"/);
+        const hasS1 = trimmed.includes('"operating_posture"');
+        const hasS2 = trimmed.includes('"current_season_pulse"');
+        const hasS3 = trimmed.includes('"shed_vs_build"');
+        const hasS4 = trimmed.includes('"transit_weather"');
+        const hasS5 = trimmed.includes('"domain_forecast"');
+        const hasS6 = trimmed.includes('"timeline_roadmap"') || trimmed.includes('"three_seasonal_anchors"') || trimmed.includes('"astrological_proof"');
+
+        const stages = [
+          { label: "Evaluating decisive operating posture (Push vs. Consolidate vs. Recalibrate)", done: hasS2, active: hasS1 && !hasS2 },
+          { label: "Mapping 3-tier Vimshottari & Chara Dasha season pulse", done: hasS3, active: hasS2 && !hasS3 },
+          { label: "Distinguishing expiring habits from emerging foundations", done: hasS4, active: hasS3 && !hasS4 },
+          { label: "Reading live sky weather (Saturn, Jupiter & Rahu-Ketu with Own-BAV)", done: hasS5, active: hasS4 && !hasS5 },
+          { label: "Scoring tailwinds across career, money, love & vitality", done: hasS6, active: hasS5 && !hasS6 },
+          { label: "Finalizing 24-month dated roadmap & classical timing proof", done: false, active: hasS6 },
+        ];
+
+        const stageItemsHtml = stages.map(s => {
+          let icon = `<span style="display:inline-block; width:18px; color:var(--text-muted); opacity:0.4;">○</span>`;
+          let textStyle = `color: var(--text-muted); opacity: 0.6;`;
+          if (s.done) {
+            icon = `<span style="display:inline-block; width:18px; color: #10B981; font-weight: bold;">[✓]</span>`;
+            textStyle = `color: var(--text-primary); font-weight: 500;`;
+          } else if (s.active) {
+            icon = `<span class="loading-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:4px;"></span>`;
+            textStyle = `color: #D97706; font-weight: 700;`;
+          }
+          return `
+            <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; ${textStyle} padding: 0.35rem 0;">
+              ${icon}
+              <span>${escapeHtml(s.label)}</span>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="ai-streaming-card" style="padding: 1.75rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border-top: 3px solid #D97706;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem; color: #D97706; font-weight: 700; font-size: 0.95rem;">
+                <span class="loading-spinner" style="width: 15px; height: 15px; border-width: 2px;"></span>
+                <span>Assembling Current Dasha &amp; Upcoming Shifts Blueprint...</span>
+              </div>
+              <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted);">Three Eyes Active</span>
+            </div>
+            ${(archMatch || verdMatch) ? `
+            <div style="margin-bottom: 1.35rem; padding: 1.1rem 1.35rem; background: linear-gradient(135deg, rgba(217, 119, 6, 0.12), rgba(217, 119, 6, 0.04)); border: 1px solid rgba(217, 119, 6, 0.35); border-radius: var(--radius-md);">
+              ${archMatch ? `<div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #D97706; font-weight: 800; margin-bottom: 0.35rem;">✦ Emerging Season: ${escapeHtml(archMatch[1])}</div>` : ""}
+              ${verdMatch ? `<div style="font-size: 0.94rem; font-weight: 600; color: var(--text-primary); line-height: 1.5; font-style: italic;">"${escapeHtml(verdMatch[1])}"</div>` : ""}
+            </div>
+            ` : ""}
+            <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+              ${stageItemsHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       if (isRel) {
         const archMatch = trimmed.match(/"relational_archetype"\s*:\s*"([^"]+)"/) || trimmed.match(/"archetype"\s*:\s*"([^"]+)"/);
@@ -5254,6 +5763,7 @@ function displayAiReadingFromComprehensive(readingData, pillar) {
     } else if (pillar === "dasha") {
       domainTitle = "Operating Season & Growth Edge Snapshot";
       domainDesc = "Here is your operating season and comfort-zone vs. growth-edge from your core blueprint. Ready for your complete 24-month timeline consultation?";
+      btnLabel = "✦ Generate Full Current Dasha & Upcoming Shifts Consultation ➔";
       const op = metadata.operating_manual || {};
       const axis = metadata.the_why?.comfort_zone_vs_growth_edge || {};
       previewContent = `
@@ -6014,6 +6524,82 @@ function buildMarkdownFromRelationships(d) {
 }
 window.buildMarkdownFromRelationships = buildMarkdownFromRelationships;
 
+function buildMarkdownFromDasha(d) {
+  if (!d) return "";
+  let md = `# CURRENT DASHA & UPCOMING SHIFTS: ${d.season_archetype || "Living Timeline"}\n\n`;
+  if (d.confluence_level) md += `**Confluence**: ${d.confluence_level} (${d.confluence_score || "-"}%)\n\n`;
+  if (d.summary_verdict) md += `> "${d.summary_verdict}"\n\n`;
+  if (d.dilemma_counsel && (d.dilemma_counsel.seeker_query || d.dilemma_counsel.direct_answer)) {
+    const dc = d.dilemma_counsel;
+    md += `## Seeker Timing Consultation\n\n`;
+    if (dc.seeker_query) md += `- **Question**: "${dc.seeker_query}"\n`;
+    if (dc.direct_answer) md += `- **Direct Verdict**: ${dc.direct_answer}\n`;
+    if (dc.exact_timeline && dc.exact_timeline.primary_window) {
+      md += `- **Primary Window**: ${dc.exact_timeline.primary_window}\n`;
+    }
+    if (dc.mentor_guidance) md += `- **Guidance**: ${dc.mentor_guidance}\n`;
+    md += `\n`;
+  }
+  if (d.operating_posture) {
+    const op = d.operating_posture;
+    md += `## 1. Recommended Operating Posture\n\n`;
+    md += `- **Stance**: ${op.recommended_stance || "-"}\n`;
+    if (op.strategic_rationale) md += `- **Why**: ${op.strategic_rationale}\n`;
+    if (op.when_to_push) md += `- **When to Push**: ${op.when_to_push}\n`;
+    if (op.when_to_pause) md += `- **When to Pause**: ${op.when_to_pause}\n\n`;
+  }
+  if (d.current_season_pulse) {
+    const p = d.current_season_pulse;
+    md += `## 2. Three-Tier Season Pulse\n\n`;
+    if (p.macro_era) md += `- **Macro Era (${p.macro_era.period_label || "-"})**: ${p.macro_era.headline || ""} — ${p.macro_era.description || ""}\n`;
+    if (p.seasonal_chapter) md += `- **Active Chapter (${p.seasonal_chapter.period_label || "-"})**: ${p.seasonal_chapter.headline || ""} — ${p.seasonal_chapter.description || ""}\n`;
+    if (p.immediate_micro_dial) md += `- **Immediate Pulse (${p.immediate_micro_dial.period_label || "-"})**: ${p.immediate_micro_dial.headline || ""} — ${p.immediate_micro_dial.description || ""}\n\n`;
+  }
+  if (d.shed_vs_build) {
+    const sb = d.shed_vs_build;
+    md += `## 3. Shed vs. Build\n\n`;
+    if (sb.expiring_patterns) md += `- **Expiring**: ${sb.expiring_patterns.headline || ""} — ${sb.expiring_patterns.description || ""}\n`;
+    if (sb.emerging_foundations) md += `- **Emerging**: ${sb.emerging_foundations.headline || ""} — ${sb.emerging_foundations.description || ""}\n`;
+    if (sb.turning_point_bridge) md += `- **Bridge**: ${sb.turning_point_bridge.advice || ""}\n\n`;
+  }
+  if (d.transit_weather) {
+    const tw = d.transit_weather;
+    md += `## 4. Live Sky Weather\n\n`;
+    if (tw.saturn_discipline) md += `- **Structure & Patience**: ${tw.saturn_discipline.headline || ""} — ${tw.saturn_discipline.impact || ""}\n`;
+    if (tw.jupiter_opening) md += `- **Expansion & Grace**: ${tw.jupiter_opening.headline || ""} — ${tw.jupiter_opening.impact || ""}\n`;
+    if (tw.karmic_axis_shift) md += `- **Reinvention & Detachment**: ${tw.karmic_axis_shift.headline || ""} — ${tw.karmic_axis_shift.impact || ""}\n\n`;
+  }
+  if (d.domain_forecast) {
+    const df = d.domain_forecast;
+    md += `## 5. Life Domain Forecast\n\n`;
+    if (df.career_and_craft) md += `- **Career & Craft (${df.career_and_craft.weather || "-"})**: ${df.career_and_craft.headline || ""} — ${df.career_and_craft.guidance || ""}\n`;
+    if (df.money_and_assets) md += `- **Money & Assets (${df.money_and_assets.weather || "-"})**: ${df.money_and_assets.headline || ""} — ${df.money_and_assets.guidance || ""}\n`;
+    if (df.love_and_home) md += `- **Love & Home (${df.love_and_home.weather || "-"})**: ${df.love_and_home.headline || ""} — ${df.love_and_home.guidance || ""}\n`;
+    if (df.vitality_and_focus) md += `- **Vitality & Focus (${df.vitality_and_focus.weather || "-"})**: ${df.vitality_and_focus.headline || ""} — ${df.vitality_and_focus.guidance || ""}\n\n`;
+  }
+  if (d.timeline_roadmap && Array.isArray(d.timeline_roadmap.windows)) {
+    md += `## 6. 24-Month Dated Roadmap\n\n`;
+    d.timeline_roadmap.windows.forEach((w, idx) => {
+      md += `### Window ${idx + 1} (${w.window_label || ""}: ${w.exact_dates || ""}) — ${w.phase_title || ""}\n`;
+      if (w.opportunity) md += `- **Focus**: ${w.opportunity}\n`;
+      if (w.caution) md += `- **Watch**: ${w.caution}\n`;
+      md += `\n`;
+    });
+  }
+  if (d.three_seasonal_anchors) {
+    const a = d.three_seasonal_anchors;
+    md += `## 7. Three Seasonal Anchors\n\n`;
+    if (a.golden_habit) md += `1. **${a.golden_habit.headline || "Golden Habit"}**: ${a.golden_habit.practice || ""}\n`;
+    if (a.trap_to_avoid) md += `2. **${a.trap_to_avoid.headline || "Trap to Avoid"}**: ${a.trap_to_avoid.pattern || ""}\n`;
+    if (a.steady_nerves_mantra) md += `3. **${a.steady_nerves_mantra.headline || "Steady-Nerves Mantra"}**: "${a.steady_nerves_mantra.mantra || ""}"\n\n`;
+  }
+  if (d.astrological_proof) {
+    md += `## Classical Astrological Footnotes & Timing Derivations\n\n${d.astrological_proof}\n`;
+  }
+  return md;
+}
+window.buildMarkdownFromDasha = buildMarkdownFromDasha;
+
 function buildSchoolEyeMarkdown(d, schoolType) {
   if (!d) return "";
   const schoolNames = { parashari: "Parashari (BPHS)", kp: "KP Stellar", jaimini: "Jaimini Sutras" };
@@ -6105,7 +6691,9 @@ function downloadAiSynthesis() {
   } else {
     if (cached && cached.fullSynthesisMarkdown) {
       const { metadata } = extractConfluenceMetadata(cached.fullSynthesisMarkdown);
-      if (metadata && (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint)) {
+      if (metadata && (metadata.current_season_pulse || metadata.season_archetype || metadata.operating_posture)) {
+        content = buildMarkdownFromDasha(metadata);
+      } else if (metadata && (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint)) {
         content = buildMarkdownFromRelationships(metadata);
       } else if (metadata && (metadata.work_genius || metadata.vocation_archetype || metadata.wealth_engine)) {
         content = buildMarkdownFromCraftWealth(metadata);
@@ -6214,6 +6802,10 @@ function getActiveReadingContextForChat() {
   if (!cached || !cached.fullSynthesisMarkdown) return null;
 
   const { metadata, cleanMarkdown } = extractConfluenceMetadata(cached.fullSynthesisMarkdown);
+  if (metadata && (metadata.current_season_pulse || metadata.season_archetype || metadata.operating_posture)) {
+    const text = buildMarkdownFromDasha(metadata);
+    return text.slice(0, 3500);
+  }
   if (metadata && (metadata.attachment_wiring || metadata.relational_archetype || metadata.partner_blueprint)) {
     const text = buildMarkdownFromRelationships(metadata);
     return text.slice(0, 3500);

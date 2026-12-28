@@ -782,9 +782,9 @@ def test_deterministic_confluence_scoring():
     assert "jaimini" in confluence["components"]
 
     # Verify that KP and Jaimini dynamically reflect the chart's actual CSL and Karaka placements
-    # 1. Career pillar (Cusp 10 CSL is calculated dynamically, not static default 70):
+    # 1. Career pillar (Cusp 10 CSL Promise houses {2,6,10,11} vs {5,8,12} -> 65 + 13 - 9 = 69):
     assert confluence["components"]["kp"] != 70
-    assert confluence["components"]["kp"] == 64
+    assert confluence["components"]["kp"] == 69
 
     # 2. Comprehensive pillar (Cusp 1 CSL & Atmakaraka):
     conf_comp = TrinetriOrchestrator.calculate_triangulated_confluence(chart_data, pillar="comprehensive")
@@ -890,6 +890,38 @@ def test_interactive_polarity_and_arena_switcher():
     assert "GROUNDED HUMAN COUNSELOR" in WHAT_WHY_HOW_SYSTEM_PROMPT
     assert "BANNED VOCABULARY" in WHAT_WHY_HOW_SYSTEM_PROMPT
     assert "SEEKER'S CURRENT QUERY & EXACT EVENT TIMING" in WHAT_WHY_HOW_SYSTEM_PROMPT
+    assert "OPPOSITE-CHART TEST" in WHAT_WHY_HOW_SYSTEM_PROMPT
+    assert "DISTINCT-SIGNAL MAPPING LAW" in WHAT_WHY_HOW_SYSTEM_PROMPT
+    # Introverted-perfectionist Barnum bias strings removed from schema prompts
+    assert "3 AM overthinking" not in WHAT_WHY_HOW_SYSTEM_PROMPT
+    assert "Allergy to superficial networking" not in WHAT_WHY_HOW_SYSTEM_PROMPT
+    assert '"advantage_desc":' in WHAT_WHY_HOW_SYSTEM_PROMPT
+    assert "High-Velocity Sprinter" not in js
+    assert "Empirical Deconstruction" not in js
+    assert "d.key_signatures" in js
+    # Valid RFC 8259 JSON schema on WWH synthesizer + key_signatures on all 3 WWH Eyes
+    import json
+    from prompts.parashari_prompt import EYE_1_PARASHARI_WWH_SYSTEM_PROMPT
+    from prompts.kp_prompt import EYE_2_KP_WWH_SYSTEM_PROMPT
+    from prompts.jaimini_prompt import EYE_3_JAIMINI_WWH_SYSTEM_PROMPT
+
+    for label, p_txt in (
+        ("s_wwh", WHAT_WHY_HOW_SYSTEM_PROMPT),
+        ("p_wwh", EYE_1_PARASHARI_WWH_SYSTEM_PROMPT),
+        ("kp_wwh", EYE_2_KP_WWH_SYSTEM_PROMPT),
+        ("j_wwh", EYE_3_JAIMINI_WWH_SYSTEM_PROMPT),
+    ):
+        assert "OPPOSITE-CHART TEST" in p_txt, f"Missing OPPOSITE-CHART TEST in {label}"
+        m = re.search(r"```json\s*(\{.*?\})\s*```", p_txt, re.DOTALL)
+        assert m, f"Missing JSON block in {label}"
+        raw = re.sub(r"<integer[^>]*>", "85", m.group(1))
+        raw = re.sub(r"<[^>]+>", "sample", raw)
+        parsed = json.loads(raw)
+        if label != "s_wwh":
+            assert "key_signatures" in parsed, f"Missing key_signatures in {label}"
+        else:
+            assert len(parsed["qualities"]["superpowers"]) == 3
+            assert len(parsed["qualities"]["shadows"]) == 3
 
 
 def test_fagan_bradley_ayanamsha_and_dignity_in_dossier():
@@ -1319,6 +1351,197 @@ def test_love_intimacy_partnership_deck_and_prompts():
     assert ".rel-polarity-grid" in css
     assert ".rel-timing-grid" in css
     assert ".rel-dilemma-card" in css
+
+
+def test_ai_dossier_v2_target_date_and_zero_pii():
+    """Verify /api/ai/dossier honors target_date for age/cycle, keeps Zero-PII, and returns all v2 sections."""
+    payload = {
+        "year": 1995,
+        "month": 10,
+        "day": 15,
+        "hour": 14,
+        "minute": 30,
+        "second": 0.0,
+        "city": "Private Ville, Nowheres",
+        "latitude": 26.9124,
+        "longitude": 75.7873,
+        "timezone_str": "Asia/Kolkata",
+        "target_date": "2015-06-01",
+    }
+    resp = client.post("/api/ai/dossier", json=payload)
+    assert resp.status_code == 200
+    dossier = resp.json()["ai_dossier"]
+    md = dossier["markdown_dossier"]
+    st = dossier["structured_payload"]
+
+    # Reference date drives age and operating cycle
+    assert st["baseline"]["operating_cycle"] == 2015
+    assert st["baseline"]["age"] == 19
+    assert "**Native Age**: ~19 years (Operating Cycle: 2015)" in md
+
+    # Zero-PII preserved
+    for forbidden in ("Private Ville", "Nowheres", "26.9124", "75.7873", "1995-10-15", "14:30", "Julian Day"):
+        assert forbidden not in md
+
+    # All 9 v2 sections present
+    for section in (
+        "## 1. NATAL BASELINE & ASTRONOMICAL ANCHORS",
+        "## 2. PLANETARY PLACEMENTS & VEDIC STRENGTH MATRIX",
+        "## 3. ACTIVE CLASSICAL YOGAS & DOSHAS",
+        "## 4. 12 BHAVAS (HOUSES) ASHTAKAVARGA & ENERGETIC MATRIX",
+        "## 5. VIMSHOTTARI DASHA CHRONOLOGY & RUNNING PERIOD",
+        "## 6. ACTIVE REAL-TIME TRANSITS (GOCHAR)",
+        "## 7. JAIMINI SUTRAS, KARAKAS, ARUDHAS & CHARA DASHA",
+        "## 8. KP 12 PLACIDUS HOUSE CUSPS, BHAVA CHALIT & PROMISE MATRIX",
+        "## 9. TARGETED DIVISIONAL HIGHLIGHTS (D2, D3, D7, D12, D60)",
+    ):
+        assert section in md
+
+    # Token budget stays lean for free-tier Gemini API
+    assert len(md) < 22000
+    assert len(st["jaimini"]["chara_karakas_7"]) == 7
+    assert len(st["kp"]["cusps"]) == 12
+    assert "divisional_highlights" in st
+    assert "active_dasha_activation" in st
+
+
+def test_dasha_timing_deck_and_prompts():
+    """Validates Pillar 4 Current Dasha & Upcoming Shifts prompts, RFC 8259 JSON, and frontend markers."""
+    import re
+    import json
+    from prompts.synthesizer_prompt import DASHA_TIMING_SYSTEM_PROMPT, build_synthesizer_prompt
+    from prompts.parashari_prompt import EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT
+    from prompts.kp_prompt import EYE_2_KP_DASHA_SYSTEM_PROMPT
+    from prompts.jaimini_prompt import EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT
+
+    prompts = {
+        "synthesizer_dasha": DASHA_TIMING_SYSTEM_PROMPT,
+        "parashari_dasha": EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT,
+        "kp_dasha": EYE_2_KP_DASHA_SYSTEM_PROMPT,
+        "jaimini_dasha": EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT,
+    }
+    emoji_pattern = re.compile(
+        r"[\U00010000-\U0010ffff]|[\u2600-\u27ff]|[\u2300-\u23ff]|[\u2b50-\u2b55]"
+    )
+
+    for name, p_text in prompts.items():
+        assert not emoji_pattern.search(p_text), f"Found emoji in {name}"
+        match = re.search(r"```json\s*(\{.*?\})\s*```", p_text, re.DOTALL)
+        assert match, f"Missing JSON block in {name}"
+        raw_json = match.group(1)
+        assert "//" not in raw_json, f"Found illegal // comment inside {name} JSON schema"
+        cleaned = re.sub(r"<integer[^>]*>", "85", raw_json)
+        cleaned = re.sub(r"<[^>]+>", "sample", cleaned)
+        parsed = json.loads(cleaned)
+        assert isinstance(parsed, dict), f"{name} parsed is not a dict"
+
+    # build_synthesizer_prompt uses structured JSON closing instruction for dasha
+    built = build_synthesizer_prompt("Timing", "p", "k", "j", "n", pillar_key="dasha")
+    assert "Output ONLY the single valid JSON block" in built
+
+    # Frontend checks
+    resp_html = client.get("/")
+    assert resp_html.status_code == 200
+    assert 'data-pillar="dasha"' in resp_html.text
+
+    resp_js = client.get("/static/js/app.js")
+    assert resp_js.status_code == 200
+    js = resp_js.text
+    for marker in (
+        "renderDashaDeck",
+        "buildMarkdownFromDasha",
+        "scrollToDshSection",
+        "DASHA_SCHOOL_METRIC_CONFIGS",
+        "Assembling Current Dasha &amp; Upcoming Shifts Blueprint",
+        "active_vimshottari_md_ad",
+        "dasha_lord_strength_and_d9",
+        "gochar_bav_and_sade_sati",
+        "upcoming_shift_window",
+        "dsh-container what-why-how-container",
+        "Live Sky Weather",
+        "Seeker Timing Consultation",
+    ):
+        assert marker in js, f"Missing Pillar 4 marker '{marker}' in app.js"
+
+    resp_css = client.get("/static/css/style.css")
+    assert resp_css.status_code == 200
+    css = resp_css.text
+    for cls in (".dsh-container", ".dsh-hero-card", ".dsh-polarity-grid", ".dsh-timing-grid", ".dsh-dilemma-card"):
+        assert cls in css, f"Missing Pillar 4 CSS class '{cls}'"
+
+
+def test_orchestrator_v2_dossier_slicing_and_tpm_efficiency():
+    """Verify Three Eyes slices read AI Dossier v2 cleanly with zero cross-pillar blueprint bloat."""
+    payload = {
+        "year": 1995,
+        "month": 10,
+        "day": 15,
+        "hour": 14,
+        "minute": 30,
+        "second": 0.0,
+        "city": "Jaipur, India",
+        "latitude": 26.9124,
+        "longitude": 75.7873,
+        "timezone_str": "Asia/Kolkata",
+    }
+    resp = client.post("/api/calculate", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+
+    p_facts = TrinetriOrchestrator.slice_parashari_facts(data, pillar="career")
+    kp_facts = TrinetriOrchestrator.slice_kp_facts(data, pillar="career")
+    j_facts = TrinetriOrchestrator.slice_jaimini_facts(data, pillar="career")
+
+    # v2 signals present in respective eyes
+    assert "Avastha" in p_facts
+    assert "Shodya Pinda" in p_facts
+    assert "Own BAV:" in p_facts
+    assert "D2 Hora (Wealth)" in p_facts
+
+    assert "Placidus Bhava Chalit Shifts" in kp_facts
+    assert "CSL Promise" in kp_facts
+    assert "Active Dasha-Lord Activation Strip" in kp_facts
+    assert "Macro Era Horizon" in kp_facts  # real Vimshottari dates now present!
+
+    assert "Key Jaimini Rashi Drishti" in j_facts
+    assert "Chara MD Window" in j_facts
+    assert "Macro Era Horizon" in j_facts  # real Vimshottari dates now present!
+
+    # Zero Synthesizer blueprint bloat inside the 3 Eyes
+    for eye_slice in (p_facts, kp_facts, j_facts):
+        assert "COMPUTED CONSTITUTIONAL ENGINE" not in eye_slice
+        assert "COMPUTED VOCATIONAL ENGINE" not in eye_slice
+        assert "COMPUTED RELATIONAL ENGINE" not in eye_slice
+        assert "COMPUTED TIMING & DASHA ENGINE" not in eye_slice
+
+    # Synthesizer receives ONLY the matching Pillar blueprint
+    gt_career = TrinetriOrchestrator.build_full_ground_truth_matrix(data, pillar="career")
+    assert "COMPUTED VOCATIONAL ENGINE" in gt_career
+    assert "COMPUTED RELATIONAL ENGINE" not in gt_career
+    assert "COMPUTED CONSTITUTIONAL ENGINE" not in gt_career
+    assert "COMPUTED TIMING & DASHA ENGINE" not in gt_career
+
+    gt_rel = TrinetriOrchestrator.build_full_ground_truth_matrix(data, pillar="relationships")
+    assert "COMPUTED RELATIONAL ENGINE" in gt_rel
+    assert "COMPUTED VOCATIONAL ENGINE" not in gt_rel
+
+    gt_dasha = TrinetriOrchestrator.build_full_ground_truth_matrix(data, pillar="dasha")
+    assert "COMPUTED TIMING & DASHA ENGINE" in gt_dasha
+    assert "COMPUTED VOCATIONAL ENGINE" not in gt_dasha
+    assert "COMPUTED RELATIONAL ENGINE" not in gt_dasha
+    assert "(UL (A12))" not in gt_dasha
+
+    # Section 0 primacy invariant: matching pillar blueprint precedes ## 1.
+    for p_name, marker in (
+        ("comprehensive", "COMPUTED CONSTITUTIONAL ENGINE"),
+        ("career", "COMPUTED VOCATIONAL ENGINE"),
+        ("relationships", "COMPUTED RELATIONAL ENGINE"),
+        ("dasha", "COMPUTED TIMING & DASHA ENGINE"),
+    ):
+        gt_p = TrinetriOrchestrator.build_full_ground_truth_matrix(data, pillar=p_name)
+        assert gt_p.index(marker) < gt_p.index("## 1. NATAL BASELINE"), f"{p_name} blueprint must appear at Section 0"
+
+
 
 
 

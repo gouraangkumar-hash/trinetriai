@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.astro_utils import decimal_to_dms, get_nakshatra_placement, normalize_degrees
+from core.astro_utils import get_nakshatra_placement, intra_sign_to_dms, normalize_degrees
 from core.constants import (
     TOTAL_VIMSHOTTARI_YEARS,
     VIMSHOTTARI_DASHA_ORDER,
@@ -29,11 +29,18 @@ class VargaType(str, Enum):
     D1 = "D1"      # Rashi (Natal Chart)
     D2 = "D2"      # Hora (Wealth, Sun/Moon)
     D3 = "D3"      # Drekkana (Siblings, Courage)
+    D4 = "D4"      # Chaturthamsha (Home, Fortune, Property)
     D7 = "D7"      # Saptamsha (Children, Progeny)
     D9 = "D9"      # Navamsha (Dharma, Spouse, Soul)
     D10 = "D10"    # Dashamsha (Career, Profession)
     D12 = "D12"    # Dvadashamsha (Parents, Lineage)
+    D16 = "D16"    # Shodashamsha (Vehicles, Luxuries, Pleasures)
+    D20 = "D20"    # Vimshamsha (Spirituality, Upasana)
+    D24 = "D24"    # Chaturvimshamsha (Learning, Education)
+    D27 = "D27"    # Saptavimshamsha (Strength, Endurance)
     D30 = "D30"    # Trimsamsha (Misfortunes, Evils)
+    D40 = "D40"    # Khavedamsha (Auspicious/Inauspicious, Maternal Karma)
+    D45 = "D45"    # Akshavedamsha (Character, Paternal Karma)
     D60 = "D60"    # Shashtyamsha (Past Karma, Fine Detail)
 
 
@@ -112,7 +119,7 @@ class VargaChartEngine:
 
     @staticmethod
     def _build_dms(degrees: float) -> DMSModel:
-        d, m, s, formatted = decimal_to_dms(degrees)
+        d, m, s, formatted = intra_sign_to_dms(degrees)
         return DMSModel(degrees=d, minutes=m, seconds=s, formatted=formatted)
 
     @classmethod
@@ -162,6 +169,12 @@ class VargaChartEngine:
             target_sign_id = ((rashi_sign - 1 + offset) % 12) + 1
             target_intra_deg = (intra_deg % 10.0) * 3.0
 
+        elif varga == VargaType.D4:
+            # Chaturthamsha (7.5° each: 1st=Same, 2nd=4th, 3rd=7th, 4th=10th)
+            part = min(int(intra_deg / 7.5), 3)
+            target_sign_id = ((rashi_sign - 1 + part * 3) % 12) + 1
+            target_intra_deg = (intra_deg % 7.5) * 4.0
+
         elif varga == VargaType.D7:
             # Saptamsha (30/7 deg each)
             step = 30.0 / 7.0
@@ -208,6 +221,38 @@ class VargaChartEngine:
             target_sign_id = ((rashi_sign - 1 + part) % 12) + 1
             target_intra_deg = (intra_deg % 2.5) * 12.0
 
+        elif varga == VargaType.D16:
+            # Shodashamsha (30/16 = 1.875° each: Movable→Aries, Fixed→Leo, Dual→Sagittarius)
+            step = 30.0 / 16.0
+            part = min(int(intra_deg / step), 15)
+            start_sign = 1 if rashi_sign in (1, 4, 7, 10) else (5 if rashi_sign in (2, 5, 8, 11) else 9)
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 16.0
+
+        elif varga == VargaType.D20:
+            # Vimshamsha (1.5° each: Movable→Aries, Fixed→Sagittarius, Dual→Leo)
+            step = 1.5
+            part = min(int(intra_deg / step), 19)
+            start_sign = 1 if rashi_sign in (1, 4, 7, 10) else (9 if rashi_sign in (2, 5, 8, 11) else 5)
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 20.0
+
+        elif varga == VargaType.D24:
+            # Chaturvimshamsha (1.25° each: Odd→Leo, Even→Cancer)
+            step = 1.25
+            part = min(int(intra_deg / step), 23)
+            start_sign = 5 if is_odd else 4
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 24.0
+
+        elif varga == VargaType.D27:
+            # Saptavimshamsha / Nakshatramsha (30/27° each: Fire→Aries, Earth→Cancer, Air→Libra, Water→Capricorn)
+            step = 30.0 / 27.0
+            part = min(int(intra_deg / step), 26)
+            start_sign = 1 if rashi_sign in (1, 5, 9) else (4 if rashi_sign in (2, 6, 10) else (7 if rashi_sign in (3, 7, 11) else 10))
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 27.0
+
         elif varga == VargaType.D30:
             # Trimsamsha (BPHS unequal divisions)
             if is_odd:
@@ -242,6 +287,22 @@ class VargaChartEngine:
                 else:
                     target_sign_id = 8  # Scorpio (Mars)
                     target_intra_deg = ((intra_deg - 25.0) / 5.0) * 30.0
+
+        elif varga == VargaType.D40:
+            # Khavedamsha (0.75° each: Odd→Aries, Even→Libra)
+            step = 0.75
+            part = min(int(intra_deg / step), 39)
+            start_sign = 1 if is_odd else 7
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 40.0
+
+        elif varga == VargaType.D45:
+            # Akshavedamsha (30/45° each: Movable→Aries, Fixed→Leo, Dual→Sagittarius)
+            step = 30.0 / 45.0
+            part = min(int(intra_deg / step), 44)
+            start_sign = 1 if rashi_sign in (1, 4, 7, 10) else (5 if rashi_sign in (2, 5, 8, 11) else 9)
+            target_sign_id = ((start_sign - 1 + part) % 12) + 1
+            target_intra_deg = (intra_deg % step) * 45.0
 
         elif varga == VargaType.D60:
             # Shashtyamsha (0.5° each: starts from the same sign)

@@ -18,7 +18,7 @@ from core.astro_utils import (
     is_pushkara_navamsha,
     is_rashi_sandhi,
 )
-from core.constants import PlanetEnum, ZODIAC_SIGNS
+from core.constants import PLANET_NATURAL_DOSHA_WEIGHTS, SIGN_DOSHA_WEIGHTS, PlanetEnum, ZODIAC_SIGNS
 from engines.ashtakavarga import AshtakavargaFullReport
 from engines.aspects import AspectsReport
 from engines.dignity import DignityEngine, OWN_SIGNS
@@ -61,32 +61,10 @@ _CLASSICAL_7: Tuple[PlanetEnum, ...] = (
     PlanetEnum.SATURN,
 )
 
-# Canonical Dosha weight tables (aligned with TrinetriOrchestrator)
-_SIGN_DOSHA_MAP: Dict[int, Dict[str, float]] = {
-    1: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    2: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
-    3: {"vata": 0.8, "pitta": 0.2, "kapha": 0.0},
-    4: {"kapha": 1.0, "pitta": 0.0, "vata": 0.0},
-    5: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    6: {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
-    7: {"vata": 0.7, "kapha": 0.3, "pitta": 0.0},
-    8: {"pitta": 0.7, "kapha": 0.3, "vata": 0.0},
-    9: {"pitta": 0.7, "vata": 0.3, "kapha": 0.0},
-    10: {"vata": 0.6, "kapha": 0.4, "pitta": 0.0},
-    11: {"vata": 0.9, "pitta": 0.1, "kapha": 0.0},
-    12: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
-}
-
+# Canonical Dosha weight tables imported from core.constants
+_SIGN_DOSHA_MAP: Dict[int, Dict[str, float]] = SIGN_DOSHA_WEIGHTS
 _PLANET_NATURAL_DOSHA: Dict[PlanetEnum, Dict[str, float]] = {
-    PlanetEnum.SUN: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    PlanetEnum.MOON: {"kapha": 0.75, "vata": 0.25, "pitta": 0.0},
-    PlanetEnum.MARS: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    PlanetEnum.MERCURY: {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
-    PlanetEnum.JUPITER: {"kapha": 0.8, "pitta": 0.2, "vata": 0.0},
-    PlanetEnum.VENUS: {"kapha": 0.7, "vata": 0.3, "pitta": 0.0},
-    PlanetEnum.SATURN: {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
-    PlanetEnum.RAHU: {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
-    PlanetEnum.KETU: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    PlanetEnum(name): weights for name, weights in PLANET_NATURAL_DOSHA_WEIGHTS.items()
 }
 
 _PLANET_BY_NAME: Dict[str, PlanetEnum] = {p.value: p for p in _CLASSICAL_9}
@@ -529,7 +507,7 @@ class AIContextEngine:
         lk = ashtakavarga_report.lagna_kaksha
         lines.append(
             f"- **Lagna Kaksha**: #{lk.active_kaksha_number} ({lk.active_kaksha_lord}, {lk.active_kaksha_range}) | "
-            f"Bindus: {lk.active_kaksha_bindus}/8"
+            f"Bindus: {lk.active_kaksha_bindus}/7"
         )
         lines.append("")
 

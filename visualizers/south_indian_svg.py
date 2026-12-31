@@ -4,6 +4,7 @@ Generates scalable SVG charts on an 800x800 canvas with center HUD,
 supporting light and dark themes and both Sanskrit and English sign notation.
 """
 
+import html
 from typing import Optional
 
 from core.constants import PlanetEnum
@@ -109,6 +110,7 @@ def generate_south_indian_svg(
                 else p_varga.sign_name
             )
             is_retro = chart.planets[p_name].is_retrograde if chart and p_name in chart.planets else False
+            is_comb = chart.planets[p_name].is_combust if chart and p_name in chart.planets else False
             is_ex = bool(p_varga.sign_id == EXALTATION_SIGNS.get(p_name))
             is_deb = bool(p_varga.sign_id == DEBILITATION_SIGNS.get(p_name))
             sign_planets[p_varga.sign_id].append({
@@ -119,7 +121,7 @@ def generate_south_indian_svg(
                 "intra_deg_dms": p_varga.dms.formatted,
                 "intra_deg_str": f"{int(p_varga.intra_sign_degree)}°{int((p_varga.intra_sign_degree%1)*60):02d}'",
                 "is_retro": is_retro,
-                "is_combust": False,
+                "is_combust": is_comb,
                 "is_exalted": is_ex,
                 "is_debilitated": is_deb,
                 "nak_name": "",
@@ -234,6 +236,9 @@ def generate_south_indian_svg(
         asc_text = "#92400E"
 
     # 3. Generate SVG elements
+    safe_title = html.escape(title.upper())
+    safe_asc_sign = html.escape(asc_sign_name.upper())
+    safe_asc_dms = html.escape(asc_dms)
     svg_parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'style="width:100%;height:100%;max-width:100%;display:block;" class="vedic-chart south-chart select-none">',
@@ -244,17 +249,7 @@ def generate_south_indian_svg(
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
-            <radialGradient id="{p}southOnyxBg" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stop-color="#1E1B18" />
-                <stop offset="60%" stop-color="#161412" />
-                <stop offset="100%" stop-color="#100E0D" />
-            </radialGradient>
             <radialGradient id="{p}southIvoryBg" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stop-color="#FFFDF9" />
-                <stop offset="60%" stop-color="#FAF7F2" />
-                <stop offset="100%" stop-color="#F5F2EB" />
-            </radialGradient>
-            <radialGradient id="{p}southPorcelainBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />
@@ -315,12 +310,17 @@ def generate_south_indian_svg(
                 f'font-size="10" font-weight="900" text-anchor="middle" letter-spacing="0.5">LAGNA</text>'
             )
 
-        # Render Planets in this sign
+        # Render Planets in this sign (switch to 2-column layout if >7 so zero planets are dropped)
         planets = sign_planets[s_id]
         if planets:
             p_start_y = y + (52 if is_asc else 38)
             count = len(planets)
-            if count <= 2:
+            use_two_cols = count > 7
+            if use_two_cols:
+                line_height = 13.5
+                font_size = 7.8
+                deg_font_size = 7.0
+            elif count <= 2:
                 line_height = 22.0
                 font_size = 13.0
                 deg_font_size = 12.0
@@ -333,15 +333,21 @@ def generate_south_indian_svg(
                 font_size = 9.5
                 deg_font_size = 8.5
             else:
-                line_height = 12.0
-                font_size = 8.5
-                deg_font_size = 7.5
+                line_height = 12.5
+                font_size = 8.6
+                deg_font_size = 7.8
 
             for idx, p in enumerate(planets):
-                if idx >= 8:
-                    break
-                py = p_start_y + (idx * line_height)
-                cx = x + (cell_w / 2.0)
+                if use_two_cols:
+                    col_idx = idx % 2
+                    row_idx = idx // 2
+                    py = p_start_y + (row_idx * line_height)
+                    cx = x + (52.0 if col_idx == 0 else 148.0)
+                    x_gap = 2.0
+                else:
+                    py = p_start_y + (idx * line_height)
+                    cx = x + (cell_w / 2.0)
+                    x_gap = 4.0
 
                 retro_str = "(R)" if p["is_retro"] else ""
                 comb_str = "[C]" if p["is_combust"] else ""
@@ -355,19 +361,20 @@ def generate_south_indian_svg(
                 deg_col = transit_color if is_tr else sign_label_color
 
                 p_name_str = p["name"].value if hasattr(p["name"], "value") else str(p["name"])
-                click_attr = f'onclick="window.togglePlanetAspectRays && window.togglePlanetAspectRays(\'{p_name_str}\', event)"' if p_name_str != "Ascendant" and not is_tr else ""
-                title_attr = f'<title>Click to view {p_name_str} aspect rays</title>' if p_name_str != "Ascendant" and not is_tr else ""
+                safe_p_name = html.escape(p_name_str, quote=True)
+                click_attr = f'onclick="window.togglePlanetAspectRays && window.togglePlanetAspectRays(\'{safe_p_name}\', event)"' if p_name_str != "Ascendant" and not is_tr else ""
+                title_attr = f'<title>Click to view {safe_p_name} aspect rays</title>' if p_name_str != "Ascendant" and not is_tr else ""
 
                 svg_parts.append(
                     f'<g class="planet-row cursor-pointer" {click_attr}>'
                     f'{title_attr}'
-                    f'<text x="{cx - 4}" y="{py}" fill="{p["color"]}" font-family="JetBrains Mono, monospace" '
+                    f'<text x="{cx - x_gap}" y="{py}" fill="{p["color"]}" font-family="JetBrains Mono, monospace" '
                     f'font-size="{font_size}" font-weight="{"800" if is_tr else "700"}" text-anchor="end" dominant-baseline="central">'
-                    f'{p["short"]}{status_flags}'
+                    f'{html.escape(p["short"])}{status_flags}'
                     f'</text>'
-                    f'<text x="{cx + 4}" y="{py}" fill="{deg_col}" font-family="JetBrains Mono, monospace" '
+                    f'<text x="{cx + x_gap}" y="{py}" fill="{deg_col}" font-family="JetBrains Mono, monospace" '
                     f'font-size="{deg_font_size}" font-weight="{"700" if is_tr else "600"}" text-anchor="start" dominant-baseline="central">'
-                    f'{p["intra_deg_str"]}'
+                    f'{html.escape(p["intra_deg_str"])}'
                     f'</text>'
                     f'</g>'
                 )
@@ -399,12 +406,12 @@ def generate_south_indian_svg(
     svg_parts.append(
         f'<g text-anchor="middle">'
         f'<text x="{hud_x + hud_w/2}" y="{hud_y + 115}" fill="{hud_title_color}" font-family="Cinzel, serif" '
-        f'font-size="20" font-weight="900" letter-spacing="3">{title.upper()}</text>'
+        f'font-size="20" font-weight="900" letter-spacing="3">{safe_title}</text>'
         f'<line x1="{hud_x + 80}" y1="{hud_y + 135}" x2="{hud_x + hud_w - 80}" y2="{hud_y + 135}" stroke="{hud_stroke}" stroke-width="1.2" stroke-opacity="0.5" />'
         f'<text x="{hud_x + hud_w/2}" y="{hud_y + 175}" fill="{hud_text_color}" font-family="Cinzel, serif" '
-        f'font-size="14" font-weight="700">ASC: {asc_sign_name.upper()}</text>'
+        f'font-size="14" font-weight="700">ASC: {safe_asc_sign}</text>'
         f'<text x="{hud_x + hud_w/2}" y="{hud_y + 205}" fill="{hud_title_color}" font-family="JetBrains Mono, monospace" '
-        f'font-size="16" font-weight="800">{asc_dms}</text>'
+        f'font-size="16" font-weight="800">{safe_asc_dms}</text>'
         f'<text x="{hud_x + hud_w/2}" y="{hud_y + 250}" fill="{hud_sub_color}" font-family="Inter, sans-serif" '
         f'font-size="11" font-weight="600" letter-spacing="0.5">SWISS EPHEMERIS LOCAL PRECISION</text>'
         f'<text x="{hud_x + hud_w/2}" y="{hud_y + 275}" fill="{hud_jd_color}" font-family="JetBrains Mono, monospace" '

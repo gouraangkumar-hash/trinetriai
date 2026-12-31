@@ -3,6 +3,7 @@
 Generates North and South Indian chart representations of the SAV 337-bindu distribution.
 """
 
+import html
 from typing import Dict
 from core.constants import ZODIAC_SIGNS
 from engines.ashtakavarga import AshtakavargaFullReport
@@ -203,13 +204,13 @@ def _render_south_sav_svg(
         f'<line x1="40" y1="168" x2="330" y2="168" stroke="{frame_color}" stroke-width="1" />'
         # Stats row
         f'<text x="65" y="200" fill="{text_muted}" font-size="11" font-weight="600">Ascendant:</text>'
-        f'<text x="305" y="200" fill="{outer_border}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="end">{asc_s_name} {chart.angles.ascendant_sign.dms.formatted}</text>'
+        f'<text x="305" y="200" fill="{outer_border}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="end">{html.escape(asc_s_name)} {html.escape(chart.angles.ascendant_sign.dms.formatted)}</text>'
         f'<text x="65" y="235" fill="{text_muted}" font-size="11" font-weight="600">Avg / Sign:</text>'
         f'<text x="305" y="235" fill="{text_primary}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{s_rep.average_bindus_per_sign}</text>'
         f'<text x="65" y="270" fill="{text_muted}" font-size="11" font-weight="600">Strongest Rashi:</text>'
-        f'<text x="305" y="270" fill="{high_color}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{s_rep.strongest_sign} ({s_rep.strongest_sign_bindus}b)</text>'
+        f'<text x="305" y="270" fill="{high_color}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{html.escape(s_rep.strongest_sign)} ({s_rep.strongest_sign_bindus}b)</text>'
         f'<text x="65" y="305" fill="{text_muted}" font-size="11" font-weight="600">Sensitive Rashi:</text>'
-        f'<text x="305" y="305" fill="{low_color}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{s_rep.weakest_sign} ({s_rep.weakest_sign_bindus}b)</text>'
+        f'<text x="305" y="305" fill="{low_color}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{html.escape(s_rep.weakest_sign)} ({s_rep.weakest_sign_bindus}b)</text>'
         f'<text x="65" y="340" fill="{text_muted}" font-size="11" font-weight="600">Benefic Signs (≥28):</text>'
         f'<text x="305" y="340" fill="{outer_border}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="end">{s_rep.benefic_signs_count} / 12</text>'
         f'</g>'
@@ -229,7 +230,7 @@ def _render_south_sav_svg(
 
         # Header bar for the cell
         svg_parts.append(
-            f'<text x="{gx + 12}" y="{gy + 28}" fill="{text_muted}" font-size="12" font-weight="700">{s_name}</text>'
+            f'<text x="{gx + 12}" y="{gy + 28}" fill="{text_muted}" font-size="12" font-weight="700">{html.escape(s_name)}</text>'
         )
 
         if is_lagna:

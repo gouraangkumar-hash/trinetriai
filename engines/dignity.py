@@ -51,7 +51,7 @@ OWN_SIGNS: Dict[PlanetEnum, List[int]] = {
     PlanetEnum.VENUS: [2, 7],      # Taurus, Libra
     PlanetEnum.SATURN: [10, 11],   # Capricorn, Aquarius
     PlanetEnum.RAHU: [11],         # Aquarius (Classical co-ruler)
-    PlanetEnum.KETU: [12],         # Pisces (Classical Moksha abode / co-ruler)
+    PlanetEnum.KETU: [8],          # Scorpio (Classical Parashari/Jaimini co-ruler alongside Mars)
 }
 
 # Exact Deep Exaltation & Debilitation Degrees (BPHS Ch. 3, Sloka 49-50)

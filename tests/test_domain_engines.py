@@ -80,23 +80,37 @@ class TestParashariVargas:
         assert asc_d9.sign_id == 3
 
     def test_all_supported_vargas(self, reference_chart) -> None:
-        """Ensures all 9 required vargas calculate without errors."""
-        vargas = [
-            VargaType.D1,
-            VargaType.D2,
-            VargaType.D3,
-            VargaType.D7,
-            VargaType.D9,
-            VargaType.D10,
-            VargaType.D12,
-            VargaType.D30,
-            VargaType.D60,
-        ]
+        """Ensures all 16 Parashari Shodashavarga charts calculate without errors."""
+        vargas = list(VargaType)
+        assert len(vargas) == 16
         for v in vargas:
             chart = VargaChartEngine.generate_varga_chart(reference_chart, v)
             assert chart.varga == v
             assert 1 <= chart.ascendant.sign_id <= 12
             assert len(chart.planets) == 12  # 9 Grahas + 3 Outers
+
+    def test_new_shodashavargas_bphs_spot_checks(self) -> None:
+        """Verifies BPHS Ch. 6 sign formulas for D4, D16, D20, D24, D27, D40, and D45."""
+        cases = [
+            (10.0, VargaType.D4, 4),    # Aries 10° -> Cancer
+            (1.0, VargaType.D16, 1),    # Aries 1° (part 0, < 1.875°) -> Aries
+            (31.0, VargaType.D16, 5),   # Taurus 1° (part 0, < 1.875°) -> Leo
+            (1.0, VargaType.D20, 1),    # Aries 1° -> Aries
+            (31.0, VargaType.D20, 9),   # Taurus 1° -> Sagittarius
+            (1.0, VargaType.D24, 5),    # Aries 1° -> Leo
+            (31.0, VargaType.D24, 4),   # Taurus 1° -> Cancer
+            (1.0, VargaType.D27, 1),    # Aries 1° -> Aries
+            (31.0, VargaType.D27, 4),   # Taurus 1° -> Cancer
+            (0.5, VargaType.D40, 1),    # Aries 0.5° -> Aries
+            (30.5, VargaType.D40, 7),   # Taurus 0.5° -> Libra
+            (0.5, VargaType.D45, 1),    # Aries 0.5° -> Aries
+            (30.5, VargaType.D45, 5),   # Taurus 0.5° -> Leo
+        ]
+        for lon, varga, expected_sign in cases:
+            pos = VargaChartEngine.calculate_point_varga(lon, varga)
+            assert pos.sign_id == expected_sign, (
+                f"{varga.value} at {lon}°: expected sign {expected_sign}, got {pos.sign_id}"
+            )
 
 
 # =========================================================================
@@ -396,7 +410,10 @@ class TestYogaEngine:
         report = YogaDetectorEngine.evaluate(reference_chart)
         assert report.summary.total_yogas > 0
         assert report.summary.auspicious_count > 0
-        assert len(report.yogas) == report.summary.total_yogas
+        assert report.summary.evaluated_count == len(report.yogas)
+        assert report.summary.total_yogas == sum(
+            1 for y in report.yogas if y.is_active and not y.is_cancelled
+        )
 
     def test_pancha_mahapurusha_malavya(self, reference_chart) -> None:
         """Validates Malavya Mahapurusha detection (Venus in Libra 10th house Kendra)."""
@@ -883,7 +900,7 @@ class TestDignityEngine:
     def test_rahu_ketu_dignity_standardization(self) -> None:
         """Validates Rahu and Ketu Parashari/Jaimini standardization:
         - Rahu Exalted in Taurus (2), Debilitated in Scorpio (8), Own in Aquarius (11).
-        - Ketu Exalted in Scorpio (8), Debilitated in Taurus (2), Own in Pisces (12).
+        - Ketu Exalted in Scorpio (8), Debilitated in Taurus (2), Own in Scorpio (8) (aligned with Jaimini co-lordship).
         """
         from engines.dignity import DignityEngine, DignityState
         from core.constants import PlanetEnum
@@ -898,11 +915,11 @@ class TestDignityEngine:
 
         # Ketu
         k_ex = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 8, "Vrishchika", 15.0)
-        assert k_ex.is_exalted is True and k_ex.dignity == DignityState.EXALTED
+        assert k_ex.is_exalted is True and k_ex.is_own_sign is True and k_ex.dignity == DignityState.EXALTED
         k_deb = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 2, "Vrishabha", 15.0)
         assert k_deb.is_debilitated is True and k_deb.dignity == DignityState.DEBILITATED
-        k_own = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 12, "Meena", 15.0)
-        assert k_own.is_own_sign is True and k_own.dignity == DignityState.OWN_SIGN
+        k_pisces = DignityEngine.evaluate_planet_dignity(PlanetEnum.KETU, 12, "Meena", 15.0)
+        assert k_pisces.is_own_sign is False and k_pisces.dignity == DignityState.NEUTRAL
 
     def test_naisargika_maitri_canonical_rules(self) -> None:
         """Validates canonical BPHS Chapter 3 natural friendships rules."""
@@ -1756,6 +1773,147 @@ class TestTrinetriOrchestratorTimingBlueprint:
         ad_lord = tp["current_season_pulse"]["seasonal_chapter"]["lord"]
         if ad_lord in md_themes:
             assert tp["current_season_pulse"]["seasonal_chapter"]["theme"] == md_themes[ad_lord]
+
+
+class TestPillars2To4AntiGenericOverhaul:
+    """Verifies pure-fact Chart Signatures Briefs & contrasting-chart distinctiveness for Pillars 2, 3, and 4."""
+
+    def test_signatures_present_and_contrasting_charts_diverge(self) -> None:
+        from main import ChartCalculationRequest, _compute_chart_and_visuals
+        from engines.trinetri_orchestrator import TrinetriOrchestrator
+
+        data_a = _compute_chart_and_visuals(
+            ChartCalculationRequest(
+                year=1995, month=10, day=15, hour=14, minute=30, second=0.0,
+                city="Jaipur, India", latitude=26.9124, longitude=75.7873, timezone_str="Asia/Kolkata",
+            )
+        )
+        data_b = _compute_chart_and_visuals(
+            ChartCalculationRequest(
+                year=1989, month=4, day=22, hour=7, minute=15, second=0.0,
+                city="Mumbai, India", latitude=19.0760, longitude=72.8777, timezone_str="Asia/Kolkata",
+            )
+        )
+
+        # Signatures keys present
+        vb_a = TrinetriOrchestrator.compute_vocational_blueprint(data_a)
+        rb_a = TrinetriOrchestrator.compute_relational_blueprint(data_a)
+        tb_a = TrinetriOrchestrator.compute_timing_blueprint(data_a)
+
+        assert set(vb_a["vocational_signatures"].keys()) == {
+            "tenth_house_profile", "d10_and_d2_anchors", "wealth_and_work_houses",
+            "jaimini_career_axis", "kp_career_promise", "special_career_modifiers", "active_career_timing",
+        }
+        assert set(rb_a["relational_signatures"].keys()) == {
+            "seventh_house_profile", "d9_navamsha_profile", "karaka_and_emotional_wiring",
+            "jaimini_relational_axis", "kp_relational_promise", "conflict_and_trust_mechanics", "active_relational_timing",
+        }
+        assert set(tb_a["timing_signatures"].keys()) == {
+            "md_activation", "ad_activation", "md_ad_axis", "pd_activation",
+            "upcoming_shifts", "jaimini_timing_strip", "gochar_precision",
+        }
+
+        # Pure-fact briefs differ meaningfully, stay lean, and have zero 'None' literals
+        for builder, label in (
+            (TrinetriOrchestrator.build_vocational_ground_truth, "career"),
+            (TrinetriOrchestrator.build_relational_ground_truth, "relationships"),
+            (TrinetriOrchestrator.build_timing_ground_truth, "dasha"),
+        ):
+            gt_a = builder(data_a)
+            gt_b = builder(data_b)
+            assert gt_a != gt_b, f"{label} ground truth must diverge across contrasting charts"
+            assert "None" not in gt_a and "None" not in gt_b, f"Found 'None' literal in {label} ground truth"
+            assert len(gt_a) < 3800, f"{label} ground truth too large: {len(gt_a)} chars"
+            assert len(gt_b) < 3800, f"{label} ground truth too large: {len(gt_b)} chars"
+
+        # Zero static Pillar 3 boilerplate in ground truth
+        rel_gt_a = TrinetriOrchestrator.build_relational_ground_truth(data_a)
+        assert "preparing dinner without needing to fill the silence" not in rel_gt_a
+        assert "Take a 10-minute pause to reset physical breathing" not in rel_gt_a
+        assert "BESPOKE SYNTHESIS MANDATE" in rel_gt_a
+
+
+def test_total_yogas_excludes_inactive_and_cancelled_and_tracks_evaluated(reference_chart) -> None:
+    """total_yogas counts strictly active non-cancelled yogas; evaluated_count tracks all evaluated items."""
+    rep = YogaDetectorEngine.evaluate(reference_chart)
+    assert rep.summary.evaluated_count == len(rep.yogas)
+    expected_active = sum(1 for y in rep.yogas if y.is_active and not y.is_cancelled)
+    assert rep.summary.total_yogas == expected_active
+
+
+def test_anshik_kaal_sarp_requires_outlier_on_nodal_axis(reference_chart) -> None:
+    """Anshik (Partial) Kaal Sarp must NOT trigger when the lone outlier is outside the Rahu/Ketu signs."""
+    from core.astro_utils import get_sign_placement
+
+    def _move_planet(planet_model, lon: float):
+        sp = get_sign_placement(lon)
+        new_sign = planet_model.sign.model_copy(update={
+            "id": sp["id"],
+            "sanskrit_name": sp["sanskrit_name"],
+            "english_name": sp["english_name"],
+            "lord": sp["lord"],
+            "intra_sign_degree": sp["intra_sign_degree"],
+        })
+        return planet_model.model_copy(update={"longitude": lon, "sign": new_sign})
+
+    base_planets = dict(reference_chart.planets)
+    base_planets[PlanetEnum.RAHU] = _move_planet(base_planets[PlanetEnum.RAHU], 15.0)     # Sign 1
+    base_planets[PlanetEnum.KETU] = _move_planet(base_planets[PlanetEnum.KETU], 195.0)    # Sign 7
+    base_planets[PlanetEnum.SUN] = _move_planet(base_planets[PlanetEnum.SUN], 45.0)       # Sign 2
+    base_planets[PlanetEnum.MOON] = _move_planet(base_planets[PlanetEnum.MOON], 75.0)     # Sign 3
+    base_planets[PlanetEnum.MERCURY] = _move_planet(base_planets[PlanetEnum.MERCURY], 105.0)  # Sign 4
+    base_planets[PlanetEnum.JUPITER] = _move_planet(base_planets[PlanetEnum.JUPITER], 135.0)  # Sign 5
+    base_planets[PlanetEnum.VENUS] = _move_planet(base_planets[PlanetEnum.VENUS], 165.0)      # Sign 6
+    base_planets[PlanetEnum.SATURN] = _move_planet(base_planets[PlanetEnum.SATURN], 175.0)    # Sign 6
+
+    # Case 1: Mars in sign 10 (outside Rahu->Ketu arc AND not conjunct Rahu or Ketu) -> NO Kaal Sarp
+    planets_non_nodal = dict(base_planets)
+    planets_non_nodal[PlanetEnum.MARS] = _move_planet(base_planets[PlanetEnum.MARS], 285.0)
+    chart_non_nodal = reference_chart.model_copy(update={"planets": planets_non_nodal})
+    rep_non_nodal = YogaDetectorEngine.evaluate(chart_non_nodal)
+    assert not any("kaal_sarp" in y.id for y in rep_non_nodal.yogas)
+
+    # Case 2: Mars in sign 1 at 10° (outside RK forward arc, conjunct Rahu sign 1) -> Anshik Kaal Sarp
+    planets_nodal = dict(base_planets)
+    planets_nodal[PlanetEnum.MARS] = _move_planet(base_planets[PlanetEnum.MARS], 10.0)
+    chart_nodal = reference_chart.model_copy(update={"planets": planets_nodal})
+    rep_nodal = YogaDetectorEngine.evaluate(chart_nodal)
+    ks = [y for y in rep_nodal.yogas if "kaal_sarp" in y.id]
+    assert len(ks) == 1
+    assert "Anshik" in ks[0].name
+
+
+def test_strength_engine_vargottama_bonus_and_combustion_penalty(reference_chart) -> None:
+    """PlanetaryStrengthEngine awards Vargottama +4.0 Sthana bonus and penalizes non-Cazimi combustion."""
+    from engines.friendships import FriendshipEngine
+    from engines.strength import PlanetaryStrengthEngine
+
+    av_rep = AshtakavargaEngine.evaluate(reference_chart)
+    asp_rep = AspectsEngine.evaluate(reference_chart)
+    fr_rep = FriendshipEngine.evaluate(reference_chart)
+
+    base_strength = PlanetaryStrengthEngine.evaluate(reference_chart, av_rep, asp_rep, fr_rep)
+    # In reference_chart, Sun is Vargottama (Virgo D1 & D9) -> Sthana includes +4.0 bonus above neutral/enemy base
+    sun_prof = base_strength.profiles["Sun"]
+    assert sun_prof.breakdown.sthana_score > 0.0
+
+    # Compare identical chart with Mercury toggled combust (non-Cazimi, > 1.0° from Sun) vs non-combust
+    merc = reference_chart.planets[PlanetEnum.MERCURY]
+    sun_lon = reference_chart.planets[PlanetEnum.SUN].longitude
+    # Place Mercury 4.0° away from Sun (combust, non-Cazimi) in both copies, only flipping is_combust flag
+    merc_pos = merc.model_copy(update={"longitude": (sun_lon + 4.0) % 360.0, "is_combust": True})
+    merc_clear = merc.model_copy(update={"longitude": (sun_lon + 4.0) % 360.0, "is_combust": False})
+
+    chart_combust = reference_chart.model_copy(
+        update={"planets": {**reference_chart.planets, PlanetEnum.MERCURY: merc_pos}}
+    )
+    chart_clear = reference_chart.model_copy(
+        update={"planets": {**reference_chart.planets, PlanetEnum.MERCURY: merc_clear}}
+    )
+    str_combust = PlanetaryStrengthEngine.evaluate(chart_combust, av_rep, asp_rep, fr_rep)
+    str_clear = PlanetaryStrengthEngine.evaluate(chart_clear, av_rep, asp_rep, fr_rep)
+    assert str_combust.profiles["Mercury"].breakdown.sthana_score < str_clear.profiles["Mercury"].breakdown.sthana_score
+
 
 
 

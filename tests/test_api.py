@@ -1542,6 +1542,136 @@ def test_orchestrator_v2_dossier_slicing_and_tpm_efficiency():
         assert gt_p.index(marker) < gt_p.index("## 1. NATAL BASELINE"), f"{p_name} blueprint must appear at Section 0"
 
 
+def test_pillars_2_to_4_prompts_anti_generic_and_json_validity():
+    """Verify OPPOSITE-CHART TEST, DISTINCT-SIGNAL MAPPING LAW, key_signatures, RFC 8259 JSON, and frontend cleanup."""
+    import json
+    import re
+    from prompts.synthesizer_prompt import (
+        CRAFT_WEALTH_CALLING_SYSTEM_PROMPT,
+        LOVE_PARTNERSHIP_SYSTEM_PROMPT,
+        DASHA_TIMING_SYSTEM_PROMPT,
+    )
+    from prompts.parashari_prompt import (
+        EYE_1_PARASHARI_CAREER_SYSTEM_PROMPT,
+        EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT,
+        EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT,
+    )
+    from prompts.kp_prompt import (
+        EYE_2_KP_CAREER_SYSTEM_PROMPT,
+        EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT,
+        EYE_2_KP_DASHA_SYSTEM_PROMPT,
+    )
+    from prompts.jaimini_prompt import (
+        EYE_3_JAIMINI_CAREER_SYSTEM_PROMPT,
+        EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT,
+        EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT,
+    )
+
+    synth_prompts = {
+        "career": CRAFT_WEALTH_CALLING_SYSTEM_PROMPT,
+        "relationships": LOVE_PARTNERSHIP_SYSTEM_PROMPT,
+        "dasha": DASHA_TIMING_SYSTEM_PROMPT,
+    }
+    eye_prompts = {
+        "p_career": EYE_1_PARASHARI_CAREER_SYSTEM_PROMPT,
+        "p_rel": EYE_1_PARASHARI_RELATIONSHIPS_SYSTEM_PROMPT,
+        "p_dasha": EYE_1_PARASHARI_DASHA_SYSTEM_PROMPT,
+        "k_career": EYE_2_KP_CAREER_SYSTEM_PROMPT,
+        "k_rel": EYE_2_KP_RELATIONSHIPS_SYSTEM_PROMPT,
+        "k_dasha": EYE_2_KP_DASHA_SYSTEM_PROMPT,
+        "j_career": EYE_3_JAIMINI_CAREER_SYSTEM_PROMPT,
+        "j_rel": EYE_3_JAIMINI_RELATIONSHIPS_SYSTEM_PROMPT,
+        "j_dasha": EYE_3_JAIMINI_DASHA_SYSTEM_PROMPT,
+    }
+    emoji_pattern = re.compile(r"[\U00010000-\U0010ffff]|[\u2600-\u27ff]|[\u2300-\u23ff]|[\u2b50-\u2b55]")
+
+    for name, text in synth_prompts.items():
+        assert "OPPOSITE-CHART TEST" in text, f"Missing OPPOSITE-CHART TEST in {name}"
+        assert "DISTINCT-SIGNAL MAPPING LAW" in text, f"Missing DISTINCT-SIGNAL MAPPING LAW in {name}"
+
+    for name, text in eye_prompts.items():
+        assert "OPPOSITE-CHART TEST" in text, f"Missing OPPOSITE-CHART TEST in {name}"
+        assert '"key_signatures":' in text, f"Missing key_signatures in {name}"
+
+    for name, text in {**synth_prompts, **eye_prompts}.items():
+        assert not emoji_pattern.search(text), f"Found emoji in {name}"
+        m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.DOTALL)
+        assert m, f"Missing JSON block in {name}"
+        raw = m.group(1)
+        assert "//" not in raw, f"Illegal // comment in {name} JSON"
+        cleaned = re.sub(r"<integer[^>]*>", "85", raw)
+        cleaned = re.sub(r"<[^>]+>", "sample", cleaned)
+        parsed = json.loads(cleaned)
+        assert isinstance(parsed, dict)
+        if name in eye_prompts:
+            assert isinstance(parsed.get("key_signatures"), list) and len(parsed["key_signatures"]) == 3
+
+    with open("frontend/js/app.js", "r", encoding="utf-8") as f:
+        js = f.read()
+    assert "Sovereign Strategist" not in js
+    assert "Sovereign Specialist" not in js
+    assert "flex-wrap: gap;" not in js
+
+
+def test_cors_no_wildcard_with_credentials_and_ai_header_key_and_rate_limit(monkeypatch):
+    """Verifies CORS never pairs '*' with credentials, X-Gemini-Api-Key wins, and 21st request returns 429."""
+    import main as main_mod
+
+    # 1. CORS wildcard origin must not advertise allow-credentials: true
+    cors_res = client.get("/", headers={"Origin": "https://evil.example.com"})
+    if cors_res.headers.get("access-control-allow-origin") == "*":
+        assert cors_res.headers.get("access-control-allow-credentials", "").lower() != "true"
+
+    # 2. X-Gemini-Api-Key header takes precedence over body user_api_key
+    captured_keys = []
+
+    async def _fake_stream_synthesis(data, pillar, custom_query="", api_key=None, model=None, force_refresh=False):
+        captured_keys.append(api_key)
+        yield "event: done\ndata: {}\n\n"
+
+    monkeypatch.setattr(TrinetriOrchestrator, "stream_synthesis", _fake_stream_synthesis)
+
+    payload = {
+        "chart_params": {
+            "year": 1995,
+            "month": 10,
+            "day": 15,
+            "hour": 14,
+            "minute": 30,
+            "second": 0.0,
+            "city": "Jaipur, India",
+            "latitude": 26.9124,
+            "longitude": 75.7873,
+            "timezone_str": "Asia/Kolkata",
+        },
+        "pillar": "comprehensive",
+        "user_api_key": "body-key-should-lose",
+    }
+
+    with main_mod._AI_RATE_LOCK:
+        main_mod._AI_RATE_BUCKETS.clear()
+
+    try:
+        res = client.post(
+            "/api/ai/synthesize",
+            json=payload,
+            headers={"X-Gemini-Api-Key": "test-header-key-123"},
+        )
+        assert res.status_code == 200
+        assert captured_keys[-1] == "test-header-key-123"
+
+        # 3. 20 total allowed per minute per IP -> 21st must return HTTP 429
+        for _ in range(19):
+            r_ok = client.post("/api/ai/synthesize", json=payload)
+            assert r_ok.status_code == 200
+        r_limited = client.post("/api/ai/synthesize", json=payload)
+        assert r_limited.status_code == 429
+    finally:
+        with main_mod._AI_RATE_LOCK:
+            main_mod._AI_RATE_BUCKETS.clear()
+
+
+
 
 
 

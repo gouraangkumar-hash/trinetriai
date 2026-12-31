@@ -134,3 +134,68 @@ class TestVisualizers:
         assert svg_south_dark.startswith("<svg")
         assert "</svg>" in svg_south_dark
         assert "Pisces" in svg_south_dark
+
+    def test_svg_visualizers_escape_xss_in_titles_and_radar_labels(self, reference_chart) -> None:
+        """Dynamic titles and pillar labels must be HTML-escaped in generated SVGs."""
+        from engines.compatibility.schemas import PillarScore
+        from visualizers.compatibility_radar_svg import generate_compatibility_radar_svg
+
+        xss_title = '<script>alert("xss")</script>'
+        north_svg = generate_north_indian_svg(reference_chart, title=xss_title)
+        south_svg = generate_south_indian_svg(reference_chart, title=xss_title)
+        assert "<script>" not in north_svg
+        assert "<script>" not in south_svg
+        assert "&LT;SCRIPT&GT;" in north_svg.upper()
+        assert "&LT;SCRIPT&GT;" in south_svg.upper()
+
+        pillars = [
+            PillarScore(
+                id="p1",
+                name='<img src=x onerror=alert(1)>',
+                short_label='<img onerror=1>',
+                weight=0.2,
+                score=75.0,
+                weighted_contribution=15.0,
+                grade="Strong",
+                target_tab="overview",
+                summary="Test",
+            )
+            for _ in range(6)
+        ]
+        radar_svg = generate_compatibility_radar_svg(pillars)
+        assert "<img" not in radar_svg
+        assert "&lt;img" in radar_svg
+
+    def test_south_indian_svg_renders_all_planets_in_stellium_with_gochar(self, reference_chart) -> None:
+        """South Indian cell layout must render all planets even with >8 natal+transit bodies in one sign."""
+        from core.astro_utils import get_sign_placement
+        from core.constants import PlanetEnum
+
+        sp1 = get_sign_placement(12.0)
+        new_asc_sign = reference_chart.angles.ascendant_sign.model_copy(update={
+            "id": sp1["id"],
+            "sanskrit_name": sp1["sanskrit_name"],
+            "english_name": sp1["english_name"],
+            "lord": sp1["lord"],
+            "intra_sign_degree": sp1["intra_sign_degree"],
+        })
+        new_angles = reference_chart.angles.model_copy(update={"ascendant": 12.0, "ascendant_sign": new_asc_sign})
+        stellium_planets = {}
+        for idx, (p_enum, p_pos) in enumerate(reference_chart.planets.items()):
+            sp = get_sign_placement(2.0 + idx * 1.5)
+            ns = p_pos.sign.model_copy(update={
+                "id": sp["id"],
+                "sanskrit_name": sp["sanskrit_name"],
+                "english_name": sp["english_name"],
+                "lord": sp["lord"],
+                "intra_sign_degree": sp["intra_sign_degree"],
+            })
+            stellium_planets[p_enum] = p_pos.model_copy(update={"longitude": 2.0 + idx * 1.5, "sign": ns})
+
+        stellium_chart = reference_chart.model_copy(update={"angles": new_angles, "planets": stellium_planets})
+        svg = generate_south_indian_svg(stellium_chart, transit_chart=stellium_chart, title="Stellium Test")
+        import re
+        for abbr in ("As", "Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"):
+            assert re.search(rf">{abbr}(?:\s|<)", svg), f"Missing natal planet {abbr} in South Indian stellium SVG"
+        assert "(T)" in svg
+

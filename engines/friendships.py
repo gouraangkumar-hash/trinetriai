@@ -25,12 +25,15 @@ class RelationshipType(str, Enum):
     GREAT_ENEMY = "Great Enemy"        # Adhi Shatru (-2)
 
 
-# Canonical Natural Relationships (BPHS Chapter 3, Slokas 55-60)
+# Canonical Natural Relationships (BPHS Chapter 3, Slokas 55-60).
+# BPHS strictly defines Naisargika Maitri among the 7 physical planets (Sun–Saturn),
+# each cleanly partitioning the other 6. Rahu and Ketu rows provide post-Parashari
+# (Phaladeepika / Uttara Kalamrita) dispositor affinity for chart readings.
 NAISARGIKA_MAITRI: Dict[PlanetEnum, Dict[str, List[PlanetEnum]]] = {
     PlanetEnum.SUN: {
         "friends": [PlanetEnum.MOON, PlanetEnum.MARS, PlanetEnum.JUPITER],
         "neutrals": [PlanetEnum.MERCURY],
-        "enemies": [PlanetEnum.VENUS, PlanetEnum.SATURN, PlanetEnum.RAHU, PlanetEnum.KETU],
+        "enemies": [PlanetEnum.VENUS, PlanetEnum.SATURN],
     },
     PlanetEnum.MOON: {
         "friends": [PlanetEnum.SUN, PlanetEnum.MERCURY],
@@ -40,7 +43,7 @@ NAISARGIKA_MAITRI: Dict[PlanetEnum, Dict[str, List[PlanetEnum]]] = {
     PlanetEnum.MARS: {
         "friends": [PlanetEnum.SUN, PlanetEnum.MOON, PlanetEnum.JUPITER],
         "neutrals": [PlanetEnum.VENUS, PlanetEnum.SATURN],
-        "enemies": [PlanetEnum.MERCURY, PlanetEnum.RAHU],
+        "enemies": [PlanetEnum.MERCURY],
     },
     PlanetEnum.MERCURY: {
         "friends": [PlanetEnum.SUN, PlanetEnum.VENUS],

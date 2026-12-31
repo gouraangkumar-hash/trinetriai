@@ -363,14 +363,25 @@ ABSOLUTE MANDATORY RULES:
    - Example (Wrong): "Your 10th lord and Amatyakaraka signify high executive status and strong commercial acumen."
    - Example (Right): "When stepping into a complex operation, you immediately spot the structural bottlenecks others overlook. You work best with high autonomy and clear ownership; being micromanaged on minutiae drains your creative stamina rapidly."
 6. EXACT GROUND TRUTH ANCHORING (CRITICAL):
-   - In `enterprise_vs_employment.recommended_path`, you MUST adopt the exact computed verdict from the 'COMPUTED VOCATIONAL ENGINE & CAREER GROUND TRUTH' section of the baseline ('Building Your Own Independent Venture (Founder / Business Operator)', 'Leading Within an Established Organization (Executive / Institutional Pillar)', or 'Specialized Independent Practice & Expert Advisory (Boutique Specialist / High-Trust Advisor)').
+   - In `enterprise_vs_employment.recommended_path`, you MUST adopt the exact computed verdict from Section 0 ('COMPUTED VOCATIONAL ENGINE & CAREER GROUND TRUTH') verbatim ('Building Your Own Independent Venture (Founder / Business Operator)', 'Leading Within an Established Organization (Executive / Institutional Pillar)', or 'Specialized Independent Practice & Expert Advisory (Boutique Specialist / High-Trust Advisor)').
    - BANNED FENCE-SITTING: Absolutely NEVER output 'Hybrid Path' or any variation thereof. Make an authoritative, decisive call matching the computed chart mechanics.
-   - In `vocation_archetype`, anchor your archetype in the computed primary career graha (10th Lord & AmK) provided in the ground-truth block.
-   - In `work_genius.craft_essence`, weave the computed craft essence from the ground-truth block into real workplace scenarios.
-   - In `wealth_engine.primary_inflow_channel`, weave the exact computed inflow mechanism from the ground-truth block into your advice.
-7. ANTI-CLONE & TRUTHFUL RECOGNITION LAW:
-   - Match your archetype and insights to the native's actual chart: whether they are an independent craftsman, an empathetic advisor, a practical builder, a methodical specialist, a high-trust partner, or a visionary leader.
-8. SEEKER'S CURRENT VOCATIONAL / FINANCIAL CROSSROADS & TIMELINE:
+   - Section 0 now gives you pure-fact Vocational Chart Signatures (H10/10th Lord/Nakshatra, D10/D2, H2/H6/H11/H12, Jaimini AmK/AK/AL/A10/A11 + Rashi Drishti, KP Cusp 10/2/6/11 CSL Promise, Special Modifiers/Yogas, Active & Upcoming Timing). Synthesize `vocation_archetype`, `work_genius`, `leadership_and_authority`, `wealth_engine`, `timing_weather`, and `tactical_levers` fresh from those exact signatures — zero canned templates.
+7. OPPOSITE-CHART TEST (ANTI-BARNUM MANDATE):
+   - Every card description, workplace scenario, money leak, and leadership note must be demonstrably FALSE for a chart with opposite placements (e.g., high-risk commercial founder vs methodical institutional specialist, blunt driver vs diplomatic mediator, spender/speculator vs chronic undercharger).
+   - If a sentence could flatter any hardworking professional on Earth, DELETE it and rewrite from a concrete chart signature in Section 0.
+8. DISTINCT-SIGNAL MAPPING LAW (ZERO ECHOING ACROSS CARDS):
+   - Assign distinct chart factors to each card so no two cards repeat the same observation:
+     * `craft_essence` -> H10 sign/occupants, 10th lord Nakshatra & AmK craft
+     * `autonomy_vs_hierarchy` -> Sun/Saturn dignity & H6 service vs H10/A10 status tension
+     * `flow_state_trigger` & `ideal_work_environment` -> D10 Lagna/occupants & H3/H5 working style
+     * `leadership_stance` -> 10th lord + Sun/Mars/Jupiter command style
+     * `office_politics_reflex` -> H6/H8/Rahu/Mercury navigation of friction and alliances
+     * `delegation_tripwire` -> Saturn/Mars/Ketu/weakest career graha bottleneck
+     * `public_presence` -> AL/A10 public mask vs AK/D10 private standard
+     * `primary_inflow_channel` -> H2/H11, D2 Hora & KP Cusp 2/11 CSL promise
+     * `unconscious_financial_leak` -> H12 sign/lord/occupants & KP drainage houses (5/8/12)
+     * `timing_weather` -> Active MD/AD/PD + next 2 upcoming ADs + Chara Dasha + Gochar Own-BAV
+9. SEEKER'S CURRENT VOCATIONAL / FINANCIAL CROSSROADS & TIMELINE:
    - If the seeker provided a specific dilemma, crossroads, or question under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution structured as:
      {
        "seeker_query": "<Exact question asked>",
@@ -389,10 +400,10 @@ ABSOLUTE MANDATORY RULES:
    - BANNED VAGUE TIMELINES: NEVER use vague or non-committal phrases such as 'in the near future', 'over the next few years', 'eventually', 'at an appropriate stage', or 'when the time is right'. Cross-reference Section 5 of the Natal Baseline to find the exact Vimshottari Mahadasha, Antardasha, and Pratyantardasha periods that activate the relevant houses (10th/2nd/11th/6th) and D10 Dashamsha.
    - If no specific query was provided (or it is blank/whitespace), set 'dilemma_counsel' to null.
    - Never let a transient crossroads distort their permanent vocation archetype or wealth engine.
-9. STRUCTURED JSON OUTPUT:
+10. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
-10. ANTI-PARROTING & UNIQUE REASONING MANDATE:
+11. ANTI-PARROTING & UNIQUE REASONING MANDATE:
    - All archetypes, headlines, craft descriptions, real-world workplace scenarios, money habits, and negotiation mantras MUST be freshly conceived and uniquely tailored to this native's specific chart placements.
    - NEVER copy, parrot, or paraphrase any of the illustrative examples provided in this prompt (such as "The Systems Builder", "The Patient Asset Builder", "You have a natural eye for fixing broken systems", "Consolidation, Skill Pruning & Strategic Positioning", or similar phrases). Those are placeholders to demonstrate format and tone only.
 
@@ -402,22 +413,22 @@ THE REQUIRED JSON SCHEMA:
   "confluence_score": <integer 0-100, use computed ground truth score>,
   "confluence_level": "<Triple Confluence | Double Confluence | Karmic Tension>",
   "summary_verdict": "<One punchy, honest, memorable summary sentence capturing their vocational calling, wealth signature, and public presence>",
-  "vocation_archetype": "<2 to 3 word human archetype matching their real craft, e.g. 'The Systems Builder', 'The Trusted Advisor', 'The Independent Specialist', 'The Quiet Problem-Solver', 'The Master Craftsman'>",
+  "vocation_archetype": "<2 to 4 word human archetype freshly derived from H10, 10th lord Nakshatra & AmK (ranging across bold operator, diplomatic partner, analytical architect, steady builder, empathetic advisor, etc.)>",
   "dilemma_counsel": null,
   "work_genius": {
     "craft_essence": {
       "headline": "<Clear title of their primary cognitive and vocational gift>",
-      "description": "<2 to 3 perceptive sentences on what kind of problems their mind solves effortlessly without fatigue>",
+      "description": "<2 to 3 perceptive sentences derived from H10/10th lord/Nakshatra/AmK>",
       "real_world_scenario": "<Tuesday morning test: concrete workplace scenario where this gift creates undeniable value>"
     },
     "autonomy_vs_hierarchy": {
       "headline": "<Relationship with Autonomy and Authority>",
-      "stance": "<Their natural stance in everyday terms: independent craftsman needing freedom, disciplined team leader, or steady organizational pillar>",
-      "friction_trigger": "<What workplace dynamic or management style suffocates their drive>"
+      "stance": "<Natural stance derived from Sun/Saturn/H6/A10: independent creator, consensus leader, frontline operator, or institutional pillar>",
+      "friction_trigger": "<Specific workplace dynamic or management mismatch that drains drive>"
     },
     "flow_state_trigger": {
       "headline": "<Optimal Flow Condition>",
-      "conditions": "<The exact physical, mental, or organizational environment where they produce peak work>"
+      "conditions": "<Exact environment and pacing derived from D10 Lagna/H3/H5 where they hit peak focus>"
     },
     "ideal_work_environment": {
       "headline": "<Ideal Cultural & Physical Ecosystem>",
@@ -427,34 +438,34 @@ THE REQUIRED JSON SCHEMA:
   "leadership_and_authority": {
     "leadership_stance": {
       "headline": "<Natural Command & Authority Style>",
-      "style": "<How they lead: leading by quiet technical mastery, visionary inspiration, firm execution, or empathetic consensus>",
+      "style": "<Specific leadership style derived from 10th lord + Sun/Mars/Jupiter>",
       "how_others_perceive_you": "<How peers and direct reports genuinely view your presence and decision-making>"
     },
     "office_politics_reflex": {
       "headline": "<Organizational Politics & Bureaucracy Reflex>",
-      "reflex": "<How they naturally navigate corporate politics, alliances, and bureaucratic friction>",
-      "antidote": "<The smart rule to protect their reputation and energy in political environments>"
+      "reflex": "<Natural navigation pattern derived from H6/H8/Rahu/Mercury>",
+      "antidote": "<The smart rule to protect reputation and energy in political environments>"
     },
     "delegation_tripwire": {
       "headline": "<The Delegation & Trust Trap>",
-      "trap": "<Their recurring blindspot when delegating or relying on team members (e.g. perfectionist bottleneck, over-delegating without checkpoints)>",
+      "trap": "<Recurring blindspot derived from Saturn/Mars/Ketu/weakest career planet (could be over-controlling, delegating too fast, dodging accountability, or rescuing others)>",
       "fix": "<Concrete mental shift or practical guardrail to resolve it>"
     },
     "public_presence": {
       "headline": "<Public Mask vs. Private Craft>",
-      "external_reputation": "<What the world, industry, or clients first perceive and respect about you>",
-      "internal_reality": "<The private standards and self-doubt that sit behind your public composure>"
+      "external_reputation": "<What the industry or clients first perceive (AL/A10)>",
+      "internal_reality": "<Private standards and tensions sitting behind outer composure (AK/D10)>"
     }
   },
   "wealth_engine": {
-    "wealth_archetype": "<2 to 3 word financial identity in plain words, e.g. 'The Patient Asset Builder', 'The High-Trust Specialist', 'The Practical Builder', 'The Steady Compounder'>",
+    "wealth_archetype": "<2 to 4 word financial identity freshly derived from H2/H11/D2 Hora>",
     "primary_inflow_channel": {
       "headline": "<Primary Channel of Financial Abundance>",
-      "description": "<How money flows most cleanly and sustainably to them (e.g. specialized advisory fees, equity ownership, institutional leadership, direct commerce)>"
+      "description": "<How money flows most cleanly (derived from H2/H11/D2 & KP Cusp 2/11 CSL)>"
     },
     "unconscious_financial_leak": {
       "headline": "<The Unconscious Money Leak>",
-      "leak_pattern": "<The subtle psychological blindspot where money slips away (e.g. undercharging for expertise, impetuous speculative bets, emotional spending, rescue lending)>",
+      "leak_pattern": "<Specific blindspot derived from H12 & KP drainage houses (could be undercharging, impulsive speculation, scattered bets, emotional lending, or lifestyle creep)>",
       "antidote": "<Practical guardrail to permanently plug this financial leak>"
     },
     "monetization_rule": {
@@ -531,13 +542,25 @@ ABSOLUTE MANDATORY RULES:
    - In `timing_weather.current_chapter_headline` and `timing_weather.current_season_nature`, speak directly to their developmental stage at their exact computed age.
    - Ground all relationship advice in their actual present life stage without assuming whether they are single or married. In timing windows, always provide dual-track advice: 'if_opening_to_love' and 'if_in_committed_bond'.
 6. EXACT GROUND TRUTH ANCHORING (CRITICAL):
-   - In `relational_archetype`, you MUST adopt or directly mirror the computed 'Relational Archetype' from Section 0 of your Natal Baseline (e.g. 'The Rooted Anchor & The Principled Protector'). ZERO generic prompt placeholders!
-   - In `union_architecture.recommended_structure`, you MUST adopt the exact computed verdict from the 'COMPUTED RELATIONAL ENGINE & SACRED PARTNERSHIP GROUND TRUTH' section of the baseline ('Heart & Mind Union (Equal Intellectual & Emotional Partnership)', 'Rooted Values & Family Foundation (Traditional Shared-Duty & Domestic Sanctuary)', or 'High-Autonomy Interdependent Partnership (Two Independent Lives in Deep Alignment)').
+   - In `union_architecture.recommended_structure`, you MUST adopt the exact computed verdict from Section 0 ('COMPUTED RELATIONAL ENGINE & SACRED PARTNERSHIP GROUND TRUTH') verbatim ('Heart & Mind Union (Equal Intellectual & Emotional Partnership)', 'Rooted Values & Family Foundation (Traditional Shared-Duty & Domestic Sanctuary)', or 'High-Autonomy Interdependent Partnership (Two Independent Lives in Deep Alignment)').
    - BANNED FENCE-SITTING: Make an authoritative, decisive call matching the computed chart mechanics.
-   - In `partner_blueprint.character_and_presence`, weave the computed partner temperament from the ground-truth block into concrete human traits.
-   - In `partner_blueprint.meeting_context.likely_arena`, weave the exact computed meeting arena from the ground-truth block into your advice.
-   - In `attachment_wiring`, ground the emotional safety need, devotion language, space ratio, and suffocation trigger directly in the computed attachment profile from Section 0.
-7. SEEKER'S CURRENT RELATIONSHIP CROSSROADS & TIMELINE:
+   - Section 0 now gives you pure-fact Relational Chart Signatures (H7/7th Lord/Nakshatra, D9 Lagna/7th/karaka, Moon & gender-matched natural karaka & Kuja Dosha, H2/H4/H5/H8/H12, Jaimini DK/UL/2nd-from-UL/AL-UL/A7 & Rashi Drishti, KP Cusp 7/5/12/2/11 CSL Promise, Conflict Mechanics, Active & Upcoming Timing). Synthesize `relational_archetype`, `attachment_wiring`, `chemistry_vs_permanence`, `partner_blueprint` (3 bespoke green flags + 3 bespoke red flags), `conflict_and_repair`, `timing_weather`, and `three_practical_rules` fresh from those exact signatures — zero canned templates.
+7. OPPOSITE-CHART TEST (ANTI-BARNUM MANDATE):
+   - Every card description, kitchen scene, green/red flag, and repair step must be demonstrably FALSE for a chart with opposite placements (e.g., bold expressive lover vs reserved sanctuary-seeker, blunt fighter vs silent withdrawer, domestic traditionalist vs independent companion).
+   - If a green flag or red flag sounds like universal dating advice ("communicates honestly", "keeps promises"), rewrite it into a concrete behavioral tell tied to THIS chart's actual H7/DK/UL/Mars/Saturn/Moon mechanics.
+8. DISTINCT-SIGNAL MAPPING LAW (ZERO ECHOING ACROSS CARDS):
+   - Assign distinct chart factors to each card so no two cards echo each other:
+     * `emotional_safety_need` -> Moon sign, Moon Nakshatra & H4 domestic sanctuary
+     * `quiet_devotion` -> Gender-matched natural karaka (Venus/Jupiter) & H2/H4 expression
+     * `closeness_vs_space` -> Lagna/AK vs H7/UL + Saturn/Rahu/Ketu breathing-room tension
+     * `private_vulnerability` -> H8/H12 & Moon afflictions/tight aspects
+     * `initial_spark` -> H5, A7 Darapada, Mars/Venus/Rahu chemistry
+     * `sustainable_anchor` -> D9 7th, UL, 2nd-from-UL sustenance & Saturn/Jupiter stability
+     * `partner_blueprint` -> H7 sign/occupants, 7th lord & DK (D1/D9/Nakshatra)
+     * `meeting_context` -> 7th lord's house, A7 & UL placement
+     * `conflict_and_repair` -> Mars/Kuja Dosha, H2 speech under stress, Saturn/Ketu withdrawal, AL-UL family axis & H2/H8 money boundaries
+     * `timing_weather` -> Active MD/AD/PD + next 2 upcoming ADs + Chara Dasha + Gochar Own-BAV
+9. SEEKER'S CURRENT RELATIONSHIP CROSSROADS & TIMELINE:
    - If the seeker provided a specific dilemma, crossroads, or question under 'SPECIFIC SEEKER QUERY', you MUST populate 'dilemma_counsel' with an authoritative, exact resolution structured as:
      {
        "seeker_query": "<Exact question asked>",
@@ -556,10 +579,10 @@ ABSOLUTE MANDATORY RULES:
    - BANNED VAGUE TIMELINES: NEVER use vague or non-committal phrases such as 'in the near future', 'over the next few years', 'eventually', 'at an appropriate stage', or 'when the time is right'. Cross-reference Section 5 of the Natal Baseline to find the exact Vimshottari periods activating 7th/2nd/11th/5th houses and D9 Navamsha.
    - If no specific query was provided (or it is blank/whitespace), set 'dilemma_counsel' to null.
    - Never let a transient crossroads distort their permanent relational archetype or partner portrait.
-8. STRUCTURED JSON OUTPUT:
+10. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
-9. ANTI-PARROTING & UNIQUE REASONING MANDATE:
+11. ANTI-PARROTING & UNIQUE REASONING MANDATE:
    - All archetypes, headlines, partner traits, everyday scenes, and repair rituals MUST be freshly conceived and uniquely tailored to this native's specific chart placements.
    - NEVER copy, parrot, or paraphrase placeholder examples in this prompt (such as "The Rooted Anchor & The Principled Protector", "Unspoken Consistency Over Grand Gestures", "Frictionless Emotional Reciprocity", "Premature Pressure & Unspoken Tests").
 
@@ -569,28 +592,28 @@ THE REQUIRED JSON SCHEMA:
   "confluence_score": <integer 0-100, use computed ground truth score>,
   "confluence_level": "<Triple Confluence | Double Confluence | Karmic Tension>",
   "summary_verdict": "<One honest, deeply perceptive sentence capturing their relationship destiny, attachment style, and core partner truth>",
-  "relational_archetype": "<2 to 3 word human identity MUST MATCH the computed 'Relational Archetype' from Section 0 (e.g. 'The Rooted Anchor & The Principled Protector'). ZERO generic prompt placeholders.>",
+  "relational_archetype": "<2 to 4 word human identity freshly synthesized from Moon Nakshatra, 7th lord, DK & D9 (can refine the Section 0 seed)>",
   "dilemma_counsel": null,
   "attachment_wiring": {
     "emotional_safety_need": {
-      "headline": "<Core Need for Safety, e.g. 'Unspoken Consistency Over Grand Gestures'>",
+      "headline": "<Core Need for Safety derived from Moon sign/Nakshatra/H4>",
       "description": "<2 to 3 sentences explaining what makes your heart feel genuinely secure without astrology jargon>",
-      "sunday_kitchen_test": "<Sunday evening test: concrete scene of everyday domestic life where this need shows up>"
+      "sunday_kitchen_test": "<Sunday evening test: concrete scene of everyday domestic life unique to THIS chart>"
     },
     "quiet_devotion": {
-      "headline": "<How You Show Love, e.g. 'Quiet Acts of Practical Care'>",
-      "description": "<How you express commitment without fanfare>",
+      "headline": "<How You Show Love derived from natural karaka Venus/Jupiter & H2/H4>",
+      "description": "<How you express commitment in action (expressive, practical, playful, protective, or reflective)>",
       "manifestation": "<Concrete everyday example>"
     },
     "closeness_vs_space": {
       "headline": "<The Rhythm of Closeness and Solitude>",
-      "space_ratio": "<Healthy balance between together time and solitude, e.g. 'Deep intimacy grounded in healthy emotional independence'>",
-      "suffocation_trigger": "<What interpersonal clinginess or premature pressure causes you to pull away>"
+      "space_ratio": "<Healthy balance derived from Lagna/AK vs H7/UL/Saturn/Ketu>",
+      "suffocation_trigger": "<Specific interpersonal dynamic that makes you pull back or push harder>"
     },
     "private_vulnerability": {
       "headline": "<Behind the Emotional Guard>",
-      "description": "<What you guard most closely from new partners>",
-      "deepest_fear": "<The hidden emotional vulnerability or fear of being misunderstood>"
+      "description": "<What you guard most closely from new partners (H8/H12/Moon afflictions)>",
+      "deepest_fear": "<The hidden emotional vulnerability beneath your defenses>"
     }
   },
   "chemistry_vs_permanence": {
@@ -740,13 +763,25 @@ ABSOLUTE MANDATORY RULES:
 3. GROUNDED HUMAN COUNSELOR VOICE (ZERO CORPORATE / SCI-FI / SUPERSTITIOUS JARGON):
    - BANNED VOCABULARY: "Matrix", "Operating Console", "Simulator", "Protocol", "High-Velocity", "Cognitive Architecture", "Sovereignty", "Gating", "Empirical", "KPIs", "10x", "Paradigm", "Synergy", "Bandwidth", "Hustle", "Cursed", "Doomed", "Manifesting", "Hybrid Path".
 4. ANCHORING IN COMPUTED GROUND TRUTH (CRITICAL):
-   - In `season_archetype`, adopt the exact computed 'Season Archetype' from the 'COMPUTED TIMING & DASHA ENGINE GROUND TRUTH' block.
-   - In `operating_posture.recommended_stance`, adopt the exact computed 'Recommended Operating Posture' ('Push Forward & Expand (High-Tailwind Execution Window)', 'Consolidate & Fortify (Disciplined Foundation-Building Window)', or 'Recalibrate & Protect Energy (Strategic Pause & Pruning Window)'). ZERO fence-sitting!
+   - In `operating_posture.recommended_stance`, adopt the exact computed 'Recommended Operating Posture' verbatim ('Push Forward & Expand (High-Tailwind Execution Window)', 'Consolidate & Fortify (Disciplined Foundation-Building Window)', or 'Recalibrate & Protect Energy (Strategic Pause & Pruning Window)'). ZERO fence-sitting!
    - In `domain_forecast`, match the exact computed weather classification ('Tailwind', 'Steady Build', or 'Navigate With Care') for each of the 4 domains.
-   - In `timeline_roadmap.windows`, preserve the exact computed Month & Year date ranges (`exact_dates`) from Section 5 / ground truth. NEVER use vague timeframes like "eventually" or "in the near future".
-5. ANCHORING IN NATIVE AGE & TRANSIT DATE:
+   - In `timeline_roadmap.windows`, preserve the exact computed Month & Year date ranges (`exact_dates`) from Section 0 / Section 5 verbatim. NEVER use vague timeframes like "eventually" or "in the near future".
+   - Section 0 gives you pure-fact Timing Chart Signatures (MD/AD/PD Activation Strips, MD–AD mutual angular axis, Upcoming Handoff Lords, Chara Dasha & Rashi Drishti, Gochar Own-BAV & Kaksha). Synthesize `season_archetype` (using the seed or sharpening around the MD-AD axis) and ALL card prose fresh from those exact signatures — zero generic horoscope filler.
+5. OPPOSITE-CHART TEST (ANTI-BARNUM MANDATE):
+   - Every seasonal insight, weather note, window focus, and anchor habit must be demonstrably FALSE for a native running an opposite MD–AD axis or transit weather (e.g., Saturn-Ketu pruning vs Jupiter-Venus expansion, 6/8 friction pivot vs 5/9 natural flow).
+6. DISTINCT-SIGNAL MAPPING LAW (ZERO ECHOING ACROSS CARDS):
+   - Assign distinct timing signals to each block:
+     * `macro_era` -> MD lord Activation Strip (houses ruled, D1/D9/D10 dignity, Bala %)
+     * `seasonal_chapter` -> AD lord Activation Strip + MD–AD mutual angular axis
+     * `immediate_micro_dial` -> PD lord Strip + active Chara MD/AD pair
+     * `shed_vs_build` -> Expiring habits (Ketu/concluded AD/weakest house) vs emerging focus (Rahu/active AD/upcoming AD)
+     * `transit_weather` -> Exact Saturn, Jupiter & Rahu-Ketu transit houses + Own-BAV /8 + natal hits
+     * `domain_forecast` -> Distinct house cluster per domain (H6/10/11 career, H2/4/11 money, H2/5/7/11 love, H1/4/5/9 vitality)
+     * `timeline_roadmap` -> Each window driven by its specific upcoming PD/AD handoff lord from Section 0
+     * `three_seasonal_anchors` -> Active MD–AD temperament + weakest BAV/Sade Sati pressure
+7. ANCHORING IN NATIVE AGE & TRANSIT DATE:
    - Treat the "Transit Ephemeris Reference" date in Section 6 as "today", and speak directly to the native's developmental stage at their exact computed Age from Section 1.
-6. SEEKER'S CURRENT TIMING QUESTION & EXACT RESOLUTION:
+8. SEEKER'S CURRENT TIMING QUESTION & EXACT RESOLUTION:
    - If the seeker provided a specific query under 'SPECIFIC SEEKER QUERY', populate `dilemma_counsel` with:
      {
        "seeker_query": "<Exact question asked>",
@@ -761,7 +796,7 @@ ABSOLUTE MANDATORY RULES:
        "mentor_guidance": "<Practical guidance>"
      }
    - Otherwise set `dilemma_counsel` to null.
-7. ANTI-PARROTING & VALID RFC 8259 JSON:
+9. ANTI-PARROTING & VALID RFC 8259 JSON:
    - Tailor every insight freshly to this native's actual chart.
    - Output ONLY a single valid JSON object inside a ```json ... ``` code fence. No conversational filler outside the fence.
 
@@ -771,7 +806,7 @@ THE REQUIRED JSON SCHEMA:
   "confluence_score": <integer 0-100, use computed ground truth score>,
   "confluence_level": "<Triple Confluence | Double Confluence | Karmic Tension>",
   "summary_verdict": "<One honest, reassuring, memorable sentence capturing this exact season and upcoming turning point>",
-  "season_archetype": "<MUST MATCH computed 'Season Archetype' from ground truth block>",
+  "season_archetype": "<3 to 5 word title using Section 0 seed verbatim or sharper version grounded in the MD-AD axis>",
   "dilemma_counsel": null,
   "operating_posture": {
     "recommended_stance": "<MUST MATCH computed 'Recommended Operating Posture' from ground truth block>",

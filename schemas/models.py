@@ -2,8 +2,9 @@
 
 from datetime import datetime
 from typing import Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.constants import (
     AyanamshaType,
@@ -79,6 +80,27 @@ class BirthInput(BaseModel):
     node_type: NodeType = Field(default=NodeType.MEAN, description="Lunar node calculation mode (True or Mean)")
     house_system: HouseSystemType = Field(default=HouseSystemType.PLACIDUS, description="Primary house system")
     gender: str = Field(default="male", description="Gender of the native ('male', 'female', 'other')")
+
+    @model_validator(mode="after")
+    def _validate_calendar_date_and_timezone(self) -> "BirthInput":
+        """Rejects impossible calendar dates (e.g. Feb 30) and invalid IANA timezones."""
+        try:
+            datetime(
+                year=self.year,
+                month=self.month,
+                day=self.day,
+                hour=self.hour,
+                minute=self.minute,
+                second=int(self.second),
+            )
+        except ValueError as exc:
+            raise ValueError(f"Invalid birth date/time: {exc}") from exc
+
+        try:
+            ZoneInfo(self.location.timezone_str)
+        except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+            raise ValueError(f"Invalid or unrecognized IANA timezone: '{self.location.timezone_str}'") from exc
+        return self
 
 
 class PlanetPositionModel(BaseModel):

@@ -270,13 +270,21 @@ class AspectsEngine:
 
                 if p1_aspects_p2 and p2_aspects_p1:
                     processed_pairs.add(pair_key)
-                    off1 = next(c.aspect_offset for c in p1_casts if c.target_house == p2_house)
-                    off2 = next(c.aspect_offset for c in p2_casts if c.target_house == p1_house)
-                    rel_str = f"Opposite 7th-7th" if off1 == 7 and off2 == 7 else f"{p1_enum.value} {off1}th ↔ {p2_enum.value} {off2}th"
+                    if p1_enum.value <= p2_enum.value:
+                        first_enum, second_enum = p1_enum, p2_enum
+                    else:
+                        first_enum, second_enum = p2_enum, p1_enum
+                    off1 = next(c.aspect_offset for c in planets_cast_map[first_enum] if c.target_house == planet_houses[second_enum])
+                    off2 = next(c.aspect_offset for c in planets_cast_map[second_enum] if c.target_house == planet_houses[first_enum])
+                    rel_str = (
+                        "Opposite 7th-7th"
+                        if off1 == 7 and off2 == 7
+                        else f"{first_enum.value} {_format_ordinal(off1)} ↔ {second_enum.value} {_format_ordinal(off2)}"
+                    )
                     mutual_aspects_list.append(
                         MutualAspectPair(
-                            planet1=pair_key[0],
-                            planet2=pair_key[1],
+                            planet1=first_enum.value,
+                            planet2=second_enum.value,
                             relation=rel_str,
                         )
                     )

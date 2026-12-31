@@ -4,6 +4,7 @@ Generates scalable SVG charts in ivory (light) and dark themes,
 supporting both Sanskrit and English sign notation.
 """
 
+import html
 from typing import Optional
 
 from core.constants import ZODIAC_SIGNS, PlanetEnum
@@ -116,6 +117,7 @@ def generate_north_indian_svg(
                 else p_varga.sign_name
             )
             is_retro = chart.planets[p_name].is_retrograde if chart and p_name in chart.planets else False
+            is_comb = chart.planets[p_name].is_combust if chart and p_name in chart.planets else False
             is_ex = bool(p_varga.sign_id == EXALTATION_SIGNS.get(p_name))
             is_deb = bool(p_varga.sign_id == DEBILITATION_SIGNS.get(p_name))
             house_planets[h_num].append({
@@ -126,7 +128,7 @@ def generate_north_indian_svg(
                 "intra_deg_dms": p_varga.dms.formatted,
                 "intra_deg_str": f"{int(p_varga.intra_sign_degree)}°{int((p_varga.intra_sign_degree%1)*60):02d}'",
                 "is_retro": is_retro,
-                "is_combust": False,
+                "is_combust": is_comb,
                 "is_exalted": is_ex,
                 "is_debilitated": is_deb,
                 "nak_name": "",
@@ -206,7 +208,7 @@ def generate_north_indian_svg(
                 "is_transit": True,
                 "nak_name": "",
                 "pada": 0,
-                "sign_name": p_pos.sign.sanskrit_name,
+                "sign_name": p_pos.sign.english_name if sign_mode == "english" else p_pos.sign.sanskrit_name,
             })
 
     # Theme-specific color parameters (Warm Ivory vs Deep Espresso)
@@ -237,11 +239,14 @@ def generate_north_indian_svg(
         lagna_text = "#92400E"
 
     # 4. Generate SVG Elements (Canvas 800x800)
+    safe_title = html.escape(title.upper())
+    safe_asc_sign = html.escape(asc_sign_name)
+    safe_asc_dms = html.escape(asc_dms)
     svg_parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" '
         f'width="100%" height="100%" style="width:100%;height:100%;max-width:100%;display:block;" class="vedic-chart north-chart select-none">',
-        f'<title>{title.upper()} - Asc: {asc_sign_name} ({asc_dms})</title>',
-        f'<desc>{title.upper()} Asc: {asc_sign_name} {asc_dms} D1 RASHI CHART</desc>',
+        f'<title>{safe_title} - Asc: {safe_asc_sign} ({safe_asc_dms})</title>',
+        f'<desc>{safe_title} Asc: {safe_asc_sign} {safe_asc_dms}</desc>',
         f"""
         <defs>
             <radialGradient id="{p}espressoBg" cx="50%" cy="50%" r="70%">
@@ -249,18 +254,8 @@ def generate_north_indian_svg(
                 <stop offset="60%" stop-color="#161412" />
                 <stop offset="100%" stop-color="#100E0D" />
             </radialGradient>
-            <radialGradient id="{p}swissOnyxBg" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stop-color="#1E1B18" />
-                <stop offset="60%" stop-color="#161412" />
-                <stop offset="100%" stop-color="#100E0D" />
-            </radialGradient>
 
             <radialGradient id="{p}ivoryBg" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stop-color="#FFFDF9" />
-                <stop offset="60%" stop-color="#FAF7F2" />
-                <stop offset="100%" stop-color="#F5F2EB" />
-            </radialGradient>
-            <radialGradient id="{p}swissPorcelainBg" cx="50%" cy="50%" r="70%">
                 <stop offset="0%" stop-color="#FFFDF9" />
                 <stop offset="60%" stop-color="#FAF7F2" />
                 <stop offset="100%" stop-color="#F5F2EB" />

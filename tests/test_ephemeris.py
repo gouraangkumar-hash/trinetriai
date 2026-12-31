@@ -294,3 +294,106 @@ class TestEphemerisCalculations:
         assert chart.is_polar_fallback is True
         assert chart.house_system_used == HouseSystemType.PORPHYRY
         assert len(chart.placidus_houses) == 12
+
+
+class TestPhase2Hardening:
+    def test_bundled_swisseph_se1_active_no_moshier_fallback(
+        self,
+        engine: EphemerisEngine,
+    ) -> None:
+        """Bundled DE431 .se1 files must be loaded so swe.calc_ut uses SWIEPH, not MOSEPH."""
+        import swisseph as swe
+        from core.ephemeris import SWE_LOCK
+
+        _ = engine
+        with SWE_LOCK:
+            _, ret_flag = swe.calc_ut(2451545.0, 0, swe.FLG_SWIEPH | swe.FLG_SPEED)
+        assert ret_flag & swe.FLG_SWIEPH
+        assert not (ret_flag & swe.FLG_MOSEPH)
+        assert ret_flag == 258
+
+    def test_concurrent_ayanamsha_thread_safety(
+        self,
+        engine: EphemerisEngine,
+        jaipur_birth_input: BirthInput,
+    ) -> None:
+        """Concurrent mixed ayanamsha calculations must match single-threaded results."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        lahiri_in = jaipur_birth_input.model_copy(update={"ayanamsha": AyanamshaType.LAHIRI})
+        raman_in = jaipur_birth_input.model_copy(update={"ayanamsha": AyanamshaType.RAMAN})
+        ref_lahiri = engine.calculate_chart(lahiri_in)
+        ref_raman = engine.calculate_chart(raman_in)
+
+        tasks = [lahiri_in if i % 2 == 0 else raman_in for i in range(24)]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(engine.calculate_chart, tasks))
+
+        for inp, chart in zip(tasks, results):
+            ref = ref_lahiri if inp.ayanamsha == AyanamshaType.LAHIRI else ref_raman
+            assert abs(chart.ayanamsha_value - ref.ayanamsha_value) < 1e-9
+            assert abs(chart.angles.ascendant - ref.angles.ascendant) < 1e-9
+
+    def test_sripathi_house_system_distinct_from_placidus_and_equal_from_asc(
+        self,
+        engine: EphemerisEngine,
+        jaipur_birth_input: BirthInput,
+    ) -> None:
+        """Sripathi uses 'S' (distinct from Placidus) and Equal ('A') starts from Ascendant."""
+        sri_chart = engine.calculate_chart(
+            jaipur_birth_input.model_copy(update={"house_system": HouseSystemType.SRIPATHI})
+        )
+        plac_chart = engine.calculate_chart(
+            jaipur_birth_input.model_copy(update={"house_system": HouseSystemType.PLACIDUS})
+        )
+        eq_chart = engine.calculate_chart(
+            jaipur_birth_input.model_copy(update={"house_system": HouseSystemType.EQUAL})
+        )
+
+        assert sri_chart.house_system_used == HouseSystemType.SRIPATHI
+        assert abs(sri_chart.placidus_houses[1].cusp_longitude - plac_chart.placidus_houses[1].cusp_longitude) > 0.1
+
+        assert eq_chart.house_system_used == HouseSystemType.EQUAL
+        eq_asc = eq_chart.angles.ascendant
+        assert abs(((eq_chart.placidus_houses[0].cusp_longitude - eq_asc + 180.0) % 360.0) - 180.0) < 1e-6
+        for i in range(12):
+            expected = (eq_asc + i * 30.0) % 360.0
+            actual = eq_chart.placidus_houses[i].cusp_longitude
+            assert abs(((actual - expected + 180.0) % 360.0) - 180.0) < 1e-6
+
+    def test_decimal_to_dms_no_60_arcseconds_and_intra_sign_clamp(self) -> None:
+        """DMS rollover prevents 60.00\" and intra-sign formatting clamps strictly below 30°."""
+        from core.astro_utils import intra_sign_to_dms
+
+        d, m, s, formatted = decimal_to_dms(10.0 + 59.996 / 3600.0)
+        assert (d, m, s, formatted) == (10, 1, 0.0, '10° 01\' 00.00"')
+        assert '60.00"' not in formatted
+
+        assert intra_sign_to_dms(29.9999999)[0] == 29
+        placement = get_sign_placement(29.9999999)
+        assert placement["dms"]["degrees"] == 29
+        assert '60.00"' not in placement["dms"]["formatted"]
+
+    def test_birth_input_rejects_invalid_calendar_date_and_timezone(self) -> None:
+        """BirthInput validator rejects impossible calendar dates and unknown IANA timezones."""
+        from pydantic import ValidationError
+
+        with pytest.raises(ValidationError):
+            BirthInput(
+                year=1995,
+                month=2,
+                day=31,
+                hour=12,
+                minute=0,
+                location=GeoLocationModel(latitude=26.9, longitude=75.8, timezone_str="Asia/Kolkata"),
+            )
+
+        with pytest.raises(ValidationError):
+            BirthInput(
+                year=1995,
+                month=10,
+                day=15,
+                hour=12,
+                minute=0,
+                location=GeoLocationModel(latitude=26.9, longitude=75.8, timezone_str="Invalid/Timezone"),
+            )

@@ -13,7 +13,7 @@ from typing import Final, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.astro_utils import decimal_to_dms
+from core.astro_utils import intra_sign_to_dms
 from core.constants import ZODIAC_SIGNS, PlanetEnum, ZodiacSignEnum
 from schemas.models import DMSModel, UnifiedChartData
 
@@ -159,7 +159,7 @@ class JaiminiEngine:
 
     @staticmethod
     def _build_dms(degrees: float) -> DMSModel:
-        d, m, s, formatted = decimal_to_dms(degrees)
+        d, m, s, formatted = intra_sign_to_dms(degrees)
         return DMSModel(degrees=d, minutes=m, seconds=s, formatted=formatted)
 
     # --- Chara Karakas ---

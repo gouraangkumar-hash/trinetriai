@@ -12,7 +12,7 @@ Computes:
 from typing import Dict, List, Optional, Tuple
 
 from core.astro_utils import angular_distance, normalize_degrees
-from core.constants import PlanetEnum, ZODIAC_SIGNS
+from core.constants import PLANET_NATURAL_DOSHA_WEIGHTS, SIGN_DOSHA_WEIGHTS, PlanetEnum, ZODIAC_SIGNS
 from engines.ashtakavarga import AshtakavargaFullReport
 from engines.compatibility.schemas import (
     CrossAshtakavargaEntry,
@@ -56,31 +56,9 @@ _PLANET_GLYPHS: Dict[str, str] = {
     "Ketu": "☋",
 }
 
-_SIGN_DOSHA_MAP: Dict[int, Dict[str, float]] = {
-    1: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    2: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
-    3: {"vata": 0.8, "pitta": 0.2, "kapha": 0.0},
-    4: {"kapha": 1.0, "pitta": 0.0, "vata": 0.0},
-    5: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    6: {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
-    7: {"vata": 0.7, "kapha": 0.3, "pitta": 0.0},
-    8: {"pitta": 0.7, "kapha": 0.3, "vata": 0.0},
-    9: {"pitta": 0.7, "vata": 0.3, "kapha": 0.0},
-    10: {"vata": 0.6, "kapha": 0.4, "pitta": 0.0},
-    11: {"vata": 0.9, "pitta": 0.1, "kapha": 0.0},
-    12: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
-}
-
+_SIGN_DOSHA_MAP: Dict[int, Dict[str, float]] = SIGN_DOSHA_WEIGHTS
 _PLANET_NATURAL_DOSHA: Dict[PlanetEnum, Dict[str, float]] = {
-    PlanetEnum.SUN: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    PlanetEnum.MOON: {"kapha": 0.75, "vata": 0.25, "pitta": 0.0},
-    PlanetEnum.MARS: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
-    PlanetEnum.MERCURY: {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
-    PlanetEnum.JUPITER: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
-    PlanetEnum.VENUS: {"kapha": 0.7, "vata": 0.3, "pitta": 0.0},
-    PlanetEnum.SATURN: {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
-    PlanetEnum.RAHU: {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
-    PlanetEnum.KETU: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    PlanetEnum(name): weights for name, weights in PLANET_NATURAL_DOSHA_WEIGHTS.items()
 }
 
 _AXIS_LABELS: Dict[int, Tuple[str, str, float]] = {

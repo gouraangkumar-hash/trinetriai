@@ -35,19 +35,28 @@ def decimal_to_dms(decimal_deg: float) -> tuple[int, int, float, str]:
     m = int(math.floor(rem_min))
     s = (rem_min - m) * 60.0
 
-    # Handle edge case where rounding seconds pushes minutes to 60
-    if round(s, 4) >= 60.0:
+    # Handle edge case where 2-decimal formatted rounding pushes seconds to 60.00
+    if round(s, 2) >= 60.0:
         s = 0.0
         m += 1
         if m >= 60:
             m = 0
             d += 1
 
+    s_disp = round(s, 2)
     prefix = "-" if is_negative else ""
-    formatted = f'{prefix}{d}° {m:02d}\' {s:05.2f}"'
+    formatted = f'{prefix}{d}° {m:02d}\' {s_disp:05.2f}"'
     final_deg = -d if is_negative else d
 
     return final_deg, m, round(s, 4), formatted
+
+
+def intra_sign_to_dms(intra_deg: float) -> tuple[int, int, float, str]:
+    """Formats an intra-sign degree strictly clamped inside [0°, 30°)."""
+    d, m, s, formatted = decimal_to_dms(intra_deg)
+    if d >= 30:
+        return 29, 59, 59.99, '29° 59\' 59.99"'
+    return d, m, s, formatted
 
 
 def get_sign_placement(longitude: float) -> dict[str, Any]:
@@ -65,7 +74,7 @@ def get_sign_placement(longitude: float) -> dict[str, Any]:
     intra_sign_deg = lon_norm % 30.0
 
     sign_info = ZODIAC_SIGNS[sign_idx]
-    deg, minutes, seconds, dms_str = decimal_to_dms(intra_sign_deg)
+    deg, minutes, seconds, dms_str = intra_sign_to_dms(intra_sign_deg)
 
     return {
         "id": sign_info["id"],

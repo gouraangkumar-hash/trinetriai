@@ -159,8 +159,9 @@ ABSOLUTE MANDATORY RULES:
      }
      Identify the queried matter's governing house and natural karaka, state whether Parashari mechanics promise the event, and extract the exact Month & Year timeline window from Section 5 Dasha dates.
    - If no specific query is provided, set "query_resolution" to null.
-7. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, traits, blessings, and lessons MUST be freshly conceived and uniquely tailored to this native's specific Parashari factors. NEVER copy or repeat the placeholder examples in this prompt (such as "The Patient Asset Builder", "Natural Eye for Broken Systems", "The Perfectionist Bottleneck").
+7. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, traits, blessings, and lessons MUST be freshly conceived and uniquely tailored to this native's specific Parashari factors.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must fail if handed to a chart with opposite placements (e.g., bold risk-taker vs methodical specialist, solo craftsman vs institutional pillar). Zero generic flattery or stock boilerplate.
 8. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
@@ -170,22 +171,22 @@ THE REQUIRED JSON SCHEMA:
 {
   "school": "parashari",
   "pillar": "career",
-  "archetype": "<2 to 3 word human archetype matching their classical vocational roots, e.g. 'The Patient Asset Builder', 'The Institutional Pillar', 'The Master Craftsman'>",
+  "archetype": "<2 to 4 word human archetype matching their actual classical vocational factors (bold initiator, steady builder, analytical specialist, diplomatic advisor, etc.)>",
   "summary_verdict": "<One punchy, honest sentence summarizing their classical vocational backbone and financial stability>",
   "query_resolution": null,
   "metrics": {
-    "tenth_house_lord": "<10th lord & house condition, e.g. 'Mars in 10th House (Natural Executive Drive)'>",
-    "d10_dashamsha_dignity": "<D10 confirmation, e.g. 'Strong Angular Dignity (High Professional Stamina)'>",
-    "dhana_raja_yogas": "<Wealth & status formations, e.g. 'Dhana Yoga via 2nd & 11th Lords (Steady Compounding)'>",
-    "career_dasha_impact": "<Active dasha impact on vocation, e.g. 'Active Period Demands Consolidation & Craft Mastery'>"
+    "tenth_house_lord": "<10th lord, Nakshatra & house condition>",
+    "d10_dashamsha_dignity": "<D10 Lagna/10th/lord confirmation>",
+    "dhana_raja_yogas": "<Verified wealth & status formations or absence thereof>",
+    "career_dasha_impact": "<Active MD/AD impact on H2/H6/H10/H11>"
   },
   "what_you_are": {
-    "headline": "<Core Vocational Backbone & Calling, e.g. 'The Quiet Builder Who Delivers Where Others Panic'>",
+    "headline": "<Core Vocational Backbone & Calling derived from 10th house/lord/Nakshatra>",
     "bottom_line": "<1 punchy sentence capturing their innate vocational strength in plain words>",
     "traits": [
-      "<Point 1: Natural work rhythm, problem-solving craft, and stamina without astrology jargon>",
-      "<Point 2: Relationship with authority, hierarchy, and professional standards>",
-      "<Point 3: How your work backbone and focus hold up during organizational crises>"
+      "<Point 1: Natural work rhythm, problem-solving craft, and pace without astrology jargon>",
+      "<Point 2: Relationship with authority, hierarchy, autonomy, and professional standards>",
+      "<Point 3: How your focus holds up during workplace friction or high stakes>"
     ]
   },
   "why_you_are": {
@@ -193,20 +194,20 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Where Wealth Flows Naturally vs. Professional Lessons>",
     "strengths": [
       {
-        "name": "<Human name for Classical Blessing 1, e.g. 'Natural Eye for Broken Systems'>",
-        "description": "<Clear, warm explanation of this professional gift and why it comes easily to you>",
+        "name": "<Distinct Human Name for Classical Career Blessing 1>",
+        "description": "<Clear, warm explanation tied to a specific Parashari factor>",
         "manifestation": "<Tuesday morning test: concrete real-world workplace scenario of this in action>"
       },
       {
-        "name": "<Human name for Classical Blessing 2, e.g. 'Unshakeable Professional Trust'>",
-        "description": "<Why clients or leaders instinctively trust you with important work>",
+        "name": "<Distinct Human Name for Classical Career Blessing 2>",
+        "description": "<Clear explanation tied to a DIFFERENT Parashari factor>",
         "manifestation": "<Concrete real-world example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Career Lesson 1, e.g. 'The Perfectionist Bottleneck'>",
-        "description": "<Candid, compassionate description of this recurring workplace trap or burnout habit>",
+        "name": "<Distinct Human Name for Career Lesson 1 (impatience, politics, over-giving, perfectionism, scatter, etc.)>",
+        "description": "<Candid, compassionate description tied to an actual affliction, combustion, or weak career house>",
         "antidote": "<The exact practical mental shift to defuse this trap in real time>"
       }
     ]
@@ -215,9 +216,14 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<What the Active Planetary Era Demands in Your Work>",
     "operating_dasha_rhythm": "<What this active multi-year work chapter is teaching you to build and what old habits to outgrow. ZERO JARGON.>",
     "primary_energizer": "<The exact work environment or rhythm where your creative stamina flourishes>",
-    "primary_burnout_trigger": "<What workplace dynamic or micromanagement suffocates your drive fastest>",
+    "primary_burnout_trigger": "<What workplace dynamic or mismatch suffocates your drive fastest>",
     "golden_directive": "<The single golden rule to earn well and build long-term career security in this season>"
   },
+  "key_signatures": [
+    "<Technical Parashari finding 1: H10 sign/occupants + 10th lord dignity/Nakshatra/house>",
+    "<Technical Parashari finding 2: D10 Dashamsha + D2 Hora wealth anchor or Parivartana>",
+    "<Technical Parashari finding 3: Dhana/Raja yoga, Baladi Avastha, Combustion/Graha Yuddha, or H12 leak factor>"
+  ],
   "astrological_proof": "<Detailed Classical Parashari Footnotes: BPHS 10th/2nd/11th/6th house mechanics, D10 Dashamsha and D2 Hora placements, Parivartana/dispositor chains, Baladi Avastha, Combustion/Graha Yuddha flags, verified Dhana/Raja yogas, Shodya Pinda, Active Dasha-Lord Activation Strip, Gochar Own-BAV, and Vimshottari period chronology. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -262,8 +268,9 @@ ABSOLUTE MANDATORY RULES:
      }
      Identify the queried matter's governing house and natural karaka, state whether Parashari mechanics promise the event, and extract the exact Month & Year timeline window from Section 5 Dasha dates.
    - If no specific query is provided, set "query_resolution" to null.
-7. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, traits, blessings, and lessons MUST be freshly conceived and uniquely tailored to this native's specific Parashari factors. NEVER copy or repeat placeholder examples in this prompt (such as "The Quietly Attentive Devotee", "Deep Emotional Steadiness", "The Fear of Vulnerability").
+7. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, traits, blessings, and lessons MUST be freshly conceived and uniquely tailored to this native's specific Parashari relational factors.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must fail if handed to a chart with opposite placements (e.g., quick-ignite expressive vs slow-burn reserved, high-autonomy vs deeply domestic). Zero generic flattery or stock boilerplate.
 8. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
@@ -273,22 +280,22 @@ THE REQUIRED JSON SCHEMA:
 {
   "school": "parashari",
   "pillar": "relationships",
-  "archetype": "<2 to 3 word human archetype matching their classical relational roots, e.g. 'The Quietly Attentive Devotee', 'The Devoted Sanctuary-Builder', 'The Loyal Guardian'>",
+  "archetype": "<2 to 4 word human archetype matching their actual classical relational wiring (warm nurturer, fierce loyalist, independent companion, playful partner, etc.)>",
   "summary_verdict": "<One punchy, honest sentence summarizing their classical relational backbone and emotional attachment>",
   "query_resolution": null,
   "metrics": {
-    "seventh_house_and_lord": "<7th lord & house condition, e.g. '7th Lord Moon in Taurus (Deep Emotional Steadiness)'>",
-    "d9_navamsha_soul_bond": "<D9 confirmation, e.g. 'D9 7th in Sagittarius (Philosophical Respect & Longevity)'>",
-    "karaka_and_kuja_balance": "<Karaka & Kuja balance, e.g. 'Exalted Venus with Kuja Dosha Cancelled (Generous Devotion)'>",
-    "relationship_dasha_season": "<Active dasha impact on love, e.g. 'Active Period Demands Emotional Grounding & Sanctuary'>"
+    "seventh_house_and_lord": "<7th house occupants & 7th lord placement/dignity>",
+    "d9_navamsha_soul_bond": "<D9 Lagna, D9 7th & 7th lord Navamsha dignity>",
+    "karaka_and_kuja_balance": "<Gender-matched karaka dignity + Pushkara/Kuja Dosha status>",
+    "relationship_dasha_season": "<Active MD/AD impact on H7/H5/H4/D9>"
   },
   "what_you_are": {
-    "headline": "<Core Attachment Rhythm & Emotional Grounding, e.g. 'A Deeply Devoted Partner Who Needs Quiet Safety to Open Up'>",
+    "headline": "<Core Attachment Rhythm & Emotional Grounding derived from Moon/H7/H4>",
     "bottom_line": "<1 punchy sentence capturing their innate emotional attachment style in plain words>",
     "traits": [
-      "<Point 1: How emotional safety and vulnerability actually work for you without astrology jargon>",
-      "<Point 2: Quiet ways you show devotion and what gestures make you feel genuinely cared for>",
-      "<Point 3: How your emotional stamina and loyalty hold up through difficult seasons>"
+      "<Point 1: How emotional safety and closeness actually work for you without astrology jargon>",
+      "<Point 2: How you show affection and what behaviors reassure or unsettle you>",
+      "<Point 3: How loyalty, boundaries, and tempo hold up through difficult seasons>"
     ]
   },
   "why_you_are": {
@@ -296,31 +303,36 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Enduring Relational Strengths vs. Recurring Emotional Lessons>",
     "strengths": [
       {
-        "name": "<Human name for Classical Blessing 1, e.g. 'Deep Emotional Steadiness'>",
-        "description": "<Clear, warm explanation of this relational gift and why it calms a partner>",
+        "name": "<Distinct Human Name for Classical Relational Blessing 1>",
+        "description": "<Clear, warm explanation tied to a specific Parashari placement>",
         "manifestation": "<Sunday evening test: concrete real-world relationship scenario of this in action>"
       },
       {
-        "name": "<Human name for Classical Blessing 2, e.g. 'Unshakeable Household Loyalty'>",
-        "description": "<Why your commitment provides a safe harbor over decades>",
+        "name": "<Distinct Human Name for Classical Relational Blessing 2>",
+        "description": "<Clear explanation tied to a DIFFERENT Parashari factor>",
         "manifestation": "<Concrete real-world example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Relational Lesson 1, e.g. 'The Fear of Vulnerability'>",
-        "description": "<Candid, compassionate description of this recurring protective wall or defensive habit>",
+        "name": "<Distinct Human Name for Relational Lesson 1 (bluntness, withdrawal, over-giving, jealousy, avoidance, etc.)>",
+        "description": "<Candid, compassionate description tied to an actual H2/H4/H7/Moon/Mars/Saturn affliction>",
         "antidote": "<The exact practical mental shift to defuse this reflex in real time>"
       }
     ]
   },
   "how_you_operate": {
     "headline": "<What the Active Planetary Era Demands in Your Relationships>",
-    "operating_dasha_rhythm": "<What this active multi-year cycle is teaching you about love, commitment, and what old protective walls to shed. ZERO JARGON.>",
-    "primary_energizer": "<The exact shared dynamic or domestic atmosphere where your heart feels completely rested>",
-    "primary_burnout_trigger": "<What interpersonal friction, emotional demands, or criticism shuts you down fastest>",
+    "operating_dasha_rhythm": "<What this active multi-year cycle is teaching you about love, commitment, and what old protective habits to shed. ZERO JARGON.>",
+    "primary_energizer": "<The exact shared dynamic or domestic atmosphere where your heart feels genuinely rested>",
+    "primary_burnout_trigger": "<What interpersonal mismatch drains or closes you down fastest>",
     "golden_directive": "<The single golden rule to protect intimacy and mutual respect in this life season>"
   },
+  "key_signatures": [
+    "<Technical Parashari finding 1: H7 sign/occupants + 7th lord D1/D9 dignity & Nakshatra>",
+    "<Technical Parashari finding 2: Gender-matched natural karaka + Pushkara/Combustion/Kuja Dosha status>",
+    "<Technical Parashari finding 3: H2/H4/H5/H8/H12 or Moon Nakshatra/affliction shaping intimacy & conflict>"
+  ],
   "astrological_proof": "<Detailed Classical Parashari Footnotes: BPHS 7th/2nd/4th/5th/8th/12th house placements, D9 Navamsha Lagna and 7th House, Pushkara Navamsha, Gandanta/Sandhi/Combustion orbs, Kuja Dosha cancellation rules, Shodya Pinda, Active Dasha-Lord Activation Strip, Gochar Own-BAV, and Vimshottari period chronology. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -356,8 +368,9 @@ ABSOLUTE MANDATORY RULES:
        "astrological_reason": "<explanation>"
      }
    - Otherwise set "query_resolution" to null.
-5. ANTI-PARROTING & VALID JSON:
+5. ANTI-PARROTING, OPPOSITE-CHART TEST & VALID JSON:
    - Tailor every insight uniquely to this native's actual Dasha lords, strengths, and transits.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must describe seasonal weather specific to this chart's actual Dasha lords and transits — zero generic horoscope advice that could fit any year.
    - Output ONLY a single valid RFC 8259 JSON object inside a ```json ... ``` code fence.
 
 THE REQUIRED JSON SCHEMA:
@@ -413,6 +426,11 @@ THE REQUIRED JSON SCHEMA:
     "primary_burnout_trigger": "<What rushing or fighting the clock drains you fastest>",
     "golden_directive": "<The single timing rule to honor through the next major handoff>"
   },
+  "key_signatures": [
+    "<Technical Parashari finding 1: Active MD-AD house rulership, D1/D9/D10 dignity & Bala %>",
+    "<Technical Parashari finding 2: Baladi Avastha, Combustion/Gandanta/Parivartana modifier on active lords>",
+    "<Technical Parashari finding 3: Gochar Saturn/Jupiter Own-BAV /8, Kaksha & Sade Sati/Dhaiya trigger>"
+  ],
   "astrological_proof": "<Detailed Classical Parashari Timing Footnotes: Active Dasha-Lord Activation Strip (houses ruled, D1/D9/D10 dignity, Bala %, Baladi Avastha, Combustion/Gandanta/Parivartana), Shodya Pinda, targeted Vargas (D2/D3/D7/D12/D60), Gochar Own-BAV/Kaksha/Sade Sati, and exact Section 5 MD/AD/PD dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```

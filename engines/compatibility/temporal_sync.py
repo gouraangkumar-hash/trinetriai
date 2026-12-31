@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import swisseph as swe
 
 from core.astro_utils import normalize_degrees
+from core.ephemeris import SWE_LOCK
 from core.constants import (
     AyanamshaType,
     NodeType,
@@ -75,33 +76,32 @@ def _sample_slow_transits(
 ) -> List[Tuple[datetime, Dict[str, int]]]:
     """Samples monthly sidereal signs for Jupiter, Saturn, Rahu, and Ketu via C-bindings."""
     is_tropical = ayanamsha == AyanamshaType.TROPICAL
-    if not is_tropical:
-        swe.set_sid_mode(_AYANAMSHA_TO_SWE.get(ayanamsha, SWE_SIDM_LAHIRI))
-        flags = SWE_FLG_SWIEPH | SWE_FLG_SIDEREAL
-    else:
-        flags = SWE_FLG_SWIEPH
-
+    flags = SWE_FLG_SWIEPH if is_tropical else (SWE_FLG_SWIEPH | SWE_FLG_SIDEREAL)
     node_id = SWE_TRUE_NODE if node_type == NodeType.TRUE else SWE_MEAN_NODE
     checkpoints: List[Tuple[datetime, Dict[str, int]]] = []
 
-    for m_idx in range(months):
-        dt = start_dt + timedelta(days=int(round(m_idx * 30.4375)))
-        jd = _julian_day_utc(dt)
+    with SWE_LOCK:
+        if not is_tropical:
+            swe.set_sid_mode(_AYANAMSHA_TO_SWE.get(ayanamsha, SWE_SIDM_LAHIRI))
 
-        jup_lon = normalize_degrees(swe.calc_ut(jd, SWE_JUPITER, flags)[0][0])
-        sat_lon = normalize_degrees(swe.calc_ut(jd, SWE_SATURN, flags)[0][0])
-        rahu_lon = normalize_degrees(swe.calc_ut(jd, node_id, flags)[0][0])
-        ketu_lon = normalize_degrees(rahu_lon + 180.0)
+        for m_idx in range(months):
+            dt = start_dt + timedelta(days=int(round(m_idx * 30.4375)))
+            jd = _julian_day_utc(dt)
 
-        checkpoints.append((
-            dt,
-            {
-                "Jupiter": int(jup_lon // 30.0) + 1,
-                "Saturn": int(sat_lon // 30.0) + 1,
-                "Rahu": int(rahu_lon // 30.0) + 1,
-                "Ketu": int(ketu_lon // 30.0) + 1,
-            },
-        ))
+            jup_lon = normalize_degrees(swe.calc_ut(jd, SWE_JUPITER, flags)[0][0])
+            sat_lon = normalize_degrees(swe.calc_ut(jd, SWE_SATURN, flags)[0][0])
+            rahu_lon = normalize_degrees(swe.calc_ut(jd, node_id, flags)[0][0])
+            ketu_lon = normalize_degrees(rahu_lon + 180.0)
+
+            checkpoints.append((
+                dt,
+                {
+                    "Jupiter": int(jup_lon // 30.0) + 1,
+                    "Saturn": int(sat_lon // 30.0) + 1,
+                    "Rahu": int(rahu_lon // 30.0) + 1,
+                    "Ketu": int(ketu_lon // 30.0) + 1,
+                },
+            ))
 
     return checkpoints
 
@@ -110,27 +110,34 @@ def _find_vimshottari_at(
     dashas: VimshottariDashaTree,
     dt: datetime,
 ) -> Tuple[Optional[PlanetEnum], Optional[PlanetEnum]]:
+    last_md = dashas.mahadashas[-1] if dashas.mahadashas else None
     for md in dashas.mahadashas:
-        if md.start_date <= dt <= md.end_date:
+        is_last_md = (md is last_md)
+        if md.start_date <= dt < md.end_date or (is_last_md and dt == md.end_date):
+            last_ad = md.antardashas[-1] if md.antardashas else None
             for ad in md.antardashas:
-                if ad.start_date <= dt <= ad.end_date:
+                is_last_ad = (ad is last_ad)
+                if ad.start_date <= dt < ad.end_date or (is_last_ad and dt == ad.end_date):
                     return md.lord, ad.lord
             return md.lord, None
     return None, None
 
 
 def _find_chara_md_at(chara: CharaDashaResult, dt: datetime) -> Tuple[Optional[int], str]:
+    last_md = chara.mahadashas[-1] if chara.mahadashas else None
     for md in chara.mahadashas:
-        if md.start_date <= dt <= md.end_date:
+        if md.start_date <= dt < md.end_date or (md is last_md and dt == md.end_date):
             return md.sign_id, md.sign_name
     return None, ""
 
 
 def _find_chara_ad_at(chara: CharaDashaResult, dt: datetime) -> Optional[int]:
+    last_md = chara.mahadashas[-1] if chara.mahadashas else None
     for md in chara.mahadashas:
-        if md.start_date <= dt <= md.end_date:
+        if md.start_date <= dt < md.end_date or (md is last_md and dt == md.end_date):
+            last_ad = md.antardashas[-1] if md.antardashas else None
             for ad in md.antardashas:
-                if ad.start_date <= dt <= ad.end_date:
+                if ad.start_date <= dt < ad.end_date or (ad is last_ad and dt == ad.end_date):
                     return ad.sign_id
             return md.sign_id
     return None

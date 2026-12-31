@@ -41,6 +41,60 @@ const state = {
 
 // --- Glyph & Coordinate Mappings ---
 
+let quickCityDirty = false;
+let modalCityDirty = false;
+
+function parseNumOr(val, fallback) {
+  const n = Number(val);
+  return val !== "" && val !== null && val !== undefined && Number.isFinite(n) ? n : fallback;
+}
+
+const VARGA_DISPLAY_NAMES = {
+  D1: "D1 Rashi Chart",
+  D2: "D2 Hora Chart",
+  D3: "D3 Drekkana Chart",
+  D4: "D4 Chaturthamsha Chart",
+  D7: "D7 Saptamsha Chart",
+  D9: "D9 Navamsha Chart",
+  D10: "D10 Dashamsha Chart",
+  D12: "D12 Dvadashamsha Chart",
+  D16: "D16 Shodashamsha Chart",
+  D20: "D20 Vimshamsha Chart",
+  D24: "D24 Chaturvimshamsha Chart",
+  D27: "D27 Saptavimshamsha Chart",
+  D30: "D30 Trimsamsha Chart",
+  D40: "D40 Khavedamsha Chart",
+  D45: "D45 Akshavedamsha Chart",
+  D60: "D60 Shashtyamsha Chart",
+};
+
+const PARASHARI_ASPECT_OFFSETS = {
+  Sun: [7],
+  Moon: [7],
+  Mars: [4, 7, 8],
+  Mercury: [7],
+  Jupiter: [5, 7, 9],
+  Venus: [7],
+  Saturn: [3, 7, 10],
+  Rahu: [5, 7, 9],
+  Ketu: [5, 7, 9],
+};
+
+const SIGN_ID_BY_NAME = {
+  mesha: 1, aries: 1,
+  vrishabha: 2, taurus: 2,
+  mithuna: 3, gemini: 3,
+  karka: 4, karkataka: 4, cancer: 4,
+  simha: 5, leo: 5,
+  kanya: 6, virgo: 6,
+  tula: 7, libra: 7,
+  vrishchika: 8, vrischika: 8, scorpio: 8,
+  dhanu: 9, dhanus: 9, sagittarius: 9,
+  makara: 10, capricorn: 10,
+  kumbha: 11, aquarius: 11,
+  meena: 12, pisces: 12,
+};
+
 const PLANET_GLYPHS = {
   "Ascendant (Lagna)": "✧",
   Ascendant: "✧",
@@ -238,13 +292,16 @@ async function geocodeLocation(query) {
     document.getElementById("input-latitude").value = data.latitude;
     document.getElementById("input-longitude").value = data.longitude;
     document.getElementById("input-timezone").value = data.timezone_str;
+    modalCityDirty = false;
 
     feedback.textContent = `✓ Found: ${data.display_name} (${data.timezone_str})`;
     setTimeout(() => {
       feedback.style.display = "none";
     }, 4000);
+    return true;
   } catch (err) {
     feedback.textContent = "⚠️ " + err.message;
+    return false;
   }
 }
 
@@ -318,10 +375,7 @@ function renderKundaliChart() {
   const titleEl = document.getElementById("kundali-chart-title");
   if (titleEl) {
     const v = state.selected_varga;
-    if (v === "D1") titleEl.textContent = "D1 RASHI CHART";
-    else if (v === "D9") titleEl.textContent = "D9 NAVAMSHA CHART";
-    else if (v === "D10") titleEl.textContent = "D10 DASHAMSHA CHART";
-    else titleEl.textContent = `${v} DIVISIONAL CHART`;
+    titleEl.textContent = (VARGA_DISPLAY_NAMES[v] || `${v} Divisional Chart`).toUpperCase();
   }
 }
 
@@ -401,28 +455,28 @@ function renderPlanetsTable() {
       // Dignity Tags: Exalted [Ex], Debilitated [Deb], Own Sign [Own]
       let dignityBadges = "";
       if (p.is_exalted) {
-        dignityBadges += `<span class="dignity-badge dignity-ex" title="${p.dignity_desc || 'Exalted (Uccha) in ' + p.sign}">[Ex]</span>`;
+        dignityBadges += `<span class="dignity-badge dignity-ex" title="${escapeHtml(p.dignity_desc || 'Exalted (Uccha) in ' + p.sign)}">[Ex]</span>`;
       } else if (p.is_debilitated) {
         const nbFlag = p.has_neechabhanga ? '*' : '';
         const nbNote = p.has_neechabhanga ? ' • Neechabhanga Cancelled' : '';
-        dignityBadges += `<span class="dignity-badge dignity-deb" title="${p.dignity_desc || 'Debilitated (Neecha) in ' + p.sign}${nbNote}">[Deb${nbFlag}]</span>`;
+        dignityBadges += `<span class="dignity-badge dignity-deb" title="${escapeHtml((p.dignity_desc || 'Debilitated (Neecha) in ' + p.sign) + nbNote)}">[Deb${nbFlag}]</span>`;
       } else if (p.is_own_sign) {
-        dignityBadges += `<span class="dignity-badge dignity-own" title="${p.dignity_desc || 'Own Sign (Swa Kshetra) in ' + p.sign}">[Own]</span>`;
+        dignityBadges += `<span class="dignity-badge dignity-own" title="${escapeHtml(p.dignity_desc || 'Own Sign (Swa Kshetra) in ' + p.sign)}">[Own]</span>`;
       }
 
       // Shorter method for highlighting Vargottama: [V] pill badge
       if (p.is_vargottama) {
-        dignityBadges += `<span class="dignity-badge dignity-v" title="${p.vargottama_status || 'Vargottama: Same sign in D1 & D9'}">[V]</span>`;
+        dignityBadges += `<span class="dignity-badge dignity-v" title="${escapeHtml(p.vargottama_status || 'Vargottama: Same sign in D1 & D9')}">[V]</span>`;
       }
 
       // Functional Nature Badges
       let funcHtml = "";
       if (p.functional_badges && p.functional_badges.length > 0) {
         funcHtml = `<div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
-          ${p.functional_badges.map(b => `<span class="func-badge ${getFuncBadgeClass(b)}">${b}</span>`).join("")}
+          ${p.functional_badges.map(b => `<span class="func-badge ${getFuncBadgeClass(b)}">${escapeHtml(b)}</span>`).join("")}
         </div>`;
       } else if (p.functional_role && p.functional_role !== "Neutral") {
-        funcHtml = `<span class="func-badge ${getFuncBadgeClass(p.functional_role)}">${p.functional_role}</span>`;
+        funcHtml = `<span class="func-badge ${getFuncBadgeClass(p.functional_role)}">${escapeHtml(p.functional_role)}</span>`;
       } else {
         funcHtml = `<span class="func-badge neutral">Neutral</span>`;
       }
@@ -434,11 +488,11 @@ function renderPlanetsTable() {
         strengthHtml = `
           <div class="strength-meter-wrap">
             <div class="strength-meter-top">
-              <strong style="color: ${p.strength.grade_color}; font-size: 0.82rem;">${p.strength_percentage}</strong>
-              <span class="strength-tag ${gradeClass}">${p.strength_grade}</span>
+              <strong style="color: ${escapeHtml(p.strength.grade_color)}; font-size: 0.82rem;">${escapeHtml(p.strength_percentage)}</strong>
+              <span class="strength-tag ${escapeHtml(gradeClass)}">${escapeHtml(p.strength_grade)}</span>
             </div>
             <div class="strength-bar-bg">
-              <div class="strength-bar-fill" style="width: ${p.strength.total_score}%; background: ${p.strength.grade_color};"></div>
+              <div class="strength-bar-fill" style="width: ${Number(p.strength.total_score) || 0}%; background: ${escapeHtml(p.strength.grade_color)};"></div>
             </div>
           </div>
         `;
@@ -451,9 +505,9 @@ function renderPlanetsTable() {
           <div class="aspect-pills-wrap">
             ${p.drishti_badges.map(b => `
               <span class="aspect-pill ${b.is_special ? 'special' : ''}" 
-                    title="${b.title}" 
-                    onclick="togglePlanetAspectRays('${p.planet}', event)">
-                ${b.label}
+                    title="${escapeHtml(b.title)}" 
+                    onclick="togglePlanetAspectRays('${escapeHtml(p.planet)}', event)">
+                ${escapeHtml(b.label)}
               </span>
             `).join("")}
           </div>
@@ -468,15 +522,15 @@ function renderPlanetsTable() {
 
       return `
         <tr class="${rowClass}" id="${rowId}">
-          <td onclick="openPlanetDrawer('${drawerTarget}')" 
+          <td onclick="openPlanetDrawer('${escapeHtml(drawerTarget)}')" 
               style="cursor: pointer;" 
-              title="Click to inspect ${p.planet} in slide-over drawer">
+              title="Click to inspect ${escapeHtml(p.planet)} in slide-over drawer">
             <strong style="color: var(--accent-primary); margin-right: 0.4rem;">${glyph}</strong> 
-            <span class="planet-name-link">${p.planet}</span>${dignityBadges}
+            <span class="planet-name-link">${escapeHtml(p.planet)}</span>${dignityBadges}
           </td>
-          <td>${p.sign}</td>
-          <td style="font-family: var(--font-mono);">${p.degree}</td>
-          <td>${p.nakshatra}</td>
+          <td>${escapeHtml(p.sign)}</td>
+          <td style="font-family: var(--font-mono);">${escapeHtml(p.degree)}</td>
+          <td>${escapeHtml(p.nakshatra)}</td>
           <td>${motionHtml}</td>
           <td>${funcHtml}</td>
           <td class="strength-table-cell">${strengthHtml}</td>
@@ -508,12 +562,12 @@ function renderVargasWorkspace() {
 
   const titleEl = document.getElementById("varga-chart-title");
   if (titleEl) {
-    titleEl.textContent = `${state.selected_varga} DIVISIONAL CHART`;
+    titleEl.textContent = (VARGA_DISPLAY_NAMES[state.selected_varga] || `${state.selected_varga} Divisional Chart`).toUpperCase();
   }
 
   const tableTitle = document.getElementById("varga-table-title");
   if (tableTitle) {
-    tableTitle.textContent = `Planetary Placements in ${state.selected_varga}`;
+    tableTitle.textContent = `Planetary Placements in ${VARGA_DISPLAY_NAMES[state.selected_varga] || state.selected_varga}`;
   }
 
   const tbody = document.getElementById("varga-table-body");
@@ -536,26 +590,27 @@ function renderVargasWorkspace() {
           dignityBadgeHtml += ` <span class="varga-badge vargottama" title="Vargottama (Same sign in D1 and this Varga)">[V]</span>`;
         }
 
+        const safePlanet = escapeHtml(row.planet);
         const nameHtml = isAsc
-          ? `<span class="cursor-pointer" onclick="window.openPlanetDrawer && window.openPlanetDrawer('Ascendant')" style="cursor: pointer;" title="Click to inspect Ascendant"><strong style="color: var(--accent-primary);">✧ ${row.planet}</strong></span>${dignityBadgeHtml}`
-          : `<span class="cursor-pointer" onclick="window.openPlanetDrawer && window.openPlanetDrawer('${row.planet}')" style="cursor: pointer;" title="Click to inspect ${row.planet}"><strong style="color: var(--accent-primary); margin-right: 0.4rem;">${glyph}</strong> <span class="planet-name-link">${row.planet}</span></span>${dignityBadgeHtml}`;
+          ? `<span class="cursor-pointer" onclick="window.openPlanetDrawer && window.openPlanetDrawer('Ascendant')" style="cursor: pointer;" title="Click to inspect Ascendant"><strong style="color: var(--accent-primary);">✧ ${safePlanet}</strong></span>${dignityBadgeHtml}`
+          : `<span class="cursor-pointer" onclick="window.openPlanetDrawer && window.openPlanetDrawer('${safePlanet}')" style="cursor: pointer;" title="Click to inspect ${safePlanet}"><strong style="color: var(--accent-primary); margin-right: 0.4rem;">${glyph}</strong> <span class="planet-name-link">${safePlanet}</span></span>${dignityBadgeHtml}`;
 
         const statusBadges = [];
         if (row.is_retro) statusBadges.push(`<span class="status-badge retro">Retro</span>`);
         if (row.is_combust) statusBadges.push(`<span class="status-badge combust">Combust</span>`);
         if (row.dignity_label && row.dignity_label !== "Lagna" && !row.dignity_label.includes("Neutral")) {
           const cls = row.is_exalted ? "dignity-exalted" : (row.is_debilitated ? "dignity-debilitated" : (row.is_own_sign ? "dignity-own" : "upcoming"));
-          statusBadges.push(`<span class="status-badge ${cls}">${row.dignity_label}</span>`);
+          statusBadges.push(`<span class="status-badge ${cls}">${escapeHtml(row.dignity_label)}</span>`);
         }
         const statusHtml = statusBadges.length > 0 ? statusBadges.join(" ") : `<span class="status-badge upcoming">Normal</span>`;
 
         return `
           <tr>
             <td>${nameHtml}</td>
-            <td>${row.sign}</td>
-            <td style="font-family: var(--font-mono);">${row.degree}</td>
-            <td>${row.sign_lord}</td>
-            <td><span class="status-badge completed">${row.house}</span></td>
+            <td>${escapeHtml(row.sign)}</td>
+            <td style="font-family: var(--font-mono);">${escapeHtml(row.degree)}</td>
+            <td>${escapeHtml(row.sign_lord)}</td>
+            <td><span class="status-badge completed">${escapeHtml(row.house)}</span></td>
             <td>${statusHtml}</td>
           </tr>
         `;
@@ -927,7 +982,7 @@ function renderYogasOverviewStrip() {
   if (!el || !d || !d.yogas_summary) return;
   const s = d.yogas_summary;
   const totalRaja = (s.raja_count || 0) + (s.mahapurusha_count || 0);
-  el.innerHTML = `<strong>${s.total_yogas}</strong> Formations Active &bull; <strong>${totalRaja}</strong> Raja/Mahapurusha &bull; <strong>${s.dhana_count}</strong> Dhana &bull; Sade Sati: <strong>${s.sade_sati_status}</strong> &bull; Kuja: <strong>${s.kuja_dosha_status}</strong>`;
+  el.innerHTML = `<strong>${escapeHtml(s.total_yogas)}</strong> Formations Active &bull; <strong>${totalRaja}</strong> Raja/Mahapurusha &bull; <strong>${escapeHtml(s.dhana_count)}</strong> Dhana &bull; Natal Sade Sati: <strong>${escapeHtml(s.sade_sati_status)}</strong> &bull; Kuja: <strong>${escapeHtml(s.kuja_dosha_status)}</strong>`;
 }
 
 function renderYogasWorkspace() {
@@ -963,10 +1018,11 @@ function renderYogasWorkspace() {
     const kujaEl = document.getElementById("stat-kuja-dosha");
     if (kujaEl) {
       kujaEl.textContent = s.kuja_dosha_status;
-      if (s.kuja_dosha_status.includes("Active")) {
-        kujaEl.style.color = "#E05638";
-      } else if (s.kuja_dosha_status.includes("Cancelled")) {
+      const kujaLower = String(s.kuja_dosha_status || "").toLowerCase();
+      if (kujaLower.includes("cancelled")) {
         kujaEl.style.color = "var(--accent-primary)";
+      } else if (kujaLower && !["absent", "cancelled", "none", "inactive"].some((k) => kujaLower.includes(k))) {
+        kujaEl.style.color = "#E05638";
       } else {
         kujaEl.style.color = "var(--text-primary)";
       }
@@ -1019,29 +1075,29 @@ function renderYogasWorkspace() {
       // Participating planets formatted
       const planetsHtml = (y.planets_involved || []).map((p) => {
         const glyph = PLANET_GLYPHS[p] || "✧";
-        return `<span class="yoga-tag">${glyph} ${p}</span>`;
+        return `<span class="yoga-tag">${glyph} ${escapeHtml(p)}</span>`;
       }).join("");
 
       // Participating houses formatted
       const housesHtml = (y.houses_involved || []).map((h) => {
-        return `<span class="yoga-tag">House ${h}</span>`;
+        return `<span class="yoga-tag">House ${escapeHtml(h)}</span>`;
       }).join("");
 
       // Cancellation callout
       const cancellationHtml = (y.is_cancelled && y.cancellation_reason)
         ? `<div class="cancellation-callout">
-             ✦ <strong>${y.id === "sade_sati" ? "Natal Assessment" : "Apavada (Cancellation)"}:</strong> ${y.cancellation_reason}
+             ✦ <strong>${y.id === "sade_sati" ? "Natal Assessment" : "Apavada (Cancellation)"}:</strong> ${escapeHtml(y.cancellation_reason)}
            </div>`
         : "";
 
       return `
-        <div class="yoga-card ${cardClass}">
+        <div class="yoga-card ${escapeHtml(cardClass)}">
           <div class="yoga-card-header">
             <div class="yoga-title-wrap">
-              <span class="yoga-title">${y.name}</span>
-              <span class="yoga-sanskrit">${y.sanskrit_name} &bull; ${y.category}</span>
+              <span class="yoga-title">${escapeHtml(y.name)}</span>
+              <span class="yoga-sanskrit">${escapeHtml(y.sanskrit_name)} &bull; ${escapeHtml(y.category)}</span>
             </div>
-            <span class="yoga-nature-badge ${badgeClass}">${badgeText}</span>
+            <span class="yoga-nature-badge ${escapeHtml(badgeClass)}">${escapeHtml(badgeText)}</span>
           </div>
 
           <div class="yoga-meta-row">
@@ -1049,10 +1105,10 @@ function renderYogasWorkspace() {
             ${housesHtml}
           </div>
 
-          <p class="yoga-description">${y.description}</p>
+          <p class="yoga-description">${escapeHtml(y.description)}</p>
 
           <div class="yoga-effects">
-            <strong>Classical BPHS Phala:</strong> ${y.classical_effects}
+            <strong>Classical BPHS Phala:</strong> ${escapeHtml(y.classical_effects)}
           </div>
 
           ${cancellationHtml}
@@ -1715,8 +1771,34 @@ function renderAspectRays(planetName) {
   const rayColor = isDark ? pAspect.ray_color_dark : pAspect.ray_color_light;
   const themeBg = isDark ? "#1C1917" : "#FAF8F5";
 
-  // Ascendant sign ID for South Indian calculations
-  const ascSignId = d.planets_table.find(p => p.planet.includes("Ascendant"))?.sign_id || 1;
+  // Ascendant sign ID & source/target houses (Varga-aware when selected_varga !== "D1")
+  const isVarga = Boolean(state.selected_varga && state.selected_varga !== "D1" && Array.isArray(d.varga_table));
+  let ascSignId = d.planets_table.find(p => p.planet.includes("Ascendant"))?.sign_id || 1;
+  let srcHouse = pAspect.natal_house;
+  let casts = pAspect.aspects_cast || [];
+
+  if (isVarga) {
+    const vAscRow = d.varga_table.find(r => r.planet && r.planet.includes("Ascendant"));
+    const vPlanetRow = d.varga_table.find(r => r.planet === planetName);
+    if (vAscRow) {
+      const mappedAsc = SIGN_ID_BY_NAME[String(vAscRow.sign || "").trim().toLowerCase()];
+      if (mappedAsc) ascSignId = mappedAsc;
+    }
+    if (vPlanetRow) {
+      const parsedHouse = parseInt(String(vPlanetRow.house || "").replace(/[^0-9]/g, ""), 10);
+      if (parsedHouse >= 1 && parsedHouse <= 12) {
+        srcHouse = parsedHouse;
+      } else {
+        const pSign = SIGN_ID_BY_NAME[String(vPlanetRow.sign || "").trim().toLowerCase()];
+        if (pSign) srcHouse = ((pSign - ascSignId + 12) % 12) + 1;
+      }
+      const offsets = PARASHARI_ASPECT_OFFSETS[planetName] || [7];
+      casts = offsets.map(off => ({
+        target_house: ((srcHouse - 1 + off - 1) % 12) + 1,
+        aspect_type: off === 7 ? "7th" : `${off}th (Vishesha)`,
+      }));
+    }
+  }
 
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   layer.setAttribute("id", "aspect-rays-layer");
@@ -1732,7 +1814,6 @@ function renderAspectRays(planetName) {
 
   // Source coordinates
   let x1, y1;
-  const srcHouse = pAspect.natal_house;
   if (state.chart_style === "north") {
     const sc = NORTH_HOUSE_CENTERS[srcHouse] || { x: 400, y: 400 };
     x1 = sc.x;
@@ -1745,7 +1826,7 @@ function renderAspectRays(planetName) {
   }
 
   // Draw rays and target highlights for each cast
-  pAspect.aspects_cast.forEach(cast => {
+  casts.forEach(cast => {
     let x2, y2, col, row;
     const tgtHouse = cast.target_house;
     if (state.chart_style === "north") {
@@ -2098,6 +2179,7 @@ async function geocodeLocationQuick(query) {
     document.getElementById("input-quick-latitude").value = data.latitude;
     document.getElementById("input-quick-longitude").value = data.longitude;
     document.getElementById("input-quick-timezone").value = data.timezone_str;
+    quickCityDirty = false;
 
     if (feedback) {
       feedback.textContent = `✓ Found: ${data.display_name} (${data.timezone_str})`;
@@ -2105,8 +2187,10 @@ async function geocodeLocationQuick(query) {
         feedback.style.display = "none";
       }, 4000);
     }
+    return true;
   } catch (err) {
     if (feedback) feedback.textContent = "⚠️ " + err.message;
+    return false;
   }
 }
 
@@ -2177,8 +2261,8 @@ function loadSampleChartAndEnterStudio() {
 
   syncQuickFormWithState();
   syncModalWithState();
+  state.currentData = null;
   showStudioView();
-  calculateChart();
 }
 
 window.showLandingView = showLandingView;
@@ -2276,7 +2360,8 @@ function renderGocharWorkspace() {
   const sadeVal = document.getElementById("gochar-sade-sati-val");
   if (sadeVal) {
     sadeVal.textContent = s.sade_sati_phase;
-    const isNone = s.sade_sati_phase.toLowerCase().includes("none") || s.sade_sati_phase.toLowerCase().includes("no ");
+    const sadeLower = String(s.sade_sati_phase || "").toLowerCase();
+    const isNone = sadeLower.includes("none") || sadeLower.includes("no ") || sadeLower.includes("inactive") || sadeLower.includes("clear");
     sadeVal.className = "gochar-pill-val " + (isNone ? "val-good" : "val-warning");
   }
 
@@ -3343,7 +3428,7 @@ window.scrollToCwpSection = scrollToCwpSection;
 function renderCraftWealthDeck(d) {
   if (!d) return "";
 
-  const archetype = d.vocation_archetype || d.archetype || "The Sovereign Strategist";
+  const archetype = d.vocation_archetype || d.archetype || "The Dedicated Specialist";
   const verdict = d.summary_verdict || "";
   const genius = d.work_genius || {};
   const leadership = d.leadership_and_authority || {};
@@ -3622,7 +3707,7 @@ function renderCraftWealthDeck(d) {
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
             <div>
               <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--accent-primary);">[YOUR NATURAL FIT]</span>
-              <h4 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0.25rem 0 0 0;">${escapeHtml(enterprise.recommended_path || "Sovereign Specialist")}</h4>
+              <h4 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0.25rem 0 0 0;">${escapeHtml(enterprise.recommended_path || "Focused Career Track")}</h4>
             </div>
             ${enterprise.optimal_vehicle ? `
               <div style="padding: 0.4rem 0.85rem; background: rgba(200, 155, 60, 0.12); border: 1px solid rgba(200, 155, 60, 0.35); border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 700; color: var(--accent-primary);">
@@ -4175,7 +4260,7 @@ function renderRelationshipsDeck(d) {
         </div>
 
         <div class="wwh-why-card rel-structure-card" style="border-left: 4px solid #E11D48; padding: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: gap; margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
             <div>
               <span class="wwh-section-tag" style="color: #E11D48;">[RECOMMENDED UNION ARCHITECTURE]</span>
               <h4 style="margin: 0.25rem 0 0 0; font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-primary); font-weight: 700;">
@@ -4445,7 +4530,8 @@ function renderDashaDeck(d) {
   // 1.1 Optional Dilemma Counsel
   const userTypedQuery = (document.getElementById("ai-custom-query-input")?.value || "").trim();
   const rawQuery = (d.dilemma_counsel?.seeker_query || userTypedQuery || "").trim();
-  if (rawQuery && d.dilemma_counsel) {
+  const hasGenuineQuery = Boolean(rawQuery && rawQuery !== "Consultation Query" && rawQuery !== "null");
+  if (hasGenuineQuery && d.dilemma_counsel) {
     html += renderDilemmaCounselCard({ ...d.dilemma_counsel, seeker_query: rawQuery }, "dasha");
   }
 
@@ -7141,6 +7227,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (q) geocodeLocation(q);
   };
   document.getElementById("btn-geocode").addEventListener("click", triggerGeocode);
+  document.getElementById("input-city").addEventListener("input", () => {
+    modalCityDirty = true;
+  });
   document.getElementById("input-city").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -7149,26 +7238,33 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 11. Modal Form Submission
-  document.getElementById("birth-params-form").addEventListener("submit", (e) => {
+  document.getElementById("birth-params-form").addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    const cityInput = document.getElementById("input-city").value.trim();
+    if (cityInput && (modalCityDirty || cityInput !== state.city)) {
+      const ok = await geocodeLocation(cityInput);
+      if (!ok) return;
+    }
+
     state.city = document.getElementById("input-city").value.trim();
-    state.latitude = parseFloat(document.getElementById("input-latitude").value);
-    state.longitude = parseFloat(document.getElementById("input-longitude").value);
-    state.timezone_str = document.getElementById("input-timezone").value.trim();
+    state.latitude = parseNumOr(document.getElementById("input-latitude").value, state.latitude);
+    state.longitude = parseNumOr(document.getElementById("input-longitude").value, state.longitude);
+    state.timezone_str = document.getElementById("input-timezone").value.trim() || state.timezone_str;
 
-    state.year = parseInt(document.getElementById("select-birth-year").value, 10);
-    state.month = parseInt(document.getElementById("select-birth-month").value, 10);
-    state.day = parseInt(document.getElementById("select-birth-day").value, 10);
+    state.year = parseNumOr(document.getElementById("select-birth-year").value, state.year);
+    state.month = parseNumOr(document.getElementById("select-birth-month").value, state.month);
+    state.day = parseNumOr(document.getElementById("select-birth-day").value, state.day);
 
-    state.hour = parseInt(document.getElementById("select-birth-hour").value, 10);
-    state.minute = parseInt(document.getElementById("select-birth-minute").value, 10);
-    state.second = parseFloat(document.getElementById("select-birth-second").value) || 0.0;
+    state.hour = parseNumOr(document.getElementById("select-birth-hour").value, state.hour);
+    state.minute = parseNumOr(document.getElementById("select-birth-minute").value, state.minute);
+    state.second = parseNumOr(document.getElementById("select-birth-second").value, 0.0);
 
     state.gender = document.getElementById("select-birth-gender")?.value || "male";
     state.ayanamsha = document.getElementById("select-ayanamsha").value;
     state.node_type = document.getElementById("select-node-type").value;
     state.time_offset_seconds = 0; // Reset scrubber on new birth input
+    modalCityDirty = false;
 
     syncQuickFormWithState();
     closeBirthModal();
@@ -7178,31 +7274,38 @@ document.addEventListener("DOMContentLoaded", () => {
   // 12. Quick Birth Form Submission (Landing Page)
   const quickForm = document.getElementById("quick-birth-form");
   if (quickForm) {
-    quickForm.addEventListener("submit", (e) => {
+    quickForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const cityInput = document.getElementById("input-quick-city").value.trim();
+      if (cityInput && (quickCityDirty || cityInput !== state.city)) {
+        const ok = await geocodeLocationQuick(cityInput);
+        if (!ok) return;
+      }
+
       state.city = document.getElementById("input-quick-city").value.trim();
-      state.latitude = parseFloat(document.getElementById("input-quick-latitude").value) || 26.9124;
-      state.longitude = parseFloat(document.getElementById("input-quick-longitude").value) || 75.7873;
+      state.latitude = parseNumOr(document.getElementById("input-quick-latitude").value, 26.9124);
+      state.longitude = parseNumOr(document.getElementById("input-quick-longitude").value, 75.7873);
       state.timezone_str = document.getElementById("input-quick-timezone").value.trim() || "Asia/Kolkata";
 
-      state.year = parseInt(document.getElementById("select-quick-year").value, 10) || 1995;
-      state.month = parseInt(document.getElementById("select-quick-month").value, 10) || 10;
-      state.day = parseInt(document.getElementById("select-quick-day").value, 10) || 15;
+      state.year = parseNumOr(document.getElementById("select-quick-year").value, 1995);
+      state.month = parseNumOr(document.getElementById("select-quick-month").value, 10);
+      state.day = parseNumOr(document.getElementById("select-quick-day").value, 15);
 
-      state.hour = parseInt(document.getElementById("select-quick-hour").value, 10) || 14;
-      state.minute = parseInt(document.getElementById("select-quick-minute").value, 10) || 30;
-      state.second = parseFloat(document.getElementById("select-quick-second").value) || 0.0;
+      state.hour = parseNumOr(document.getElementById("select-quick-hour").value, 14);
+      state.minute = parseNumOr(document.getElementById("select-quick-minute").value, 30);
+      state.second = parseNumOr(document.getElementById("select-quick-second").value, 0.0);
 
       state.gender = document.getElementById("select-quick-gender")?.value || "male";
       state.ayanamsha = document.getElementById("select-quick-ayanamsha").value || "Lahiri";
       state.chart_style = document.getElementById("select-quick-chart-style").value || "north";
       state.time_offset_seconds = 0;
+      quickCityDirty = false;
 
       // Sync modal controls as well
       syncModalWithState();
+      state.currentData = null;
       showStudioView();
-      calculateChart();
     });
   }
 
@@ -7215,6 +7318,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (q) geocodeLocationQuick(q);
   };
   document.getElementById("btn-quick-geocode")?.addEventListener("click", triggerQuickGeocode);
+  document.getElementById("input-quick-city")?.addEventListener("input", () => {
+    quickCityDirty = true;
+  });
   document.getElementById("input-quick-city")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -7311,5 +7417,4 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     showLandingView();
   }
-  calculateChart();
 });

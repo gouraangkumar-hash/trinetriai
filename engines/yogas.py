@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from pydantic import BaseModel, Field
 
 from core.constants import PlanetEnum, ZODIAC_SIGNS
+from engines.dignity import DEBILITATION_SIGNS, EXALTATION_SIGNS, OWN_SIGNS
 from engines.parashari import VargaChartEngine, VargaType
 from schemas.models import UnifiedChartData
 
@@ -45,6 +46,7 @@ class YogaItem(BaseModel):
 class YogasSummary(BaseModel):
     """Aggregate statistics for yogas detected in a birth chart."""
     total_yogas: int = 0
+    evaluated_count: int = 0
     auspicious_count: int = 0
     raja_count: int = 0
     dhana_count: int = 0
@@ -60,44 +62,6 @@ class YogaEvaluationReport(BaseModel):
     summary: YogasSummary
     yogas: List[YogaItem] = Field(default_factory=list)
 
-
-# --- Classical Dignity Placements (BPHS) ---
-
-EXALTATION_SIGNS: Dict[PlanetEnum, int] = {
-    PlanetEnum.SUN: 1,       # Aries / Mesha
-    PlanetEnum.MOON: 2,      # Taurus / Vrishabha
-    PlanetEnum.MARS: 10,     # Capricorn / Makara
-    PlanetEnum.MERCURY: 6,   # Virgo / Kanya
-    PlanetEnum.JUPITER: 4,   # Cancer / Karka
-    PlanetEnum.VENUS: 12,    # Pisces / Meena
-    PlanetEnum.SATURN: 7,    # Libra / Tula
-    PlanetEnum.RAHU: 2,      # Taurus
-    PlanetEnum.KETU: 8,      # Scorpio
-}
-
-DEBILITATION_SIGNS: Dict[PlanetEnum, int] = {
-    PlanetEnum.SUN: 7,       # Libra / Tula
-    PlanetEnum.MOON: 8,      # Scorpio / Vrishchika
-    PlanetEnum.MARS: 4,      # Cancer / Karka
-    PlanetEnum.MERCURY: 12,  # Pisces / Meena
-    PlanetEnum.JUPITER: 10,  # Capricorn / Makara
-    PlanetEnum.VENUS: 6,     # Virgo / Kanya
-    PlanetEnum.SATURN: 1,    # Aries / Mesha
-    PlanetEnum.RAHU: 8,      # Scorpio
-    PlanetEnum.KETU: 2,      # Taurus
-}
-
-OWN_SIGNS: Dict[PlanetEnum, List[int]] = {
-    PlanetEnum.SUN: [5],           # Leo
-    PlanetEnum.MOON: [4],          # Cancer
-    PlanetEnum.MARS: [1, 8],       # Aries, Scorpio
-    PlanetEnum.MERCURY: [3, 6],    # Gemini, Virgo
-    PlanetEnum.JUPITER: [9, 12],   # Sagittarius, Pisces
-    PlanetEnum.VENUS: [2, 7],      # Taurus, Libra
-    PlanetEnum.SATURN: [10, 11],   # Capricorn, Aquarius
-    PlanetEnum.RAHU: [11],         # Aquarius (Classical co-ruler)
-    PlanetEnum.KETU: [12],         # Pisces (Classical co-ruler)
-}
 
 NATURAL_BENEFICS: Set[PlanetEnum] = {
     PlanetEnum.JUPITER,
@@ -166,7 +130,8 @@ class YogaDetectorEngine:
         sade_sati_status = sade_sati.intensity if sade_sati and sade_sati.is_active else "Inactive"
 
         summary = YogasSummary(
-            total_yogas=len(yogas),
+            total_yogas=sum(1 for y in yogas if y.is_active and not y.is_cancelled),
+            evaluated_count=len(yogas),
             auspicious_count=auspicious_cnt,
             raja_count=raja_cnt,
             dhana_count=dhana_cnt,
@@ -951,18 +916,30 @@ class YogaDetectorEngine:
         ]
 
         arc_rk = (ketu_lon - rahu_lon) % 360.0
-        in_rk_count = 0
-        in_kr_count = 0
+        rk_planets: List[PlanetEnum] = []
+        kr_planets: List[PlanetEnum] = []
         for p in physical_planets:
             p_lon = chart.planets[p].longitude
             p_from_r = (p_lon - rahu_lon) % 360.0
             if p_from_r <= arc_rk:
-                in_rk_count += 1
+                rk_planets.append(p)
             else:
-                in_kr_count += 1
+                kr_planets.append(p)
 
+        in_rk_count = len(rk_planets)
+        in_kr_count = len(kr_planets)
         is_purna_kaal_sarp = (in_rk_count == 7 or in_kr_count == 7)
-        is_anshik_kaal_sarp = (in_rk_count == 6 or in_kr_count == 6)
+        outlier_planet: Optional[PlanetEnum] = None
+        is_anshik_kaal_sarp = False
+        if in_rk_count == 6:
+            outlier_planet = kr_planets[0]
+        elif in_kr_count == 6:
+            outlier_planet = rk_planets[0]
+        if outlier_planet is not None and planet_signs[outlier_planet] in (
+            planet_signs[PlanetEnum.RAHU],
+            planet_signs[PlanetEnum.KETU],
+        ):
+            is_anshik_kaal_sarp = True
 
         if is_purna_kaal_sarp or is_anshik_kaal_sarp:
             rahu_h = planet_houses[PlanetEnum.RAHU]
@@ -982,6 +959,11 @@ class YogaDetectorEngine:
             }
             ks_type = kaal_sarp_names.get(rahu_h, "Kaal Sarp")
             ks_prefix = "Purna (Full)" if is_purna_kaal_sarp else "Anshik (Partial)"
+            ks_desc = (
+                f"All physical planets hemmed between Rahu ({rahu_h}th) and Ketu ({planet_houses[PlanetEnum.KETU]}th)."
+                if is_purna_kaal_sarp
+                else f"6 of 7 physical planets hemmed between Rahu ({rahu_h}th) and Ketu ({planet_houses[PlanetEnum.KETU]}th), with {outlier_planet.value} conjunct the nodal sign."
+            )
             results.append(
                 YogaItem(
                     id=f"kaal_sarp_h{rahu_h}",
@@ -992,7 +974,7 @@ class YogaDetectorEngine:
                     intensity="Strong" if is_purna_kaal_sarp else "Mild",
                     planets_involved=["Rahu", "Ketu"],
                     houses_involved=[rahu_h, planet_houses[PlanetEnum.KETU]],
-                    description=f"All physical planets hemmed between Rahu ({rahu_h}th) and Ketu ({planet_houses[PlanetEnum.KETU]}th).",
+                    description=ks_desc,
                     classical_effects="Brings intense initial struggles followed by dramatic rise after age 33-36; forces profound spiritual detachment and soul refinement.",
                 )
             )

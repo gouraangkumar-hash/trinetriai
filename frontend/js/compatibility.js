@@ -85,6 +85,8 @@ function qualityTagClass(q) {
 // Initialization & Dropdown Population
 // =============================================================================
 
+const daySyncHandlers = {};
+
 function populateDateTimeSelects(prefix, defaults) {
   const dayEl = document.getElementById(`${prefix}-day`);
   const monthEl = document.getElementById(`${prefix}-month`);
@@ -93,7 +95,6 @@ function populateDateTimeSelects(prefix, defaults) {
   const minEl = document.getElementById(`${prefix}-minute`);
   const secEl = document.getElementById(`${prefix}-second`);
 
-  dayEl.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, "0")}</option>`).join("");
   monthEl.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
   const years = [];
   for (let y = 2030; y >= 1920; y--) years.push(`<option value="${y}">${y}</option>`);
@@ -103,12 +104,25 @@ function populateDateTimeSelects(prefix, defaults) {
   minEl.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, "0")}m</option>`).join("");
   secEl.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, "0")}s</option>`).join("");
 
-  dayEl.value = String(defaults.day);
+  const syncDays = (preferredDay) => {
+    const y = parseInt(yearEl.value, 10) || defaults.year;
+    const m = parseInt(monthEl.value, 10) || defaults.month;
+    const maxDay = new Date(y, m, 0).getDate();
+    const cur = preferredDay !== undefined ? preferredDay : (parseInt(dayEl.value, 10) || defaults.day);
+    dayEl.innerHTML = Array.from({ length: maxDay }, (_, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, "0")}</option>`).join("");
+    dayEl.value = String(Math.max(1, Math.min(cur, maxDay)));
+  };
+  daySyncHandlers[prefix] = syncDays;
+
   monthEl.value = String(defaults.month);
   yearEl.value = String(defaults.year);
+  syncDays(defaults.day);
   hourEl.value = String(defaults.hour);
   minEl.value = String(defaults.minute);
   secEl.value = String(defaults.second || 0);
+
+  monthEl.addEventListener("change", () => syncDays());
+  yearEl.addEventListener("change", () => syncDays());
 }
 
 function applyTheme(mode) {
@@ -143,9 +157,13 @@ function writePartnerForm(prefix, data) {
   document.getElementById(`${prefix}-lat`).value = data.latitude;
   document.getElementById(`${prefix}-lon`).value = data.longitude;
   document.getElementById(`${prefix}-tz`).value = data.timezone_str || "Asia/Kolkata";
-  document.getElementById(`${prefix}-day`).value = String(data.day);
   document.getElementById(`${prefix}-month`).value = String(data.month);
   document.getElementById(`${prefix}-year`).value = String(data.year);
+  if (typeof daySyncHandlers[prefix] === "function") {
+    daySyncHandlers[prefix](data.day);
+  } else {
+    document.getElementById(`${prefix}-day`).value = String(data.day);
+  }
   document.getElementById(`${prefix}-hour`).value = String(data.hour);
   document.getElementById(`${prefix}-minute`).value = String(data.minute);
   document.getElementById(`${prefix}-second`).value = String(Math.floor(data.second || 0));

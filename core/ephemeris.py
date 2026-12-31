@@ -8,10 +8,14 @@ house cusps with polar fallback.
 from datetime import datetime
 import os
 from pathlib import Path
+import threading
 from typing import Optional
 from zoneinfo import ZoneInfo
 
 import swisseph as swe
+
+# Process-wide lock protecting Swiss Ephemeris global C state (set_sid_mode, set_ephe_path, calc_ut, houses_ex)
+SWE_LOCK = threading.RLock()
 
 from core.astro_utils import (
     angular_distance,
@@ -25,8 +29,13 @@ from core.constants import (
     SWE_FLG_SIDEREAL,
     SWE_FLG_SPEED,
     SWE_FLG_SWIEPH,
+    SWE_HOUSES_CAMPANUS,
+    SWE_HOUSES_EQUAL,
+    SWE_HOUSES_KOCH,
     SWE_HOUSES_PLACIDUS,
     SWE_HOUSES_PORPHYRY,
+    SWE_HOUSES_REGIOMONTANUS,
+    SWE_HOUSES_SRIPATHI,
     SWE_HOUSES_WHOLE_SIGN,
     SWE_JUPITER,
     SWE_MARS,
@@ -89,15 +98,16 @@ class EphemerisEngine:
 
     def __init__(self, ephe_path: Optional[str] = None) -> None:
         """Initializes Swiss Ephemeris with local ephemeris path if available."""
-        if ephe_path and Path(ephe_path).is_dir():
-            swe.set_ephe_path(str(Path(ephe_path).resolve()))
-        else:
-            default_ephe = Path(__file__).parent.parent / "ephe"
-            if default_ephe.is_dir():
-                swe.set_ephe_path(str(default_ephe.resolve()))
+        with SWE_LOCK:
+            if ephe_path and Path(ephe_path).is_dir():
+                swe.set_ephe_path(str(Path(ephe_path).resolve()))
             else:
-                # Built-in Moshier analytical ephemeris mode
-                swe.set_ephe_path("")
+                default_ephe = Path(__file__).parent.parent / "ephe"
+                if default_ephe.is_dir():
+                    swe.set_ephe_path(str(default_ephe.resolve()))
+                else:
+                    # Built-in Moshier analytical ephemeris mode
+                    swe.set_ephe_path("")
 
     def calculate_julian_day(self, dt_utc: datetime) -> tuple[float, float]:
         """Calculates Julian Day for Universal Time (UT) and Ephemeris Time (ET).
@@ -114,14 +124,15 @@ class EphemerisEngine:
             + (dt_utc.second / 3600.0)
             + (dt_utc.microsecond / 3_600_000_000.0)
         )
-        jd_ut = swe.julday(
-            dt_utc.year,
-            dt_utc.month,
-            dt_utc.day,
-            hour_decimal,
-            swe.GREG_CAL,
-        )
-        delta_t = swe.deltat(jd_ut)  # delta T in days
+        with SWE_LOCK:
+            jd_ut = swe.julday(
+                dt_utc.year,
+                dt_utc.month,
+                dt_utc.day,
+                hour_decimal,
+                swe.GREG_CAL,
+            )
+            delta_t = swe.deltat(jd_ut)  # delta T in days
         jd_et = jd_ut + delta_t
         return jd_ut, jd_et
 
@@ -130,14 +141,16 @@ class EphemerisEngine:
         if ayanamsha == AyanamshaType.TROPICAL:
             return
         sidm_code = self.AYANAMSHA_MAP.get(ayanamsha, SWE_SIDM_LAHIRI)
-        swe.set_sid_mode(sidm_code, 0, 0)
+        with SWE_LOCK:
+            swe.set_sid_mode(sidm_code, 0, 0)
 
     def get_ayanamsha_value(self, jd_ut: float, ayanamsha: AyanamshaType) -> float:
         """Computes the Ayanamsha value for a given Julian Day UT in decimal degrees."""
         if ayanamsha == AyanamshaType.TROPICAL:
             return 0.0
-        self.configure_ayanamsha(ayanamsha)
-        return float(swe.get_ayanamsa_ut(jd_ut))
+        with SWE_LOCK:
+            self.configure_ayanamsha(ayanamsha)
+            return float(swe.get_ayanamsa_ut(jd_ut))
 
     def _build_dms_model(self, degrees: float) -> DMSModel:
         deg, m, s, formatted = decimal_to_dms(degrees)
@@ -207,52 +220,52 @@ class EphemerisEngine:
         node_type: NodeType = NodeType.MEAN,
     ) -> dict[PlanetEnum, PlanetPositionModel]:
         """Calculates 9 Grahas (Sun through Ketu) and outer planets."""
-        self.configure_ayanamsha(ayanamsha)
-
         flags = SWE_FLG_SWIEPH | SWE_FLG_SPEED
         if ayanamsha != AyanamshaType.TROPICAL:
             flags |= SWE_FLG_SIDEREAL
 
-        # Compute Sun first so other planets can be checked for combustion
-        sun_res, _ = swe.calc_ut(jd_ut, SWE_SUN, flags)
-        sun_lon = normalize_degrees(sun_res[0])
-        sun_speed = sun_res[3]
+        with SWE_LOCK:
+            self.configure_ayanamsha(ayanamsha)
 
-        planets_data: dict[PlanetEnum, PlanetPositionModel] = {}
+            # Compute Sun first so other planets can be checked for combustion
+            sun_res, _ = swe.calc_ut(jd_ut, SWE_SUN, flags)
+            sun_lon = normalize_degrees(sun_res[0])
 
-        # Classical planets and modern outers
-        for p_enum, p_id in self.CLASSICAL_PLANETS:
-            res, _ = swe.calc_ut(jd_ut, p_id, flags)
-            lon = normalize_degrees(res[0])
-            lat = res[1]
-            dist = res[2]
-            speed = res[3]
-            is_retro = speed < 0.0
+            planets_data: dict[PlanetEnum, PlanetPositionModel] = {}
 
-            combust = self.is_combust(
-                planet=p_enum,
-                planet_longitude=lon,
-                sun_longitude=sun_lon,
-                is_retrograde=is_retro,
-            )
+            # Classical planets and modern outers (reuse sun_res for Sun)
+            for p_enum, p_id in self.CLASSICAL_PLANETS:
+                res = sun_res if p_enum == PlanetEnum.SUN else swe.calc_ut(jd_ut, p_id, flags)[0]
+                lon = normalize_degrees(res[0])
+                lat = res[1]
+                dist = res[2]
+                speed = res[3]
+                is_retro = speed < 0.0
 
-            planets_data[p_enum] = PlanetPositionModel(
-                name=p_enum,
-                planet_id=p_id,
-                longitude=lon,
-                latitude=lat,
-                speed=speed,
-                distance=dist,
-                sign=self._build_sign_model(lon),
-                nakshatra=self._build_nakshatra_model(lon),
-                is_retrograde=is_retro,
-                is_combust=combust,
-                dms=self._build_dms_model(lon),
-            )
+                combust = self.is_combust(
+                    planet=p_enum,
+                    planet_longitude=lon,
+                    sun_longitude=sun_lon,
+                    is_retrograde=is_retro,
+                )
 
-        # Lunar node (Rahu)
-        rahu_swe_id = SWE_TRUE_NODE if node_type == NodeType.TRUE else SWE_MEAN_NODE
-        rahu_res, _ = swe.calc_ut(jd_ut, rahu_swe_id, flags)
+                planets_data[p_enum] = PlanetPositionModel(
+                    name=p_enum,
+                    planet_id=p_id,
+                    longitude=lon,
+                    latitude=lat,
+                    speed=speed,
+                    distance=dist,
+                    sign=self._build_sign_model(lon),
+                    nakshatra=self._build_nakshatra_model(lon),
+                    is_retrograde=is_retro,
+                    is_combust=combust,
+                    dms=self._build_dms_model(lon),
+                )
+
+            # Lunar node (Rahu)
+            rahu_swe_id = SWE_TRUE_NODE if node_type == NodeType.TRUE else SWE_MEAN_NODE
+            rahu_res, _ = swe.calc_ut(jd_ut, rahu_swe_id, flags)
         rahu_lon = normalize_degrees(rahu_res[0])
         rahu_lat = rahu_res[1]
         rahu_dist = rahu_res[2]
@@ -305,7 +318,6 @@ class EphemerisEngine:
         hsys: HouseSystemType = HouseSystemType.PLACIDUS,
     ) -> tuple[AscendantMCModel, list[HouseCuspModel], list[HouseCuspModel], HouseSystemType, bool]:
         """Calculates Ascendant, MC, Placidus house cusps, and Whole Sign house cusps."""
-        self.configure_ayanamsha(ayanamsha)
         flags = SWE_FLG_SIDEREAL if ayanamsha != AyanamshaType.TROPICAL else 0
 
         is_polar_fallback = False
@@ -315,34 +327,37 @@ class EphemerisEngine:
         hsys_map = {
             HouseSystemType.PLACIDUS: SWE_HOUSES_PLACIDUS,
             HouseSystemType.PORPHYRY: SWE_HOUSES_PORPHYRY,
-            HouseSystemType.WHOLE_SIGN: b"W",
-            HouseSystemType.EQUAL: b"A",
-            HouseSystemType.KOCH: b"K",
-            HouseSystemType.CAMPANUS: b"C",
-            HouseSystemType.REGIOMONTANUS: b"R",
+            HouseSystemType.SRIPATHI: SWE_HOUSES_SRIPATHI,
+            HouseSystemType.WHOLE_SIGN: SWE_HOUSES_WHOLE_SIGN,
+            HouseSystemType.EQUAL: SWE_HOUSES_EQUAL,
+            HouseSystemType.KOCH: SWE_HOUSES_KOCH,
+            HouseSystemType.CAMPANUS: SWE_HOUSES_CAMPANUS,
+            HouseSystemType.REGIOMONTANUS: SWE_HOUSES_REGIOMONTANUS,
         }
         hsys_code = hsys_map.get(hsys, SWE_HOUSES_PLACIDUS)
 
-        # Primary requested house calculation
-        try:
-            cusps, ascmc = swe.houses_ex(
-                jd_ut,
-                latitude,
-                longitude,
-                hsys_code,
-                flags,
-            )
-        except Exception:
-            # Polar latitude fallback to Porphyry
-            cusps, ascmc = swe.houses_ex(
-                jd_ut,
-                latitude,
-                longitude,
-                SWE_HOUSES_PORPHYRY,
-                flags,
-            )
-            is_polar_fallback = True
-            hsys_used = HouseSystemType.PORPHYRY
+        # Primary requested house calculation under global Swiss Ephemeris lock
+        with SWE_LOCK:
+            self.configure_ayanamsha(ayanamsha)
+            try:
+                cusps, ascmc = swe.houses_ex(
+                    jd_ut,
+                    latitude,
+                    longitude,
+                    hsys_code,
+                    flags,
+                )
+            except Exception:
+                # Polar latitude fallback to Porphyry
+                cusps, ascmc = swe.houses_ex(
+                    jd_ut,
+                    latitude,
+                    longitude,
+                    SWE_HOUSES_PORPHYRY,
+                    flags,
+                )
+                is_polar_fallback = True
+                hsys_used = HouseSystemType.PORPHYRY
 
         asc_lon = normalize_degrees(ascmc[0])
         mc_lon = normalize_degrees(ascmc[1])

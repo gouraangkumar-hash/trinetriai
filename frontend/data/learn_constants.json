@@ -1,0 +1,4916 @@
+{
+  "ashtakavarga": {
+    "bphs_bindu_totals_by_planet": {
+      "Jupiter": 56,
+      "Mars": 39,
+      "Mercury": 54,
+      "Moon": 49,
+      "Saturn": 39,
+      "Sun": 48,
+      "Venus": 52
+    },
+    "kaksha_lords": [
+      "Saturn",
+      "Jupiter",
+      "Mars",
+      "Sun",
+      "Venus",
+      "Mercury",
+      "Moon",
+      "Lagna"
+    ],
+    "kaksha_lords_sanskrit": [
+      "Shani",
+      "Guru",
+      "Mangala",
+      "Surya",
+      "Shukra",
+      "Budha",
+      "Chandra",
+      "Lagna"
+    ],
+    "total_sav_bindus": 337,
+    "trikonas": [
+      [
+        1,
+        5,
+        9
+      ],
+      [
+        2,
+        6,
+        10
+      ],
+      [
+        3,
+        7,
+        11
+      ],
+      [
+        4,
+        8,
+        12
+      ]
+    ]
+  },
+  "aspects": {
+    "jaimini_rashi_drishti": {
+      "1": [
+        8,
+        11,
+        5
+      ],
+      "10": [
+        5,
+        8,
+        2
+      ],
+      "11": [
+        1,
+        4,
+        7
+      ],
+      "12": [
+        3,
+        6,
+        9
+      ],
+      "2": [
+        4,
+        7,
+        10
+      ],
+      "3": [
+        6,
+        9,
+        12
+      ],
+      "4": [
+        11,
+        2,
+        8
+      ],
+      "5": [
+        7,
+        10,
+        1
+      ],
+      "6": [
+        3,
+        9,
+        12
+      ],
+      "7": [
+        2,
+        5,
+        11
+      ],
+      "8": [
+        10,
+        1,
+        4
+      ],
+      "9": [
+        3,
+        6,
+        12
+      ]
+    },
+    "parashari_full_aspects": {
+      "Jupiter": [
+        5,
+        7,
+        9
+      ],
+      "Ketu": [
+        5,
+        7,
+        9
+      ],
+      "Mars": [
+        4,
+        7,
+        8
+      ],
+      "Mercury": [
+        7
+      ],
+      "Moon": [
+        7
+      ],
+      "Rahu": [
+        5,
+        7,
+        9
+      ],
+      "Saturn": [
+        3,
+        7,
+        10
+      ],
+      "Sun": [
+        7
+      ],
+      "Venus": [
+        7
+      ]
+    }
+  },
+  "ayanamsha_anchors": {
+    "kp": {
+      "j2000_deg": 23.76024,
+      "label": "Krishnamurti (KP)",
+      "rate_arcsec_per_year": 50.290966
+    },
+    "lahiri": {
+      "j2000_deg": 23.857092,
+      "label": "Lahiri / Chitrapaksha",
+      "rate_arcsec_per_year": 50.290966
+    },
+    "raman": {
+      "j2000_deg": 22.410791,
+      "label": "Raman",
+      "rate_arcsec_per_year": 50.290966
+    }
+  },
+  "classical_seven_grahas": [
+    "Sun",
+    "Moon",
+    "Mars",
+    "Mercury",
+    "Jupiter",
+    "Venus",
+    "Saturn"
+  ],
+  "combustion_thresholds": {
+    "Jupiter": {
+      "direct": 11.0
+    },
+    "Mars": {
+      "direct": 17.0
+    },
+    "Mercury": {
+      "direct": 14.0,
+      "retrograde": 12.0
+    },
+    "Moon": {
+      "direct": 12.0
+    },
+    "Saturn": {
+      "direct": 15.0
+    },
+    "Venus": {
+      "direct": 10.0,
+      "retrograde": 8.0
+    }
+  },
+  "dignity": {
+    "debilitation_signs": {
+      "Jupiter": 10,
+      "Ketu": 2,
+      "Mars": 4,
+      "Mercury": 12,
+      "Moon": 8,
+      "Rahu": 8,
+      "Saturn": 1,
+      "Sun": 7,
+      "Venus": 6
+    },
+    "deep_debilitation_degrees": {
+      "Jupiter": 5.0,
+      "Ketu": 15.0,
+      "Mars": 28.0,
+      "Mercury": 15.0,
+      "Moon": 3.0,
+      "Rahu": 15.0,
+      "Saturn": 20.0,
+      "Sun": 10.0,
+      "Venus": 27.0
+    },
+    "deep_exaltation_degrees": {
+      "Jupiter": 5.0,
+      "Ketu": 15.0,
+      "Mars": 28.0,
+      "Mercury": 15.0,
+      "Moon": 3.0,
+      "Rahu": 15.0,
+      "Saturn": 20.0,
+      "Sun": 10.0,
+      "Venus": 27.0
+    },
+    "exaltation_signs": {
+      "Jupiter": 4,
+      "Ketu": 8,
+      "Mars": 10,
+      "Mercury": 6,
+      "Moon": 2,
+      "Rahu": 2,
+      "Saturn": 7,
+      "Sun": 1,
+      "Venus": 12
+    },
+    "moolatrikona_ranges": {
+      "Jupiter": {
+        "max_deg": 10.0,
+        "min_deg": 0.0,
+        "sign_id": 9
+      },
+      "Mars": {
+        "max_deg": 12.0,
+        "min_deg": 0.0,
+        "sign_id": 1
+      },
+      "Mercury": {
+        "max_deg": 20.0,
+        "min_deg": 15.0,
+        "sign_id": 6
+      },
+      "Moon": {
+        "max_deg": 30.0,
+        "min_deg": 3.0,
+        "sign_id": 2
+      },
+      "Saturn": {
+        "max_deg": 20.0,
+        "min_deg": 0.0,
+        "sign_id": 11
+      },
+      "Sun": {
+        "max_deg": 20.0,
+        "min_deg": 0.0,
+        "sign_id": 5
+      },
+      "Venus": {
+        "max_deg": 15.0,
+        "min_deg": 0.0,
+        "sign_id": 7
+      }
+    },
+    "own_signs": {
+      "Jupiter": [
+        9,
+        12
+      ],
+      "Ketu": [
+        8
+      ],
+      "Mars": [
+        1,
+        8
+      ],
+      "Mercury": [
+        3,
+        6
+      ],
+      "Moon": [
+        4
+      ],
+      "Rahu": [
+        11
+      ],
+      "Saturn": [
+        10,
+        11
+      ],
+      "Sun": [
+        5
+      ],
+      "Venus": [
+        2,
+        7
+      ]
+    }
+  },
+  "dik_bala_peaks": {
+    "Jupiter": 1,
+    "Mars": 10,
+    "Mercury": 1,
+    "Moon": 4,
+    "Saturn": 7,
+    "Sun": 10,
+    "Venus": 4
+  },
+  "friendships": {
+    "naisargika_maitri": {
+      "Jupiter": {
+        "enemies": [
+          "Mercury",
+          "Venus"
+        ],
+        "friends": [
+          "Sun",
+          "Moon",
+          "Mars"
+        ],
+        "neutrals": [
+          "Saturn"
+        ]
+      },
+      "Ketu": {
+        "enemies": [
+          "Sun",
+          "Moon"
+        ],
+        "friends": [
+          "Mars",
+          "Venus",
+          "Saturn"
+        ],
+        "neutrals": [
+          "Jupiter",
+          "Mercury"
+        ]
+      },
+      "Mars": {
+        "enemies": [
+          "Mercury"
+        ],
+        "friends": [
+          "Sun",
+          "Moon",
+          "Jupiter"
+        ],
+        "neutrals": [
+          "Venus",
+          "Saturn"
+        ]
+      },
+      "Mercury": {
+        "enemies": [
+          "Moon"
+        ],
+        "friends": [
+          "Sun",
+          "Venus"
+        ],
+        "neutrals": [
+          "Mars",
+          "Jupiter",
+          "Saturn"
+        ]
+      },
+      "Moon": {
+        "enemies": [],
+        "friends": [
+          "Sun",
+          "Mercury"
+        ],
+        "neutrals": [
+          "Mars",
+          "Jupiter",
+          "Venus",
+          "Saturn"
+        ]
+      },
+      "Rahu": {
+        "enemies": [
+          "Sun",
+          "Moon",
+          "Mars"
+        ],
+        "friends": [
+          "Mercury",
+          "Venus",
+          "Saturn"
+        ],
+        "neutrals": [
+          "Jupiter"
+        ]
+      },
+      "Saturn": {
+        "enemies": [
+          "Sun",
+          "Moon",
+          "Mars"
+        ],
+        "friends": [
+          "Mercury",
+          "Venus"
+        ],
+        "neutrals": [
+          "Jupiter"
+        ]
+      },
+      "Sun": {
+        "enemies": [
+          "Venus",
+          "Saturn"
+        ],
+        "friends": [
+          "Moon",
+          "Mars",
+          "Jupiter"
+        ],
+        "neutrals": [
+          "Mercury"
+        ]
+      },
+      "Venus": {
+        "enemies": [
+          "Sun",
+          "Moon"
+        ],
+        "friends": [
+          "Mercury",
+          "Saturn"
+        ],
+        "neutrals": [
+          "Mars",
+          "Jupiter"
+        ]
+      }
+    },
+    "temporal_enemy_houses": [
+      1,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "temporal_friend_houses": [
+      2,
+      3,
+      4,
+      10,
+      11,
+      12
+    ]
+  },
+  "functional_by_lagna": {
+    "1": {
+      "badhaka_house": 11,
+      "badhaka_lord": "Saturn",
+      "lagna_english_name": "Aries",
+      "lagna_modality": "Movable",
+      "lagna_sign_id": 1,
+      "lagna_sign_name": "Mesha",
+      "maraka_planets": [
+        "Venus"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            9,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "9th & 12th lord; moolatrikona in 9th house yields auspiciousness and spiritual fortune.",
+          "role_sanskrit": "भाग्येश (Bhagyesh)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Spiritualizer; acts through Mars/Jupiter dispositors.",
+          "role_sanskrit": "तटस्थ / मोक्ष"
+        },
+        "Mars": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 8th lord; moolatrikona in 1st house confers vitality; protects life.",
+          "role_sanskrit": "लग्नेश (Lagna Lord)"
+        },
+        "Mercury": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 6th lord; pure Trishadaya functional malefic; obstacles and conflicts.",
+          "role_sanskrit": "अशुभ (Trishadaya Lord)"
+        },
+        "Moon": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Benefic",
+          "role_description": "4th house Kendra ruler; mother, happiness, and mental peace.",
+          "role_sanskrit": "शुभ (Kendra Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Shadow planet acting through dispositor; malefic propensity for Aries.",
+          "role_sanskrit": "पाप"
+        },
+        "Saturn": {
+          "badges": [
+            "Malefic",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            10,
+            11
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Malefic",
+          "role_description": "10th & 11th lord; Badhaka lord (11th) for movable sign; creates impediments.",
+          "role_sanskrit": "बाधक / त्रिषडाय"
+        },
+        "Sun": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th house Trikona ruler; auspicious intelligence and dharma.",
+          "role_sanskrit": "शुभ (Trikona Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Maraka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            2,
+            7
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Maraka",
+          "role_description": "2nd & 7th lord; prime Maraka ruler and natural enemy of Mars.",
+          "role_sanskrit": "मारक (Maraka Lord)"
+        }
+      },
+      "yogakaraka_planets": []
+    },
+    "10": {
+      "badhaka_house": 11,
+      "badhaka_lord": "Mars",
+      "lagna_english_name": "Capricorn",
+      "lagna_modality": "Movable",
+      "lagna_sign_id": 10,
+      "lagna_sign_name": "Makara",
+      "maraka_planets": [
+        "Moon"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 12th house ruler; unnecessary expenses and losses.",
+          "role_sanskrit": "अति अशुभ (3rd & 12th)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Detachment from societal structures.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Malefic",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4,
+            11
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Malefic",
+          "role_description": "4th Kendra & 11th Badhaka ruler; creates domestic and physical friction.",
+          "role_sanskrit": "बाधक / मारक (4th & 11th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6,
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "6th & 9th lord; 9th Trikona bestows executive intellect and success.",
+          "role_sanskrit": "भाग्येश (6th & 9th)"
+        },
+        "Moon": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            7
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Maraka",
+          "role_description": "7th house Maraka ruler; emotional partnerships.",
+          "role_sanskrit": "मारक (7th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Friendly to Saturn; grants ambition and organizational dominance.",
+          "role_sanskrit": "मित्र"
+        },
+        "Saturn": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            2
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st Lagna & 2nd Dhana lord; foundations of perseverance and longevity.",
+          "role_sanskrit": "लग्नेश (1st & 2nd)"
+        },
+        "Sun": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Malefic",
+          "role_description": "8th house ruler; arch-enemy of Saturn; brings structural obstacles.",
+          "role_sanskrit": "अष्टमेश (8th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Yogakaraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Venus",
+          "primary_role": "Yogakaraka",
+          "role_description": "5th Trikona & 10th Kendra ruler; primary Yogakaraka for Capricorn.",
+          "role_sanskrit": "परम योगकारक (5th & 10th)"
+        }
+      },
+      "yogakaraka_planets": [
+        "Venus"
+      ]
+    },
+    "11": {
+      "badhaka_house": 9,
+      "badhaka_lord": "Venus",
+      "lagna_english_name": "Aquarius",
+      "lagna_modality": "Fixed",
+      "lagna_sign_id": 11,
+      "lagna_sign_name": "Kumbha",
+      "maraka_planets": [
+        "Sun",
+        "Jupiter"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Maraka",
+          "role_description": "2nd & 11th house ruler; financial accumulator with secondary Maraka role.",
+          "role_sanskrit": "धन / मारक (2nd & 11th)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Universal consciousness and ego-dissolution.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 10th house ruler; aggressive professional conflicts.",
+          "role_sanskrit": "अशुभ (3rd & 10th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th Trikona & 8th lord; profound research intellect and intuition.",
+          "role_sanskrit": "पंचमेश (5th & 8th)"
+        },
+        "Moon": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Malefic",
+          "role_description": "6th house ruler; health challenges and mental agitation.",
+          "role_sanskrit": "षष्ठेश (6th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Co-ruler of Aquarius; extraordinary visionary and scientific intellect.",
+          "role_sanskrit": "सह-लग्नेश"
+        },
+        "Saturn": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st Lagna & 12th Moksha lord; humanitarian wisdom and endurance.",
+          "role_sanskrit": "लग्नेश (1st & 12th)"
+        },
+        "Sun": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            7
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Maraka",
+          "role_description": "7th house Maraka ruler; ego encounters in partnerships.",
+          "role_sanskrit": "मारक (7th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Yogakaraka",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4,
+            9
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Venus",
+          "primary_role": "Yogakaraka",
+          "role_description": "4th Kendra & 9th Trikona ruler; primary Yogakaraka (also Badhaka for fixed Aquarius).",
+          "role_sanskrit": "योगकारक / बाधक (4th & 9th)"
+        }
+      },
+      "yogakaraka_planets": [
+        "Venus"
+      ]
+    },
+    "12": {
+      "badhaka_house": 7,
+      "badhaka_lord": "Mercury",
+      "lagna_english_name": "Pisces",
+      "lagna_modality": "Dual",
+      "lagna_sign_id": 12,
+      "lagna_sign_name": "Meena",
+      "maraka_planets": [
+        "Mercury"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 10th lord; Lagnesh status cancels Kendradhipati Dosha.",
+          "role_sanskrit": "लग्नेश (1st & 10th)"
+        },
+        "Ketu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Auspicious in watery Pisces (Moksha abode); liberation (moksha) and spiritual detachment.",
+          "role_sanskrit": "मोक्षकारक"
+        },
+        "Mars": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Benefic",
+          "role_description": "2nd & 9th lord; 9th Trikona lordship bestows immense fortune and valor.",
+          "role_sanskrit": "भाग्येश (2nd & 9th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Maraka",
+            "Badhaka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            4,
+            7
+          ],
+          "is_badhaka": true,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Maraka",
+          "role_description": "4th & 7th lord; Kendradhipati Dosha, prime Maraka and Badhaka.",
+          "role_sanskrit": "केन्द्राधिपति / मारक"
+        },
+        "Moon": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th house Trikona ruler; devotional heart, intuition, and children.",
+          "role_sanskrit": "पंचमेश (5th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Illusion and psychic vulnerabilities in the cosmic ocean.",
+          "role_sanskrit": "पाप"
+        },
+        "Saturn": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            11,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Malefic",
+          "role_description": "11th Trishadaya & 12th Vyaya lord; discipline through isolation.",
+          "role_sanskrit": "अशुभ (11th & 12th)"
+        },
+        "Sun": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Malefic",
+          "role_description": "6th house ruler; health vulnerabilities and systemic disputes.",
+          "role_sanskrit": "षष्ठेश (6th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 8th house ruler; most dangerous functional malefic for Pisces.",
+          "role_sanskrit": "अति अशुभ (3rd & 8th)"
+        }
+      },
+      "yogakaraka_planets": []
+    },
+    "2": {
+      "badhaka_house": 9,
+      "badhaka_lord": "Saturn",
+      "lagna_english_name": "Taurus",
+      "lagna_modality": "Fixed",
+      "lagna_sign_id": 2,
+      "lagna_sign_name": "Vrishabha",
+      "maraka_planets": [
+        "Mars"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            8,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Malefic",
+          "role_description": "8th & 11th lord; Trishadaya + Randhra lord; prime malefic for Taurus.",
+          "role_sanskrit": "अति अशुभ"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Acts through dispositors; spiritual detachment.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            7,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Maraka",
+          "role_description": "7th & 12th lord; vital Maraka planet.",
+          "role_sanskrit": "मारक (Maraka Lord)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            5
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "2nd & 5th lord; 5th Trikona confers wealth and education.",
+          "role_sanskrit": "शुभ (Trikona Lord)"
+        },
+        "Moon": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd house Trishadaya ruler; short journeys and efforts.",
+          "role_sanskrit": "अशुभ (3rd Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Acts through Venus and Saturn; favorable in Kendra/Trikona.",
+          "role_sanskrit": "शुभ (Co-ruler)"
+        },
+        "Saturn": {
+          "badges": [
+            "Yogakaraka",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            9,
+            10
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Saturn",
+          "primary_role": "Yogakaraka",
+          "role_description": "9th Trikona & 10th Kendra ruler; primary Yogakaraka for Taurus.",
+          "role_sanskrit": "योगकारक (Yogakaraka)"
+        },
+        "Sun": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Neutral",
+          "role_description": "4th house Kendra ruler; natural friend to Lagna lord Venus.",
+          "role_sanskrit": "सम (Kendra Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 6th lord; 1st house lordship overrides 6th house blemish.",
+          "role_sanskrit": "लग्नेश (Lagna Lord)"
+        }
+      },
+      "yogakaraka_planets": [
+        "Saturn"
+      ]
+    },
+    "3": {
+      "badhaka_house": 7,
+      "badhaka_lord": "Jupiter",
+      "lagna_english_name": "Gemini",
+      "lagna_modality": "Dual",
+      "lagna_sign_id": 3,
+      "lagna_sign_name": "Mithuna",
+      "maraka_planets": [
+        "Moon",
+        "Jupiter"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Maraka",
+            "Badhaka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            7,
+            10
+          ],
+          "is_badhaka": true,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Maraka",
+          "role_description": "7th & 10th lord; dual Kendra dosha, prime Maraka and Badhaka.",
+          "role_sanskrit": "केन्द्राधिपति / मारक"
+        },
+        "Ketu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Adverse to Mercury's rational intellect unless well-aspected.",
+          "role_sanskrit": "पाप"
+        },
+        "Mars": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Malefic",
+          "role_description": "6th & 11th lord; acute functional malefic for Gemini.",
+          "role_sanskrit": "अति अशुभ (Trishadaya)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            4
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 4th lord; Lagna lord dominance cancels Kendradhipati Dosha.",
+          "role_sanskrit": "लग्नेश (Lagna Lord)"
+        },
+        "Moon": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Maraka",
+          "role_description": "2nd house Maraka ruler; liquid wealth and family speech.",
+          "role_sanskrit": "मारक (2nd Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Friendly in Gemini; highly intellectual and opportunistic.",
+          "role_sanskrit": "शुभ (Mitra)"
+        },
+        "Saturn": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            8,
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Benefic",
+          "role_description": "8th & 9th lord; moolatrikona in 9th house confers fortune.",
+          "role_sanskrit": "भाग्येश (Bhagyesh)"
+        },
+        "Sun": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd house Upachaya ruler; aggression and self-effort.",
+          "role_sanskrit": "अशुभ (3rd Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th Trikona & 12th lord; intellect, artistic talent, and creative fruition.",
+          "role_sanskrit": "शुभ (5th Lord)"
+        }
+      },
+      "yogakaraka_planets": []
+    },
+    "4": {
+      "badhaka_house": 11,
+      "badhaka_lord": "Venus",
+      "lagna_english_name": "Cancer",
+      "lagna_modality": "Movable",
+      "lagna_sign_id": 4,
+      "lagna_sign_name": "Karka",
+      "maraka_planets": [
+        "Sun",
+        "Saturn"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6,
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "6th & 9th lord; moolatrikona in 9th house bestows dharma and grace.",
+          "role_sanskrit": "भाग्येश (9th Lord)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Spiritual liberation catalyst for Cancerians.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Yogakaraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Mars",
+          "primary_role": "Yogakaraka",
+          "role_description": "5th Trikona & 10th Kendra ruler; quintessential Yogakaraka.",
+          "role_sanskrit": "परम योगकारक"
+        },
+        "Mercury": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 12th lord; expendable efforts and financial leakage.",
+          "role_sanskrit": "अशुभ (3rd & 12th)"
+        },
+        "Moon": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st house Lagnesh; core mind and constitutional vitality.",
+          "role_sanskrit": "लग्नेश (Lagna Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Challenging for sensitive emotional Cancer lunar psyche.",
+          "role_sanskrit": "पाप"
+        },
+        "Saturn": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            7,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Maraka",
+          "role_description": "7th & 8th lord; prime Maraka and heavy karmic taskmaster.",
+          "role_sanskrit": "मारक (7th & 8th)"
+        },
+        "Sun": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Maraka",
+          "role_description": "2nd house Maraka ruler; friendly royal dispositor of soul.",
+          "role_sanskrit": "धन / मारक (2nd Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Malefic",
+            "Badhaka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            4,
+            11
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Malefic",
+          "role_description": "4th & 11th lord; Badhaka (11th) for movable Cancer; creates worldly obstructions.",
+          "role_sanskrit": "बाधक / त्रिषडाय"
+        }
+      },
+      "yogakaraka_planets": [
+        "Mars"
+      ]
+    },
+    "5": {
+      "badhaka_house": 9,
+      "badhaka_lord": "Mars",
+      "lagna_english_name": "Leo",
+      "lagna_modality": "Fixed",
+      "lagna_sign_id": 5,
+      "lagna_sign_name": "Simha",
+      "maraka_planets": [
+        "Mercury",
+        "Saturn"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th Trikona & 8th lord; moolatrikona in 5th yields genius and intuition.",
+          "role_sanskrit": "पंचमेश (5th & 8th)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Spiritual warrior energy aligned with Sun's fiery core.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Yogakaraka",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4,
+            9
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Mars",
+          "primary_role": "Yogakaraka",
+          "role_description": "4th Kendra & 9th Trikona ruler; primary Yogakaraka (also Badhaka for fixed Leo).",
+          "role_sanskrit": "योगकारक (4th & 9th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Maraka",
+          "role_description": "2nd & 11th house ruler; wealth builder with secondary Maraka capacity.",
+          "role_sanskrit": "धन / मारक (2nd & 11th)"
+        },
+        "Moon": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Neutral",
+          "role_description": "12th house Moksha ruler; neutral disposition.",
+          "role_sanskrit": "व्ययेश (12th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Eclipses Sun; produces ungrounded ambition and rebellion.",
+          "role_sanskrit": "शत्रु"
+        },
+        "Saturn": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6,
+            7
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Maraka",
+          "role_description": "6th & 7th lord; formidable enemy to Sun and prime Maraka.",
+          "role_sanskrit": "शत्रु / मारक (6th & 7th)"
+        },
+        "Sun": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st house sovereign ruler; vitality, leadership, and nobility.",
+          "role_sanskrit": "लग्नेश (Lagna Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Malefic",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            3,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 10th lord; enemy of Sun; creates professional friction.",
+          "role_sanskrit": "अशुभ (3rd & 10th)"
+        }
+      },
+      "yogakaraka_planets": [
+        "Mars"
+      ]
+    },
+    "6": {
+      "badhaka_house": 7,
+      "badhaka_lord": "Jupiter",
+      "lagna_english_name": "Virgo",
+      "lagna_modality": "Dual",
+      "lagna_sign_id": 6,
+      "lagna_sign_name": "Kanya",
+      "maraka_planets": [
+        "Jupiter"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Maraka",
+            "Badhaka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            4,
+            7
+          ],
+          "is_badhaka": true,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Maraka",
+          "role_description": "4th & 7th lord; dual Kendra dosha, prime Maraka and Badhaka.",
+          "role_sanskrit": "केन्द्राधिपति / मारक"
+        },
+        "Ketu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Creates detachment and critical overthinking.",
+          "role_sanskrit": "पाप"
+        },
+        "Mars": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 8th house ruler; most destructive functional malefic for Virgo.",
+          "role_sanskrit": "अति अशुभ (3rd & 8th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 10th lord; Lagnesh status eliminates Kendradhipati Dosha.",
+          "role_sanskrit": "लग्नेश (1st & 10th)"
+        },
+        "Moon": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Malefic",
+          "role_description": "11th house Trishadaya lord; desire fulfillment with material blemish.",
+          "role_sanskrit": "त्रिषडाय (11th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Friendly in Virgo; grants exceptional analytical prowess.",
+          "role_sanskrit": "मित्र"
+        },
+        "Saturn": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th Trikona & 6th lord; friendly strategist and hard-won victory.",
+          "role_sanskrit": "पंचमेश (5th & 6th)"
+        },
+        "Sun": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Neutral",
+          "role_description": "12th house ruler; expenditure and foreign connection.",
+          "role_sanskrit": "व्ययेश (12th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Benefic",
+          "role_description": "2nd & 9th lord; 9th Trikona lordship bestows fortune and grace.",
+          "role_sanskrit": "भाग्येश (2nd & 9th)"
+        }
+      },
+      "yogakaraka_planets": []
+    },
+    "7": {
+      "badhaka_house": 11,
+      "badhaka_lord": "Sun",
+      "lagna_english_name": "Libra",
+      "lagna_modality": "Movable",
+      "lagna_sign_id": 7,
+      "lagna_sign_name": "Tula",
+      "maraka_planets": [
+        "Mars"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 6th lord; Trishadaya malefic creating litigation and debt.",
+          "role_sanskrit": "अति अशुभ (3rd & 6th)"
+        },
+        "Ketu": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Neutral",
+          "role_description": "Detachment from worldly luxury and relationships.",
+          "role_sanskrit": "तटस्थ"
+        },
+        "Mars": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            7
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Maraka",
+          "role_description": "2nd & 7th lord; dual Maraka house ownership.",
+          "role_sanskrit": "परम मारक (2nd & 7th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            9,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Benefic",
+          "role_description": "9th Trikona & 12th lord; auspicious fortune and higher studies.",
+          "role_sanskrit": "भाग्येश (9th & 12th)"
+        },
+        "Moon": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Neutral",
+          "role_description": "10th house Kendra ruler; public status and career sensitivity.",
+          "role_sanskrit": "कर्मेश (10th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Friendly to Venus and Saturn; bestows diplomacy and trade success.",
+          "role_sanskrit": "मित्र"
+        },
+        "Saturn": {
+          "badges": [
+            "Yogakaraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            4,
+            5
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": true,
+          "planet": "Saturn",
+          "primary_role": "Yogakaraka",
+          "role_description": "4th Kendra & 5th Trikona ruler; primary Yogakaraka for Libra.",
+          "role_sanskrit": "परम योगकारक (4th & 5th)"
+        },
+        "Sun": {
+          "badges": [
+            "Malefic",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            11
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Malefic",
+          "role_description": "11th house Badhaka lord for movable Libra; creates egoic obstructions.",
+          "role_sanskrit": "बाधक (11th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 8th lord; moolatrikona in 1st house confers beauty and charm.",
+          "role_sanskrit": "लग्नेश (1st & 8th)"
+        }
+      },
+      "yogakaraka_planets": [
+        "Saturn"
+      ]
+    },
+    "8": {
+      "badhaka_house": 9,
+      "badhaka_lord": "Moon",
+      "lagna_english_name": "Scorpio",
+      "lagna_modality": "Fixed",
+      "lagna_sign_id": 8,
+      "lagna_sign_name": "Vrishchika",
+      "maraka_planets": [
+        "Venus"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            5
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "2nd & 5th lord; 5th Trikona bestows exceptional intellect and wealth.",
+          "role_sanskrit": "पंचमेश (2nd & 5th)"
+        },
+        "Ketu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Co-ruler and exalted in Scorpio; deep mystical and intuitive insight.",
+          "role_sanskrit": "सह-लग्नेश / शुभ"
+        },
+        "Mars": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            6
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 6th lord; 1st house lordship overrides 6th house blemish.",
+          "role_sanskrit": "लग्नेश (1st & 6th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            8,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Functional Malefic",
+          "role_description": "8th & 11th house ruler; most dangerous functional malefic for Scorpio.",
+          "role_sanskrit": "अति अशुभ (8th & 11th)"
+        },
+        "Moon": {
+          "badges": [
+            "Benefic",
+            "Badhaka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            9
+          ],
+          "is_badhaka": true,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Functional Benefic",
+          "role_description": "9th Trikona lord (also Badhaka for fixed Scorpio); deep emotional dharma.",
+          "role_sanskrit": "भाग्येश / बाधक (9th)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Debilitated in Scorpio; triggers paranoia and sudden upheavals.",
+          "role_sanskrit": "पाप"
+        },
+        "Saturn": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            3,
+            4
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Functional Malefic",
+          "role_description": "3rd & 4th lord; enemy to Mars; brings heavy burdens and labor.",
+          "role_sanskrit": "अशुभ (3rd & 4th)"
+        },
+        "Sun": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            10
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Benefic",
+          "role_description": "10th house Kendra ruler; royal patron of authority and power.",
+          "role_sanskrit": "कर्मेश (10th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Maraka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            7,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Maraka",
+          "role_description": "7th & 12th lord; prime Maraka and source of emotional turbulence.",
+          "role_sanskrit": "मारक (7th & 12th)"
+        }
+      },
+      "yogakaraka_planets": []
+    },
+    "9": {
+      "badhaka_house": 7,
+      "badhaka_lord": "Mercury",
+      "lagna_english_name": "Sagittarius",
+      "lagna_modality": "Dual",
+      "lagna_sign_id": 9,
+      "lagna_sign_name": "Dhanu",
+      "maraka_planets": [
+        "Mercury",
+        "Saturn"
+      ],
+      "profiles": {
+        "Jupiter": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            1,
+            4
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Jupiter",
+          "primary_role": "Functional Benefic",
+          "role_description": "1st & 4th lord; Lagna lordship eliminates Kendradhipati Dosha.",
+          "role_sanskrit": "लग्नेश (1st & 4th)"
+        },
+        "Ketu": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Ketu",
+          "primary_role": "Functional Benefic",
+          "role_description": "Auspicious in Jupiter's fiery sign; deep spiritual realization.",
+          "role_sanskrit": "शुभ"
+        },
+        "Mars": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            5,
+            12
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Mars",
+          "primary_role": "Functional Benefic",
+          "role_description": "5th Trikona & 12th lord; creative vitality and spiritual courage.",
+          "role_sanskrit": "पंचमेश (5th & 12th)"
+        },
+        "Mercury": {
+          "badges": [
+            "Maraka",
+            "Badhaka",
+            "Kendra Dosha"
+          ],
+          "has_kendradhipati_dosha": true,
+          "houses_ruled": [
+            7,
+            10
+          ],
+          "is_badhaka": true,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Mercury",
+          "primary_role": "Maraka",
+          "role_description": "7th & 10th lord; Kendradhipati Dosha, prime Maraka and Badhaka.",
+          "role_sanskrit": "केन्द्राधिपति / मारक"
+        },
+        "Moon": {
+          "badges": [],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            8
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Moon",
+          "primary_role": "Neutral",
+          "role_description": "8th house ruler; friendly to Jupiter; transforms through occult wisdom.",
+          "role_sanskrit": "अष्टमेश (8th Lord)"
+        },
+        "Rahu": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Rahu",
+          "primary_role": "Functional Malefic",
+          "role_description": "Foreign philosophies and unrighteous distractions.",
+          "role_sanskrit": "पाप"
+        },
+        "Saturn": {
+          "badges": [
+            "Maraka"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            2,
+            3
+          ],
+          "is_badhaka": false,
+          "is_maraka": true,
+          "is_yogakaraka": false,
+          "planet": "Saturn",
+          "primary_role": "Maraka",
+          "role_description": "2nd Maraka & 3rd Upachaya lord; material discipline.",
+          "role_sanskrit": "मारक (2nd & 3rd)"
+        },
+        "Sun": {
+          "badges": [
+            "Benefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            9
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Sun",
+          "primary_role": "Functional Benefic",
+          "role_description": "9th house Trikona ruler; patron of righteousness and dharma.",
+          "role_sanskrit": "भाग्येश (9th Lord)"
+        },
+        "Venus": {
+          "badges": [
+            "Malefic"
+          ],
+          "has_kendradhipati_dosha": false,
+          "houses_ruled": [
+            6,
+            11
+          ],
+          "is_badhaka": false,
+          "is_maraka": false,
+          "is_yogakaraka": false,
+          "planet": "Venus",
+          "primary_role": "Functional Malefic",
+          "role_description": "6th & 11th Trishadaya lord; foremost enemy to Jupiter.",
+          "role_sanskrit": "अति अशुभ (6th & 11th)"
+        }
+      },
+      "yogakaraka_planets": []
+    }
+  },
+  "gochar": {
+    "phaladeepika_benefic_houses": {
+      "Jupiter": [
+        2,
+        5,
+        7,
+        9,
+        11
+      ],
+      "Ketu": [
+        3,
+        6,
+        10,
+        11
+      ],
+      "Mars": [
+        3,
+        6,
+        11
+      ],
+      "Mercury": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        11
+      ],
+      "Moon": [
+        1,
+        3,
+        6,
+        7,
+        10,
+        11
+      ],
+      "Rahu": [
+        3,
+        6,
+        10,
+        11
+      ],
+      "Saturn": [
+        3,
+        6,
+        11
+      ],
+      "Sun": [
+        3,
+        6,
+        10,
+        11
+      ],
+      "Venus": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        11,
+        12
+      ]
+    }
+  },
+  "graha_order": [
+    "Sun",
+    "Moon",
+    "Mars",
+    "Mercury",
+    "Jupiter",
+    "Venus",
+    "Saturn",
+    "Rahu",
+    "Ketu"
+  ],
+  "jaimini": {
+    "apasavya_signs": [
+      4,
+      5,
+      6,
+      10,
+      11,
+      12
+    ],
+    "karaka_roles_7": [
+      {
+        "code": "AK",
+        "name": "Atmakaraka"
+      },
+      {
+        "code": "AmK",
+        "name": "Amatyakaraka"
+      },
+      {
+        "code": "BK",
+        "name": "Bhratrikaraka"
+      },
+      {
+        "code": "MK",
+        "name": "Matrikaraka"
+      },
+      {
+        "code": "PK",
+        "name": "Putrakaraka"
+      },
+      {
+        "code": "GK",
+        "name": "Gnatikaraka"
+      },
+      {
+        "code": "DK",
+        "name": "Darakaraka"
+      }
+    ],
+    "karaka_roles_8": [
+      {
+        "code": "AK",
+        "name": "Atmakaraka"
+      },
+      {
+        "code": "AmK",
+        "name": "Amatyakaraka"
+      },
+      {
+        "code": "BK",
+        "name": "Bhratrikaraka"
+      },
+      {
+        "code": "MK",
+        "name": "Matrikaraka"
+      },
+      {
+        "code": "PiK",
+        "name": "Pitrikaraka"
+      },
+      {
+        "code": "PK",
+        "name": "Putrakaraka"
+      },
+      {
+        "code": "GK",
+        "name": "Gnatikaraka"
+      },
+      {
+        "code": "DK",
+        "name": "Darakaraka"
+      }
+    ],
+    "primary_karaka_scheme": 7,
+    "savya_signs": [
+      1,
+      2,
+      3,
+      7,
+      8,
+      9
+    ]
+  },
+  "nakshatra_arc_deg": 13.3333333333,
+  "nakshatras": [
+    {
+      "dasha_years": 7,
+      "end_deg": 13.333333,
+      "end_dms": "13°20'",
+      "id": 1,
+      "lord": "Ketu",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 3.333333,
+          "end_dms": "3°20'",
+          "gandanta": "Gandanta (Fire-start)",
+          "global_pada_index": 1,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 1,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 1,
+          "start_deg": 0.0,
+          "start_dms": "0°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 6.666667,
+          "end_dms": "6°40'",
+          "gandanta": null,
+          "global_pada_index": 2,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 1,
+          "start_deg": 3.333333,
+          "start_dms": "3°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 10.0,
+          "end_dms": "10°00'",
+          "gandanta": null,
+          "global_pada_index": 3,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 1,
+          "start_deg": 6.666667,
+          "start_dms": "6°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 13.333333,
+          "end_dms": "13°20'",
+          "gandanta": null,
+          "global_pada_index": 4,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 1,
+          "start_deg": 10.0,
+          "start_dms": "10°00'"
+        }
+      ],
+      "sanskrit_name": "Ashwini",
+      "start_deg": 0.0,
+      "start_dms": "0°00'"
+    },
+    {
+      "dasha_years": 20,
+      "end_deg": 26.666667,
+      "end_dms": "26°40'",
+      "id": 2,
+      "lord": "Venus",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 16.666667,
+          "end_dms": "16°40'",
+          "gandanta": null,
+          "global_pada_index": 5,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 1,
+          "start_deg": 13.333333,
+          "start_dms": "13°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 20.0,
+          "end_dms": "20°00'",
+          "gandanta": null,
+          "global_pada_index": 6,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 1,
+          "start_deg": 16.666667,
+          "start_dms": "16°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 23.333333,
+          "end_dms": "23°20'",
+          "gandanta": null,
+          "global_pada_index": 7,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 1,
+          "start_deg": 20.0,
+          "start_dms": "20°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 26.666667,
+          "end_dms": "26°40'",
+          "gandanta": null,
+          "global_pada_index": 8,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 1,
+          "start_deg": 23.333333,
+          "start_dms": "23°20'"
+        }
+      ],
+      "sanskrit_name": "Bharani",
+      "start_deg": 13.333333,
+      "start_dms": "13°20'"
+    },
+    {
+      "dasha_years": 6,
+      "end_deg": 40.0,
+      "end_dms": "40°00'",
+      "id": 3,
+      "lord": "Sun",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 30.0,
+          "end_dms": "30°00'",
+          "gandanta": null,
+          "global_pada_index": 9,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 1,
+          "start_deg": 26.666667,
+          "start_dms": "26°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 33.333333,
+          "end_dms": "33°20'",
+          "gandanta": null,
+          "global_pada_index": 10,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 2,
+          "start_deg": 30.0,
+          "start_dms": "30°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 36.666667,
+          "end_dms": "36°40'",
+          "gandanta": null,
+          "global_pada_index": 11,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 2,
+          "start_deg": 33.333333,
+          "start_dms": "33°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 40.0,
+          "end_dms": "40°00'",
+          "gandanta": null,
+          "global_pada_index": 12,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 2,
+          "start_deg": 36.666667,
+          "start_dms": "36°40'"
+        }
+      ],
+      "sanskrit_name": "Krittika",
+      "start_deg": 26.666667,
+      "start_dms": "26°40'"
+    },
+    {
+      "dasha_years": 10,
+      "end_deg": 53.333333,
+      "end_dms": "53°20'",
+      "id": 4,
+      "lord": "Moon",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 43.333333,
+          "end_dms": "43°20'",
+          "gandanta": null,
+          "global_pada_index": 13,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 2,
+          "start_deg": 40.0,
+          "start_dms": "40°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 46.666667,
+          "end_dms": "46°40'",
+          "gandanta": null,
+          "global_pada_index": 14,
+          "is_pushkara": true,
+          "is_vargottama": true,
+          "pada": 2,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 2,
+          "start_deg": 43.333333,
+          "start_dms": "43°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 50.0,
+          "end_dms": "50°00'",
+          "gandanta": null,
+          "global_pada_index": 15,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 2,
+          "start_deg": 46.666667,
+          "start_dms": "46°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 53.333333,
+          "end_dms": "53°20'",
+          "gandanta": null,
+          "global_pada_index": 16,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 2,
+          "start_deg": 50.0,
+          "start_dms": "50°00'"
+        }
+      ],
+      "sanskrit_name": "Rohini",
+      "start_deg": 40.0,
+      "start_dms": "40°00'"
+    },
+    {
+      "dasha_years": 7,
+      "end_deg": 66.666667,
+      "end_dms": "66°40'",
+      "id": 5,
+      "lord": "Mars",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 56.666667,
+          "end_dms": "56°40'",
+          "gandanta": null,
+          "global_pada_index": 17,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 2,
+          "start_deg": 53.333333,
+          "start_dms": "53°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 60.0,
+          "end_dms": "60°00'",
+          "gandanta": null,
+          "global_pada_index": 18,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 2,
+          "start_deg": 56.666667,
+          "start_dms": "56°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 63.333333,
+          "end_dms": "63°20'",
+          "gandanta": null,
+          "global_pada_index": 19,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 3,
+          "start_deg": 60.0,
+          "start_dms": "60°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 66.666667,
+          "end_dms": "66°40'",
+          "gandanta": null,
+          "global_pada_index": 20,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 3,
+          "start_deg": 63.333333,
+          "start_dms": "63°20'"
+        }
+      ],
+      "sanskrit_name": "Mrigashira",
+      "start_deg": 53.333333,
+      "start_dms": "53°20'"
+    },
+    {
+      "dasha_years": 18,
+      "end_deg": 80.0,
+      "end_dms": "80°00'",
+      "id": 6,
+      "lord": "Rahu",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 70.0,
+          "end_dms": "70°00'",
+          "gandanta": null,
+          "global_pada_index": 21,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 3,
+          "start_deg": 66.666667,
+          "start_dms": "66°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 73.333333,
+          "end_dms": "73°20'",
+          "gandanta": null,
+          "global_pada_index": 22,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 3,
+          "start_deg": 70.0,
+          "start_dms": "70°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 76.666667,
+          "end_dms": "76°40'",
+          "gandanta": null,
+          "global_pada_index": 23,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 3,
+          "start_deg": 73.333333,
+          "start_dms": "73°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 80.0,
+          "end_dms": "80°00'",
+          "gandanta": null,
+          "global_pada_index": 24,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 3,
+          "start_deg": 76.666667,
+          "start_dms": "76°40'"
+        }
+      ],
+      "sanskrit_name": "Ardra",
+      "start_deg": 66.666667,
+      "start_dms": "66°40'"
+    },
+    {
+      "dasha_years": 16,
+      "end_deg": 93.333333,
+      "end_dms": "93°20'",
+      "id": 7,
+      "lord": "Jupiter",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 83.333333,
+          "end_dms": "83°20'",
+          "gandanta": null,
+          "global_pada_index": 25,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 3,
+          "start_deg": 80.0,
+          "start_dms": "80°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 86.666667,
+          "end_dms": "86°40'",
+          "gandanta": null,
+          "global_pada_index": 26,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 3,
+          "start_deg": 83.333333,
+          "start_dms": "83°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 90.0,
+          "end_dms": "90°00'",
+          "gandanta": null,
+          "global_pada_index": 27,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 3,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 3,
+          "start_deg": 86.666667,
+          "start_dms": "86°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 93.333333,
+          "end_dms": "93°20'",
+          "gandanta": null,
+          "global_pada_index": 28,
+          "is_pushkara": true,
+          "is_vargottama": true,
+          "pada": 4,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 4,
+          "start_deg": 90.0,
+          "start_dms": "90°00'"
+        }
+      ],
+      "sanskrit_name": "Punarvasu",
+      "start_deg": 80.0,
+      "start_dms": "80°00'"
+    },
+    {
+      "dasha_years": 19,
+      "end_deg": 106.666667,
+      "end_dms": "106°40'",
+      "id": 8,
+      "lord": "Saturn",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 96.666667,
+          "end_dms": "96°40'",
+          "gandanta": null,
+          "global_pada_index": 29,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 4,
+          "start_deg": 93.333333,
+          "start_dms": "93°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 100.0,
+          "end_dms": "100°00'",
+          "gandanta": null,
+          "global_pada_index": 30,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 4,
+          "start_deg": 96.666667,
+          "start_dms": "96°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 103.333333,
+          "end_dms": "103°20'",
+          "gandanta": null,
+          "global_pada_index": 31,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 4,
+          "start_deg": 100.0,
+          "start_dms": "100°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 106.666667,
+          "end_dms": "106°40'",
+          "gandanta": null,
+          "global_pada_index": 32,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 4,
+          "start_deg": 103.333333,
+          "start_dms": "103°20'"
+        }
+      ],
+      "sanskrit_name": "Pushya",
+      "start_deg": 93.333333,
+      "start_dms": "93°20'"
+    },
+    {
+      "dasha_years": 17,
+      "end_deg": 120.0,
+      "end_dms": "120°00'",
+      "id": 9,
+      "lord": "Mercury",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 110.0,
+          "end_dms": "110°00'",
+          "gandanta": null,
+          "global_pada_index": 33,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 4,
+          "start_deg": 106.666667,
+          "start_dms": "106°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 113.333333,
+          "end_dms": "113°20'",
+          "gandanta": null,
+          "global_pada_index": 34,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 4,
+          "start_deg": 110.0,
+          "start_dms": "110°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 116.666667,
+          "end_dms": "116°40'",
+          "gandanta": null,
+          "global_pada_index": 35,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 4,
+          "start_deg": 113.333333,
+          "start_dms": "113°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 120.0,
+          "end_dms": "120°00'",
+          "gandanta": "Gandanta (Water-end)",
+          "global_pada_index": 36,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 4,
+          "start_deg": 116.666667,
+          "start_dms": "116°40'"
+        }
+      ],
+      "sanskrit_name": "Ashlesha",
+      "start_deg": 106.666667,
+      "start_dms": "106°40'"
+    },
+    {
+      "dasha_years": 7,
+      "end_deg": 133.333333,
+      "end_dms": "133°20'",
+      "id": 10,
+      "lord": "Ketu",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 123.333333,
+          "end_dms": "123°20'",
+          "gandanta": "Gandanta (Fire-start)",
+          "global_pada_index": 37,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 5,
+          "start_deg": 120.0,
+          "start_dms": "120°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 126.666667,
+          "end_dms": "126°40'",
+          "gandanta": null,
+          "global_pada_index": 38,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 5,
+          "start_deg": 123.333333,
+          "start_dms": "123°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 130.0,
+          "end_dms": "130°00'",
+          "gandanta": null,
+          "global_pada_index": 39,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 5,
+          "start_deg": 126.666667,
+          "start_dms": "126°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 133.333333,
+          "end_dms": "133°20'",
+          "gandanta": null,
+          "global_pada_index": 40,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 5,
+          "start_deg": 130.0,
+          "start_dms": "130°00'"
+        }
+      ],
+      "sanskrit_name": "Magha",
+      "start_deg": 120.0,
+      "start_dms": "120°00'"
+    },
+    {
+      "dasha_years": 20,
+      "end_deg": 146.666667,
+      "end_dms": "146°40'",
+      "id": 11,
+      "lord": "Venus",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 136.666667,
+          "end_dms": "136°40'",
+          "gandanta": null,
+          "global_pada_index": 41,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 1,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 5,
+          "start_deg": 133.333333,
+          "start_dms": "133°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 140.0,
+          "end_dms": "140°00'",
+          "gandanta": null,
+          "global_pada_index": 42,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 5,
+          "start_deg": 136.666667,
+          "start_dms": "136°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 143.333333,
+          "end_dms": "143°20'",
+          "gandanta": null,
+          "global_pada_index": 43,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 5,
+          "start_deg": 140.0,
+          "start_dms": "140°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 146.666667,
+          "end_dms": "146°40'",
+          "gandanta": null,
+          "global_pada_index": 44,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 5,
+          "start_deg": 143.333333,
+          "start_dms": "143°20'"
+        }
+      ],
+      "sanskrit_name": "Purva Phalguni",
+      "start_deg": 133.333333,
+      "start_dms": "133°20'"
+    },
+    {
+      "dasha_years": 6,
+      "end_deg": 160.0,
+      "end_dms": "160°00'",
+      "id": 12,
+      "lord": "Sun",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 150.0,
+          "end_dms": "150°00'",
+          "gandanta": null,
+          "global_pada_index": 45,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 5,
+          "start_deg": 146.666667,
+          "start_dms": "146°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 153.333333,
+          "end_dms": "153°20'",
+          "gandanta": null,
+          "global_pada_index": 46,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 6,
+          "start_deg": 150.0,
+          "start_dms": "150°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 156.666667,
+          "end_dms": "156°40'",
+          "gandanta": null,
+          "global_pada_index": 47,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 6,
+          "start_deg": 153.333333,
+          "start_dms": "153°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 160.0,
+          "end_dms": "160°00'",
+          "gandanta": null,
+          "global_pada_index": 48,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 6,
+          "start_deg": 156.666667,
+          "start_dms": "156°40'"
+        }
+      ],
+      "sanskrit_name": "Uttara Phalguni",
+      "start_deg": 146.666667,
+      "start_dms": "146°40'"
+    },
+    {
+      "dasha_years": 10,
+      "end_deg": 173.333333,
+      "end_dms": "173°20'",
+      "id": 13,
+      "lord": "Moon",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 163.333333,
+          "end_dms": "163°20'",
+          "gandanta": null,
+          "global_pada_index": 49,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 6,
+          "start_deg": 160.0,
+          "start_dms": "160°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 166.666667,
+          "end_dms": "166°40'",
+          "gandanta": null,
+          "global_pada_index": 50,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 6,
+          "start_deg": 163.333333,
+          "start_dms": "163°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 170.0,
+          "end_dms": "170°00'",
+          "gandanta": null,
+          "global_pada_index": 51,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 6,
+          "start_deg": 166.666667,
+          "start_dms": "166°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 173.333333,
+          "end_dms": "173°20'",
+          "gandanta": null,
+          "global_pada_index": 52,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 6,
+          "start_deg": 170.0,
+          "start_dms": "170°00'"
+        }
+      ],
+      "sanskrit_name": "Hasta",
+      "start_deg": 160.0,
+      "start_dms": "160°00'"
+    },
+    {
+      "dasha_years": 7,
+      "end_deg": 186.666667,
+      "end_dms": "186°40'",
+      "id": 14,
+      "lord": "Mars",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 176.666667,
+          "end_dms": "176°40'",
+          "gandanta": null,
+          "global_pada_index": 53,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 6,
+          "start_deg": 173.333333,
+          "start_dms": "173°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 180.0,
+          "end_dms": "180°00'",
+          "gandanta": null,
+          "global_pada_index": 54,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 2,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 6,
+          "start_deg": 176.666667,
+          "start_dms": "176°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 183.333333,
+          "end_dms": "183°20'",
+          "gandanta": null,
+          "global_pada_index": 55,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 3,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 7,
+          "start_deg": 180.0,
+          "start_dms": "180°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 186.666667,
+          "end_dms": "186°40'",
+          "gandanta": null,
+          "global_pada_index": 56,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 7,
+          "start_deg": 183.333333,
+          "start_dms": "183°20'"
+        }
+      ],
+      "sanskrit_name": "Chitra",
+      "start_deg": 173.333333,
+      "start_dms": "173°20'"
+    },
+    {
+      "dasha_years": 18,
+      "end_deg": 200.0,
+      "end_dms": "200°00'",
+      "id": 15,
+      "lord": "Rahu",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 190.0,
+          "end_dms": "190°00'",
+          "gandanta": null,
+          "global_pada_index": 57,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 7,
+          "start_deg": 186.666667,
+          "start_dms": "186°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 193.333333,
+          "end_dms": "193°20'",
+          "gandanta": null,
+          "global_pada_index": 58,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 7,
+          "start_deg": 190.0,
+          "start_dms": "190°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 196.666667,
+          "end_dms": "196°40'",
+          "gandanta": null,
+          "global_pada_index": 59,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 7,
+          "start_deg": 193.333333,
+          "start_dms": "193°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 200.0,
+          "end_dms": "200°00'",
+          "gandanta": null,
+          "global_pada_index": 60,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 7,
+          "start_deg": 196.666667,
+          "start_dms": "196°40'"
+        }
+      ],
+      "sanskrit_name": "Swati",
+      "start_deg": 186.666667,
+      "start_dms": "186°40'"
+    },
+    {
+      "dasha_years": 16,
+      "end_deg": 213.333333,
+      "end_dms": "213°20'",
+      "id": 16,
+      "lord": "Jupiter",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 203.333333,
+          "end_dms": "203°20'",
+          "gandanta": null,
+          "global_pada_index": 61,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 7,
+          "start_deg": 200.0,
+          "start_dms": "200°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 206.666667,
+          "end_dms": "206°40'",
+          "gandanta": null,
+          "global_pada_index": 62,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 7,
+          "start_deg": 203.333333,
+          "start_dms": "203°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 210.0,
+          "end_dms": "210°00'",
+          "gandanta": null,
+          "global_pada_index": 63,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 7,
+          "start_deg": 206.666667,
+          "start_dms": "206°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 213.333333,
+          "end_dms": "213°20'",
+          "gandanta": null,
+          "global_pada_index": 64,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 8,
+          "start_deg": 210.0,
+          "start_dms": "210°00'"
+        }
+      ],
+      "sanskrit_name": "Vishakha",
+      "start_deg": 200.0,
+      "start_dms": "200°00'"
+    },
+    {
+      "dasha_years": 19,
+      "end_deg": 226.666667,
+      "end_dms": "226°40'",
+      "id": 17,
+      "lord": "Saturn",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 216.666667,
+          "end_dms": "216°40'",
+          "gandanta": null,
+          "global_pada_index": 65,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 8,
+          "start_deg": 213.333333,
+          "start_dms": "213°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 220.0,
+          "end_dms": "220°00'",
+          "gandanta": null,
+          "global_pada_index": 66,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 8,
+          "start_deg": 216.666667,
+          "start_dms": "216°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 223.333333,
+          "end_dms": "223°20'",
+          "gandanta": null,
+          "global_pada_index": 67,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 8,
+          "start_deg": 220.0,
+          "start_dms": "220°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 226.666667,
+          "end_dms": "226°40'",
+          "gandanta": null,
+          "global_pada_index": 68,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 4,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 8,
+          "start_deg": 223.333333,
+          "start_dms": "223°20'"
+        }
+      ],
+      "sanskrit_name": "Anuradha",
+      "start_deg": 213.333333,
+      "start_dms": "213°20'"
+    },
+    {
+      "dasha_years": 17,
+      "end_deg": 240.0,
+      "end_dms": "240°00'",
+      "id": 18,
+      "lord": "Mercury",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 230.0,
+          "end_dms": "230°00'",
+          "gandanta": null,
+          "global_pada_index": 69,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 8,
+          "start_deg": 226.666667,
+          "start_dms": "226°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 233.333333,
+          "end_dms": "233°20'",
+          "gandanta": null,
+          "global_pada_index": 70,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 8,
+          "start_deg": 230.0,
+          "start_dms": "230°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 236.666667,
+          "end_dms": "236°40'",
+          "gandanta": null,
+          "global_pada_index": 71,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 8,
+          "start_deg": 233.333333,
+          "start_dms": "233°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 240.0,
+          "end_dms": "240°00'",
+          "gandanta": "Gandanta (Water-end)",
+          "global_pada_index": 72,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 8,
+          "start_deg": 236.666667,
+          "start_dms": "236°40'"
+        }
+      ],
+      "sanskrit_name": "Jyeshtha",
+      "start_deg": 226.666667,
+      "start_dms": "226°40'"
+    },
+    {
+      "dasha_years": 7,
+      "end_deg": 253.333333,
+      "end_dms": "253°20'",
+      "id": 19,
+      "lord": "Ketu",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 243.333333,
+          "end_dms": "243°20'",
+          "gandanta": "Gandanta (Fire-start)",
+          "global_pada_index": 73,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 9,
+          "start_deg": 240.0,
+          "start_dms": "240°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 246.666667,
+          "end_dms": "246°40'",
+          "gandanta": null,
+          "global_pada_index": 74,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 9,
+          "start_deg": 243.333333,
+          "start_dms": "243°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 250.0,
+          "end_dms": "250°00'",
+          "gandanta": null,
+          "global_pada_index": 75,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 9,
+          "start_deg": 246.666667,
+          "start_dms": "246°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 253.333333,
+          "end_dms": "253°20'",
+          "gandanta": null,
+          "global_pada_index": 76,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 9,
+          "start_deg": 250.0,
+          "start_dms": "250°00'"
+        }
+      ],
+      "sanskrit_name": "Mula",
+      "start_deg": 240.0,
+      "start_dms": "240°00'"
+    },
+    {
+      "dasha_years": 20,
+      "end_deg": 266.666667,
+      "end_dms": "266°40'",
+      "id": 20,
+      "lord": "Venus",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 256.666667,
+          "end_dms": "256°40'",
+          "gandanta": null,
+          "global_pada_index": 77,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 9,
+          "start_deg": 253.333333,
+          "start_dms": "253°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 260.0,
+          "end_dms": "260°00'",
+          "gandanta": null,
+          "global_pada_index": 78,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 9,
+          "start_deg": 256.666667,
+          "start_dms": "256°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 263.333333,
+          "end_dms": "263°20'",
+          "gandanta": null,
+          "global_pada_index": 79,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 9,
+          "start_deg": 260.0,
+          "start_dms": "260°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 266.666667,
+          "end_dms": "266°40'",
+          "gandanta": null,
+          "global_pada_index": 80,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 9,
+          "start_deg": 263.333333,
+          "start_dms": "263°20'"
+        }
+      ],
+      "sanskrit_name": "Purva Ashadha",
+      "start_deg": 253.333333,
+      "start_dms": "253°20'"
+    },
+    {
+      "dasha_years": 6,
+      "end_deg": 280.0,
+      "end_dms": "280°00'",
+      "id": 21,
+      "lord": "Sun",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 270.0,
+          "end_dms": "270°00'",
+          "gandanta": null,
+          "global_pada_index": 81,
+          "is_pushkara": true,
+          "is_vargottama": true,
+          "pada": 1,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 9,
+          "start_deg": 266.666667,
+          "start_dms": "266°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 273.333333,
+          "end_dms": "273°20'",
+          "gandanta": null,
+          "global_pada_index": 82,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 2,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 10,
+          "start_deg": 270.0,
+          "start_dms": "270°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 276.666667,
+          "end_dms": "276°40'",
+          "gandanta": null,
+          "global_pada_index": 83,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 10,
+          "start_deg": 273.333333,
+          "start_dms": "273°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 280.0,
+          "end_dms": "280°00'",
+          "gandanta": null,
+          "global_pada_index": 84,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 10,
+          "start_deg": 276.666667,
+          "start_dms": "276°40'"
+        }
+      ],
+      "sanskrit_name": "Uttara Ashadha",
+      "start_deg": 266.666667,
+      "start_dms": "266°40'"
+    },
+    {
+      "dasha_years": 10,
+      "end_deg": 293.333333,
+      "end_dms": "293°20'",
+      "id": 22,
+      "lord": "Moon",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 283.333333,
+          "end_dms": "283°20'",
+          "gandanta": null,
+          "global_pada_index": 85,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 10,
+          "start_deg": 280.0,
+          "start_dms": "280°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 286.666667,
+          "end_dms": "286°40'",
+          "gandanta": null,
+          "global_pada_index": 86,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 10,
+          "start_deg": 283.333333,
+          "start_dms": "283°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 290.0,
+          "end_dms": "290°00'",
+          "gandanta": null,
+          "global_pada_index": 87,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 10,
+          "start_deg": 286.666667,
+          "start_dms": "286°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 293.333333,
+          "end_dms": "293°20'",
+          "gandanta": null,
+          "global_pada_index": 88,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 10,
+          "start_deg": 290.0,
+          "start_dms": "290°00'"
+        }
+      ],
+      "sanskrit_name": "Shravana",
+      "start_deg": 280.0,
+      "start_dms": "280°00'"
+    },
+    {
+      "dasha_years": 7,
+      "end_deg": 306.666667,
+      "end_dms": "306°40'",
+      "id": 23,
+      "lord": "Mars",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 296.666667,
+          "end_dms": "296°40'",
+          "gandanta": null,
+          "global_pada_index": 89,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 10,
+          "start_deg": 293.333333,
+          "start_dms": "293°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 300.0,
+          "end_dms": "300°00'",
+          "gandanta": null,
+          "global_pada_index": 90,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 10,
+          "start_deg": 296.666667,
+          "start_dms": "296°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 303.333333,
+          "end_dms": "303°20'",
+          "gandanta": null,
+          "global_pada_index": 91,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 11,
+          "start_deg": 300.0,
+          "start_dms": "300°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 306.666667,
+          "end_dms": "306°40'",
+          "gandanta": null,
+          "global_pada_index": 92,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 11,
+          "start_deg": 303.333333,
+          "start_dms": "303°20'"
+        }
+      ],
+      "sanskrit_name": "Dhanishta",
+      "start_deg": 293.333333,
+      "start_dms": "293°20'"
+    },
+    {
+      "dasha_years": 18,
+      "end_deg": 320.0,
+      "end_dms": "320°00'",
+      "id": 24,
+      "lord": "Rahu",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 310.0,
+          "end_dms": "310°00'",
+          "gandanta": null,
+          "global_pada_index": 93,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 11,
+          "start_deg": 306.666667,
+          "start_dms": "306°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 313.333333,
+          "end_dms": "313°20'",
+          "gandanta": null,
+          "global_pada_index": 94,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 11,
+          "start_deg": 310.0,
+          "start_dms": "310°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 316.666667,
+          "end_dms": "316°40'",
+          "gandanta": null,
+          "global_pada_index": 95,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 3,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 11,
+          "start_deg": 313.333333,
+          "start_dms": "313°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 320.0,
+          "end_dms": "320°00'",
+          "gandanta": null,
+          "global_pada_index": 96,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 11,
+          "start_deg": 316.666667,
+          "start_dms": "316°40'"
+        }
+      ],
+      "sanskrit_name": "Shatabhisha",
+      "start_deg": 306.666667,
+      "start_dms": "306°40'"
+    },
+    {
+      "dasha_years": 16,
+      "end_deg": 333.333333,
+      "end_dms": "333°20'",
+      "id": 25,
+      "lord": "Jupiter",
+      "padas": [
+        {
+          "d9_sign_english": "Aries",
+          "d9_sign_id": 1,
+          "d9_sign_sanskrit": "Mesha",
+          "end_deg": 323.333333,
+          "end_dms": "323°20'",
+          "gandanta": null,
+          "global_pada_index": 97,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 11,
+          "start_deg": 320.0,
+          "start_dms": "320°00'"
+        },
+        {
+          "d9_sign_english": "Taurus",
+          "d9_sign_id": 2,
+          "d9_sign_sanskrit": "Vrishabha",
+          "end_deg": 326.666667,
+          "end_dms": "326°40'",
+          "gandanta": null,
+          "global_pada_index": 98,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 11,
+          "start_deg": 323.333333,
+          "start_dms": "323°20'"
+        },
+        {
+          "d9_sign_english": "Gemini",
+          "d9_sign_id": 3,
+          "d9_sign_sanskrit": "Mithuna",
+          "end_deg": 330.0,
+          "end_dms": "330°00'",
+          "gandanta": null,
+          "global_pada_index": 99,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 11,
+          "start_deg": 326.666667,
+          "start_dms": "326°40'"
+        },
+        {
+          "d9_sign_english": "Cancer",
+          "d9_sign_id": 4,
+          "d9_sign_sanskrit": "Karka",
+          "end_deg": 333.333333,
+          "end_dms": "333°20'",
+          "gandanta": null,
+          "global_pada_index": 100,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 3.333333,
+          "rashi_intra_start_deg": 0.0,
+          "rashi_sign_id": 12,
+          "start_deg": 330.0,
+          "start_dms": "330°00'"
+        }
+      ],
+      "sanskrit_name": "Purva Bhadrapada",
+      "start_deg": 320.0,
+      "start_dms": "320°00'"
+    },
+    {
+      "dasha_years": 19,
+      "end_deg": 346.666667,
+      "end_dms": "346°40'",
+      "id": 26,
+      "lord": "Saturn",
+      "padas": [
+        {
+          "d9_sign_english": "Leo",
+          "d9_sign_id": 5,
+          "d9_sign_sanskrit": "Simha",
+          "end_deg": 336.666667,
+          "end_dms": "336°40'",
+          "gandanta": null,
+          "global_pada_index": 101,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 6.666667,
+          "rashi_intra_start_deg": 3.333333,
+          "rashi_sign_id": 12,
+          "start_deg": 333.333333,
+          "start_dms": "333°20'"
+        },
+        {
+          "d9_sign_english": "Virgo",
+          "d9_sign_id": 6,
+          "d9_sign_sanskrit": "Kanya",
+          "end_deg": 340.0,
+          "end_dms": "340°00'",
+          "gandanta": null,
+          "global_pada_index": 102,
+          "is_pushkara": true,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 10.0,
+          "rashi_intra_start_deg": 6.666667,
+          "rashi_sign_id": 12,
+          "start_deg": 336.666667,
+          "start_dms": "336°40'"
+        },
+        {
+          "d9_sign_english": "Libra",
+          "d9_sign_id": 7,
+          "d9_sign_sanskrit": "Tula",
+          "end_deg": 343.333333,
+          "end_dms": "343°20'",
+          "gandanta": null,
+          "global_pada_index": 103,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 13.333333,
+          "rashi_intra_start_deg": 10.0,
+          "rashi_sign_id": 12,
+          "start_deg": 340.0,
+          "start_dms": "340°00'"
+        },
+        {
+          "d9_sign_english": "Scorpio",
+          "d9_sign_id": 8,
+          "d9_sign_sanskrit": "Vrishchika",
+          "end_deg": 346.666667,
+          "end_dms": "346°40'",
+          "gandanta": null,
+          "global_pada_index": 104,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 4,
+          "rashi_intra_end_deg": 16.666667,
+          "rashi_intra_start_deg": 13.333333,
+          "rashi_sign_id": 12,
+          "start_deg": 343.333333,
+          "start_dms": "343°20'"
+        }
+      ],
+      "sanskrit_name": "Uttara Bhadrapada",
+      "start_deg": 333.333333,
+      "start_dms": "333°20'"
+    },
+    {
+      "dasha_years": 17,
+      "end_deg": 360.0,
+      "end_dms": "360°00'",
+      "id": 27,
+      "lord": "Mercury",
+      "padas": [
+        {
+          "d9_sign_english": "Sagittarius",
+          "d9_sign_id": 9,
+          "d9_sign_sanskrit": "Dhanu",
+          "end_deg": 350.0,
+          "end_dms": "350°00'",
+          "gandanta": null,
+          "global_pada_index": 105,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 1,
+          "rashi_intra_end_deg": 20.0,
+          "rashi_intra_start_deg": 16.666667,
+          "rashi_sign_id": 12,
+          "start_deg": 346.666667,
+          "start_dms": "346°40'"
+        },
+        {
+          "d9_sign_english": "Capricorn",
+          "d9_sign_id": 10,
+          "d9_sign_sanskrit": "Makara",
+          "end_deg": 353.333333,
+          "end_dms": "353°20'",
+          "gandanta": null,
+          "global_pada_index": 106,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 2,
+          "rashi_intra_end_deg": 23.333333,
+          "rashi_intra_start_deg": 20.0,
+          "rashi_sign_id": 12,
+          "start_deg": 350.0,
+          "start_dms": "350°00'"
+        },
+        {
+          "d9_sign_english": "Aquarius",
+          "d9_sign_id": 11,
+          "d9_sign_sanskrit": "Kumbha",
+          "end_deg": 356.666667,
+          "end_dms": "356°40'",
+          "gandanta": null,
+          "global_pada_index": 107,
+          "is_pushkara": false,
+          "is_vargottama": false,
+          "pada": 3,
+          "rashi_intra_end_deg": 26.666667,
+          "rashi_intra_start_deg": 23.333333,
+          "rashi_sign_id": 12,
+          "start_deg": 353.333333,
+          "start_dms": "353°20'"
+        },
+        {
+          "d9_sign_english": "Pisces",
+          "d9_sign_id": 12,
+          "d9_sign_sanskrit": "Meena",
+          "end_deg": 360.0,
+          "end_dms": "360°00'",
+          "gandanta": "Gandanta (Water-end)",
+          "global_pada_index": 108,
+          "is_pushkara": false,
+          "is_vargottama": true,
+          "pada": 4,
+          "rashi_intra_end_deg": 30.0,
+          "rashi_intra_start_deg": 26.666667,
+          "rashi_sign_id": 12,
+          "start_deg": 356.666667,
+          "start_dms": "356°40'"
+        }
+      ],
+      "sanskrit_name": "Revati",
+      "start_deg": 346.666667,
+      "start_dms": "346°40'"
+    }
+  ],
+  "natural_benefics": [
+    "Jupiter",
+    "Mercury",
+    "Moon",
+    "Venus"
+  ],
+  "natural_malefics": [
+    "Ketu",
+    "Mars",
+    "Rahu",
+    "Saturn",
+    "Sun"
+  ],
+  "pada_arc_deg": 3.3333333333,
+  "planet_glyphs": {
+    "Jupiter": "♃",
+    "Ketu": "☋",
+    "Mars": "♂",
+    "Mercury": "☿",
+    "Moon": "☽",
+    "Rahu": "☊",
+    "Saturn": "♄",
+    "Sun": "☉",
+    "Venus": "♀"
+  },
+  "schema_version": "1.1.0",
+  "vimshottari": {
+    "days_per_solar_year": 365.2425,
+    "order": [
+      {
+        "lord": "Ketu",
+        "years": 7
+      },
+      {
+        "lord": "Venus",
+        "years": 20
+      },
+      {
+        "lord": "Sun",
+        "years": 6
+      },
+      {
+        "lord": "Moon",
+        "years": 10
+      },
+      {
+        "lord": "Mars",
+        "years": 7
+      },
+      {
+        "lord": "Rahu",
+        "years": 18
+      },
+      {
+        "lord": "Jupiter",
+        "years": 16
+      },
+      {
+        "lord": "Saturn",
+        "years": 19
+      },
+      {
+        "lord": "Mercury",
+        "years": 17
+      }
+    ],
+    "total_years": 120
+  },
+  "zodiac_signs": [
+    {
+      "element": "Fire",
+      "end_deg": 30.0,
+      "english_name": "Aries",
+      "id": 1,
+      "lord": "Mars",
+      "modality": "Movable",
+      "sanskrit_name": "Mesha",
+      "start_deg": 0.0
+    },
+    {
+      "element": "Earth",
+      "end_deg": 60.0,
+      "english_name": "Taurus",
+      "id": 2,
+      "lord": "Venus",
+      "modality": "Fixed",
+      "sanskrit_name": "Vrishabha",
+      "start_deg": 30.0
+    },
+    {
+      "element": "Air",
+      "end_deg": 90.0,
+      "english_name": "Gemini",
+      "id": 3,
+      "lord": "Mercury",
+      "modality": "Dual",
+      "sanskrit_name": "Mithuna",
+      "start_deg": 60.0
+    },
+    {
+      "element": "Water",
+      "end_deg": 120.0,
+      "english_name": "Cancer",
+      "id": 4,
+      "lord": "Moon",
+      "modality": "Movable",
+      "sanskrit_name": "Karka",
+      "start_deg": 90.0
+    },
+    {
+      "element": "Fire",
+      "end_deg": 150.0,
+      "english_name": "Leo",
+      "id": 5,
+      "lord": "Sun",
+      "modality": "Fixed",
+      "sanskrit_name": "Simha",
+      "start_deg": 120.0
+    },
+    {
+      "element": "Earth",
+      "end_deg": 180.0,
+      "english_name": "Virgo",
+      "id": 6,
+      "lord": "Mercury",
+      "modality": "Dual",
+      "sanskrit_name": "Kanya",
+      "start_deg": 150.0
+    },
+    {
+      "element": "Air",
+      "end_deg": 210.0,
+      "english_name": "Libra",
+      "id": 7,
+      "lord": "Venus",
+      "modality": "Movable",
+      "sanskrit_name": "Tula",
+      "start_deg": 180.0
+    },
+    {
+      "element": "Water",
+      "end_deg": 240.0,
+      "english_name": "Scorpio",
+      "id": 8,
+      "lord": "Mars",
+      "modality": "Fixed",
+      "sanskrit_name": "Vrishchika",
+      "start_deg": 210.0
+    },
+    {
+      "element": "Fire",
+      "end_deg": 270.0,
+      "english_name": "Sagittarius",
+      "id": 9,
+      "lord": "Jupiter",
+      "modality": "Dual",
+      "sanskrit_name": "Dhanu",
+      "start_deg": 240.0
+    },
+    {
+      "element": "Earth",
+      "end_deg": 300.0,
+      "english_name": "Capricorn",
+      "id": 10,
+      "lord": "Saturn",
+      "modality": "Movable",
+      "sanskrit_name": "Makara",
+      "start_deg": 270.0
+    },
+    {
+      "element": "Air",
+      "end_deg": 330.0,
+      "english_name": "Aquarius",
+      "id": 11,
+      "lord": "Saturn",
+      "modality": "Fixed",
+      "sanskrit_name": "Kumbha",
+      "start_deg": 300.0
+    },
+    {
+      "element": "Water",
+      "end_deg": 360.0,
+      "english_name": "Pisces",
+      "id": 12,
+      "lord": "Jupiter",
+      "modality": "Dual",
+      "sanskrit_name": "Meena",
+      "start_deg": 330.0
+    }
+  ]
+}

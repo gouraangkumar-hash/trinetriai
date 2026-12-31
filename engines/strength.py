@@ -10,11 +10,13 @@ Combines key classical Parashari strength factors into a normalized 0-100% index
 from typing import Dict, Optional
 from pydantic import BaseModel, Field
 
+from core.astro_utils import angular_distance
 from core.constants import PlanetEnum
 from engines.ashtakavarga import AshtakavargaFullReport
 from engines.aspects import AspectsReport
 from engines.dignity import DignityEngine, DignityState
 from engines.friendships import PanchaDhaMaitriReport
+from engines.parashari import VargaChartEngine, VargaType
 from schemas.models import UnifiedChartData
 
 
@@ -117,6 +119,24 @@ class PlanetaryStrengthEngine:
                 sthana_pts = 4.0
             else:
                 sthana_pts = 13.0  # Neutral / Sama
+
+            # Vargottama bonus (same sign in D1 and D9)
+            d9_sign_id = VargaChartEngine.calculate_point_varga(
+                longitude=p_pos.longitude,
+                varga=VargaType.D9,
+                planet=p_enum,
+                is_ascendant=False,
+            ).sign_id
+            if p_sign_id == d9_sign_id:
+                sthana_pts += 4.0
+
+            # Combustion penalty (Astangata, skipping Cazimi <= 1.0°)
+            if p_pos.is_combust and PlanetEnum.SUN in chart.planets and p_enum != PlanetEnum.SUN:
+                sun_dist = angular_distance(p_pos.longitude, chart.planets[PlanetEnum.SUN].longitude)
+                if sun_dist > 1.0:
+                    sthana_pts -= 6.0 if sun_dist <= 5.0 else 4.0
+
+            sthana_pts = max(0.0, min(35.0, round(sthana_pts, 1)))
 
             # 2. Dik Bala / Directional Strength (0 - 25 pts)
             peak_house = DIK_BALA_PEAKS.get(p_enum, 1)

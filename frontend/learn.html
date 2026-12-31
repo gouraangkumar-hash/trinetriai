@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrinetriAI Jyotish Academy — Learn Vedic Astrology From Scratch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/favicon.png?v=2.6.0">
+  <link rel="apple-touch-icon" href="/static/favicon.png?v=2.6.0">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.6.0">
+  <link rel="stylesheet" href="/static/css/learn.css?v=1.1.0">
+</head>
+<body class="learn-body">
+
+  <!-- ======================================================================= -->
+  <!-- Shared Top Navigation Header                                            -->
+  <!-- ======================================================================= -->
+  <header class="header-bar learn-header">
+    <a href="/" class="brand-section" style="text-decoration: none; color: inherit;" title="Return to TrinetriAI Vedic Studio">
+      <img src="/static/favicon.png?v=2.6.0" alt="Trinetri AI Logo" class="brand-logo" width="36" height="36" />
+      <span class="brand-title">TRINETRI AI</span>
+    </a>
+
+    <!-- Workspace Mode Switcher -->
+    <div class="learn-mode-switch" role="tablist" aria-label="Academy Workspace Mode">
+      <button type="button" id="mode-course-btn" class="learn-mode-btn is-active" role="tab" aria-selected="true" aria-controls="learn-course-view">
+        Course Academy
+      </button>
+      <button type="button" id="mode-atlas-btn" class="learn-mode-btn" role="tab" aria-selected="false" aria-controls="learn-atlas-view">
+        Desk Reference Atlas
+      </button>
+    </div>
+
+    <!-- Header Utilities -->
+    <nav class="header-actions" aria-label="Primary navigation and display preferences">
+      <a href="/" class="action-pill" style="text-decoration: none;" title="Open Single-Chart Vedic Studio">← Studio</a>
+      <a href="/compatibility" class="action-pill" style="text-decoration: none;" title="Open Multi-System Compatibility Analysis">⚭ Compatibility</a>
+      <span class="action-pill primary-action-pill" aria-current="page" style="cursor: default;">✦ Learn</span>
+      <button type="button" id="learn-chart-style-toggle" class="action-pill" title="Toggle North Diamond / South Grid diagrams">North Diamond</button>
+      <button type="button" id="learn-sign-mode-toggle" class="action-pill" title="Toggle Sanskrit / English primary terminology">Sanskrit</button>
+      <button type="button" id="learn-theme-toggle" class="theme-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">🌙</button>
+    </nav>
+  </header>
+
+  <!-- Mobile Syllabus Bar -->
+  <div class="learn-mobile-bar">
+    <button type="button" id="mobile-syllabus-toggle" class="action-pill" aria-expanded="false" aria-controls="learn-sidebar">
+      ☰ Syllabus
+    </button>
+    <span id="mobile-lesson-indicator" class="learn-mobile-indicator">Module 1 • Foundations</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- COURSE ACADEMY VIEW (3-Pane Editorial Reader)                           -->
+  <!-- ======================================================================= -->
+  <div id="learn-course-view" class="learn-shell" role="tabpanel" aria-labelledby="mode-course-btn">
+
+    <!-- Left Rail: 10-Module / 44-Lesson Syllabus Tree -->
+    <aside id="learn-sidebar" class="learn-sidebar" aria-label="Course Syllabus">
+      <div class="sidebar-top">
+        <div class="sidebar-eyebrow">Zero to Jyotish Master</div>
+        <div class="progress-card" aria-live="polite">
+          <div class="progress-header">
+            <span class="progress-label">Phase 1 Mastery</span>
+            <span id="progress-count" class="progress-count">0 / 8 live</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="progress-bar-track" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="Completed live lessons">
+            <div id="progress-bar-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-total-note">10 Modules • 44 Lessons Planned</span>
+            <button type="button" id="btn-reset-progress" class="link-reset-btn" title="Reset saved reading progress">Reset</button>
+          </div>
+        </div>
+
+        <div class="syllabus-search-wrap">
+          <label for="syllabus-search-input" class="sr-only">Search modules, lessons, and Sanskrit terms</label>
+          <input
+            type="search"
+            id="syllabus-search-input"
+            class="syllabus-search"
+            placeholder="Search planets, signs, terms..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="sidebar-actions-row">
+          <button type="button" id="btn-toggle-all-modules" class="sidebar-mini-btn" aria-expanded="false">
+            Expand All Modules
+          </button>
+        </div>
+      </div>
+
+      <section id="syllabus-tree" class="syllabus-tree" aria-label="Curriculum Modules">
+        <!-- Populated dynamically from syllabus_index.js -->
+      </section>
+    </aside>
+
+    <!-- Center Stage: High-Legibility Reading Canvas -->
+    <main id="learn-main-content" class="learn-reader" tabindex="-1">
+      <article id="lesson-article" class="lesson-article" aria-live="polite">
+        <header id="lesson-header" class="lesson-header">
+          <div class="lesson-meta-row">
+            <span id="lesson-module-badge" class="lesson-badge">Loading Academy...</span>
+            <span id="lesson-read-time" class="lesson-meta-text"></span>
+            <span id="lesson-phase-pill" class="lesson-phase-pill"></span>
+          </div>
+          <h1 id="lesson-title" class="lesson-title">TrinetriAI Jyotish Academy</h1>
+          <p id="lesson-subtitle" class="lesson-subtitle">Preparing canonical Swiss Ephemeris constants and Module 1...</p>
+        </header>
+
+        <div id="lesson-content-mount" class="lesson-content"></div>
+
+        <section id="lesson-drills-mount" class="lesson-drills" aria-label="Check Your Eye mastery drills"></section>
+
+        <nav id="lesson-footer-nav" class="lesson-footer-nav" aria-label="Lesson navigation">
+          <button type="button" id="btn-prev-lesson" class="nav-lesson-btn" disabled>← Previous Lesson</button>
+          <button type="button" id="btn-mark-complete" class="nav-complete-btn">Mark Lesson Complete</button>
+          <button type="button" id="btn-next-lesson" class="nav-lesson-btn nav-lesson-btn-primary">Next Lesson →</button>
+        </nav>
+      </article>
+    </main>
+
+    <!-- Right Context Rail: Outline & Sanskrit Terms in Lesson -->
+    <aside class="learn-context-rail" aria-label="Lesson Outline and Sanskrit Glossary">
+      <div class="context-card">
+        <h2 class="context-heading">On This Page</h2>
+        <nav aria-label="Section links">
+          <ul id="lesson-toc-list" class="toc-list"></ul>
+        </nav>
+      </div>
+
+      <div class="context-card">
+        <div class="context-heading-row">
+          <h2 class="context-heading">Sanskrit Terms</h2>
+          <button type="button" id="btn-open-atlas-glossary" class="link-reset-btn">A–Z Atlas →</button>
+        </div>
+        <div id="lesson-terms-list" class="lesson-terms-list"></div>
+      </div>
+
+      <div class="context-card context-note-card">
+        <h2 class="context-heading">Engine Conventions</h2>
+        <p class="context-note-text">
+          All dignities, aspects, Nakshatras, and dasha constants in this academy are generated directly from TrinetriAI's computational engines. Alternative traditions appear inside <strong>Classical Variants</strong> callouts.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DESK REFERENCE ATLAS VIEW (Filterable Quick-Reference Suite)            -->
+  <!-- ======================================================================= -->
+  <section id="learn-atlas-view" class="learn-atlas-shell" role="tabpanel" aria-labelledby="mode-atlas-btn" hidden>
+    <div class="atlas-hero">
+      <div>
+        <div class="sidebar-eyebrow">Instant Chart-Reading Reference</div>
+        <h1 class="atlas-title">Desk Reference Atlas</h1>
+        <p class="atlas-subtitle">
+          Single-source-of-truth matrices generated directly from TrinetriAI's Python engines — toggle <strong>Sanskrit / English</strong> in the header to switch terminology live.
+        </p>
+      </div>
+      <div class="atlas-search-wrap">
+        <label for="atlas-search-input" class="sr-only">Filter active Atlas table</label>
+        <input type="search" id="atlas-search-input" class="syllabus-search" placeholder="Filter table rows..." autocomplete="off" />
+      </div>
+    </div>
+
+    <div id="atlas-tabs" class="atlas-tabs" role="tablist" aria-label="Reference Atlas Tables">
+      <!-- Populated dynamically by atlas.js -->
+    </div>
+
+    <div id="atlas-controls" class="atlas-controls"></div>
+
+    <div id="atlas-table-mount" class="atlas-table-mount"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- Accessible Sanskrit Etymology Popover Card                              -->
+  <!-- ======================================================================= -->
+  <div id="jsk-popover" class="jsk-popover" popover="auto" role="dialog" aria-labelledby="jsk-popover-term">
+    <div class="jsk-popover-head">
+      <div>
+        <span id="jsk-popover-devanagari" class="jsk-devanagari"></span>
+        <h3 id="jsk-popover-term" class="jsk-term-title"></h3>
+      </div>
+      <button type="button" id="jsk-popover-close" class="jsk-close-btn" aria-label="Close Sanskrit definition">✕</button>
+    </div>
+    <p id="jsk-popover-etymology" class="jsk-etymology"></p>
+    <p id="jsk-popover-summary" class="jsk-summary"></p>
+    <div class="jsk-popover-foot">
+      <button type="button" id="jsk-popover-jump" class="link-reset-btn" hidden>Open related lesson →</button>
+    </div>
+  </div>
+
+  <!-- Sidebar Scrim for Small Viewports -->
+  <div id="learn-sidebar-backdrop" class="learn-sidebar-backdrop" hidden></div>
+
+  <script type="module" src="/static/js/learn/app.js?v=1.1.0"></script>
+</body>
+</html>

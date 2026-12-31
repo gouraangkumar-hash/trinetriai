@@ -4,6 +4,7 @@ Generates a clean, theme-aware hexagonal radar chart plotting all six
 Trinetri compatibility pillars with exact percentage annotations.
 """
 
+import html
 import math
 from typing import List
 
@@ -88,7 +89,7 @@ def generate_compatibility_radar_svg(
         svg.append(
             f'<text x="{lx:.1f}" y="{ly + dy_offset:.1f}" text-anchor="{anchor}" '
             f'fill="{label_color}" font-family="Cinzel, serif" font-size="11" font-weight="700">'
-            f'{pillar.short_label}</text>'
+            f'{html.escape(pillar.short_label)}</text>'
         )
         svg.append(
             f'<text x="{lx:.1f}" y="{ly + dy_offset + 14:.1f}" text-anchor="{anchor}" '
@@ -108,7 +109,7 @@ def generate_compatibility_radar_svg(
         svg.append(
             f'<circle cx="{vx:.1f}" cy="{vy:.1f}" r="4.5" fill="{dot_fill}" '
             f'stroke="{dot_stroke}" stroke-width="2">'
-            f'<title>{pillar.name}: {pillar.score:.1f}% ({pillar.grade})</title>'
+            f'<title>{html.escape(pillar.name)}: {pillar.score:.1f}% ({html.escape(pillar.grade)})</title>'
             f'</circle>'
         )
 

@@ -176,30 +176,31 @@ ABSOLUTE MANDATORY RULES:
 7. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
-8. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, and craft descriptions MUST be freshly conceived based on this native's specific Amatyakaraka, Atmakaraka, and A10. NEVER copy or repeat placeholder examples.
+8. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, and craft descriptions MUST be freshly conceived based on this native's specific Amatyakaraka, Atmakaraka, AL, and A10.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must fail if handed to a chart with opposite Karaka/Arudha placements (e.g., visible status alignment vs private craft tension). Zero generic career advice.
 
 THE REQUIRED JSON SCHEMA:
 ```json
 {
   "school": "jaimini",
   "pillar": "career",
-  "archetype": "<2 to 3 word human archetype focusing on craft and calling, e.g. 'The Reluctant Authority', 'The High-Integrity Builder', 'The Trusted Specialist'>",
+  "archetype": "<2 to 4 word human archetype reflecting the gap or harmony between outer career image and inner craft>",
   "summary_verdict": "<One punchy, honest sentence summarizing their Public Reputation versus their Private Soul Craft>",
   "query_resolution": null,
   "metrics": {
-    "amatyakaraka_work": "<Amatyakaraka Graha, e.g. 'Saturn (Disciplined, Methodical Craft)'>",
-    "atmakaraka_soul": "<Atmakaraka Graha, e.g. 'Sun (Authenticity & Personal Independence)'>",
-    "rajya_pada_a10": "<A10 Rajya Pada Sign, e.g. 'Leo (Natural Leadership & Executive Presence)'>",
-    "career_chara_dasha": "<Active Chara Dasha for Career, e.g. 'Libra Mahadasha (Partnership & Collaborative Ventures)'>"
+    "amatyakaraka_work": "<AmK graha, sign, house & D10 placement>",
+    "atmakaraka_soul": "<AK graha & Karakamsha (D9) placement>",
+    "rajya_pada_a10": "<A10 Rajya Pada & AL public reputation signs>",
+    "career_chara_dasha": "<Active Chara MD/AD & career link>"
   },
   "what_you_are": {
-    "headline": "<Public Reputation vs. What Truly Fulfills You, e.g. 'The Contrast Between How the Industry Sees You and What You Need'>",
-    "bottom_line": "<1 punchy sentence capturing the contrast between your public professional persona and your inner standard>",
+    "headline": "<Public Reputation vs. What Truly Fulfills You derived from AL/A10 vs AK/AmK>",
+    "bottom_line": "<1 punchy sentence capturing the contrast or alignment between public persona and inner standard>",
     "traits": [
-      "<Point 1: How peers, industry contacts, and clients perceive your professional authority and brand without astrology jargon>",
-      "<Point 2: The private standards, creative freedom, and authenticity you require to feel genuinely fulfilled in your craft>",
-      "<Point 3: The professional partnerships and collaborators that bring out your finest work>"
+      "<Point 1: How peers, industry contacts, and clients perceive your professional presence without astrology jargon>",
+      "<Point 2: The private standards, autonomy, or depth you require to feel genuinely fulfilled in your craft>",
+      "<Point 3: The collaborators and work setups that bring out your sharpest output>"
     ]
   },
   "why_you_are": {
@@ -207,31 +208,36 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Where Mastery Meets Ambition vs. Worldly Detours>",
     "strengths": [
       {
-        "name": "<Human name for Career Soul Strength 1, e.g. 'Quiet Competence That Demands Respect'>",
-        "description": "<Clear explanation of where your natural work genius and deep integrity align to produce exceptional work>",
+        "name": "<Distinct Human Name for Career Soul Strength 1>",
+        "description": "<Clear explanation tied to a specific AmK/AK/A10/Rashi Drishti link>",
         "manifestation": "<Tuesday morning test: concrete real-world workplace scenario of this in action>"
       },
       {
-        "name": "<Human name for Career Soul Strength 2, e.g. 'Resistance to Meaningless Status Games'>",
-        "description": "<Why you stay focused on real substance while others get caught in surface prestige>",
+        "name": "<Distinct Human Name for Career Soul Strength 2>",
+        "description": "<Clear explanation tied to a DIFFERENT Jaimini factor>",
         "manifestation": "<Concrete real-life example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Career Worldly Detour 1, e.g. 'Chasing Titles That Suffocate Your Autonomy'>",
-        "description": "<Where seeking external validation or accepting mismatched executive roles drains your creative stamina>",
-        "antidote": "<The exact mindset shift needed to prioritize genuine craft and self-direction over hollow prestige>"
+        "name": "<Distinct Human Name for Career Worldly Detour 1 (status games, hiding talent, mismatched roles, over-identification, etc.)>",
+        "description": "<Where outer image (AL/A10) clashes with inner truth (AK/AmK) in this chart>",
+        "antidote": "<The exact mindset shift needed to keep outer work honest to inner craft>"
       }
     ]
   },
   "how_you_operate": {
     "headline": "<Your Active Sign Chapter & Public Impact>",
-    "operating_dasha_rhythm": "<How this active multi-year sign season is shifting your professional priorities toward meaningful mastery. ZERO JARGON.>",
-    "primary_energizer": "<What genuine act of craftsmanship, deep focus, or independent building restores your enthusiasm>",
-    "primary_burnout_trigger": "<What performative workplace politics or superficial networking drains your spirit fastest>",
-    "golden_directive": "<The single golden rule to keep your public work life true to your private standards and values>"
+    "operating_dasha_rhythm": "<How this active multi-year sign season is shifting your professional priorities. ZERO JARGON.>",
+    "primary_energizer": "<What genuine act of craft or collaboration restores your enthusiasm>",
+    "primary_burnout_trigger": "<What performative dynamic or mismatch drains your spirit fastest>",
+    "golden_directive": "<The single golden rule to keep your public work life true to your private standards>"
   },
+  "key_signatures": [
+    "<Technical Jaimini finding 1: AmK D1/D9/D10 & AK/Karakamsha relationship plus 8-Karaka Rahu role>",
+    "<Technical Jaimini finding 2: AL vs A10/A11 signs & Key Rashi Drishti hitting H10/AL>",
+    "<Technical Jaimini finding 3: Active Chara MD/AD sign interaction with AmK/AK/A10>"
+  ],
   "astrological_proof": "<Detailed Jaimini Upadesha Sutras Technical Footnotes: Amatyakaraka/Atmakaraka rankings in D1/D9/D10, 8-Karaka Rahu note, Rajya Pada A10, Labhapada A11, Arudha Lagna AL, Key Rashi Drishti on H10/AL, Chara Dasha active & upcoming windows, and Section 5 dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -275,8 +281,9 @@ ABSOLUTE MANDATORY RULES:
      }
      Identify the queried matter's governing Arudha Pada and Karaka, evaluate manifestation, and extract the exact Month & Year timeline window from Section 7 Chara Dasha / Section 5 Dasha dates.
    - If no specific query is provided, set "query_resolution" to null.
-7. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific Darakaraka, Upapada Lagna, and 2nd from UL. NEVER copy or repeat placeholder examples in this prompt (such as "The Patient Companion", "Unwavering Devotion in Quiet Times", "Sacrificing Needs for the Sake of Appearances").
+7. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific Darakaraka, Upapada Lagna, AL–UL axis, and 2nd from UL.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must fail if handed to a chart with opposite DK/UL/AL–UL placements (e.g., harmonious 5/9 AL–UL vs 6/8 adjustment axis, bold A7 spark vs quiet UL commitment). Zero generic relationship advice.
 8. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
@@ -286,21 +293,21 @@ THE REQUIRED JSON SCHEMA:
 {
   "school": "jaimini",
   "pillar": "relationships",
-  "archetype": "<2 to 3 word human archetype focusing on the soul mirror, e.g. 'The Patient Companion', 'The Steadfast Confidant', 'The Intuitive Mirror'>",
+  "archetype": "<2 to 4 word human archetype reflecting the soul mirror and domestic reality of this chart>",
   "summary_verdict": "<One punchy, honest sentence summarizing their Soul Mirror versus Manifested Domestic Reality>",
   "query_resolution": null,
   "metrics": {
-    "darakaraka_partner": "<Darakaraka Graha & Sign, e.g. 'Venus in Taurus (Rooted, Affectionate Mirror)'>",
-    "upapada_lagna_ul": "<UL Sign, e.g. 'Cancer (Nurturing, Family-Centered Union)'>",
-    "second_from_ul_and_al": "<2nd from UL sustenance & AL-UL axis, e.g. 'Benefic Sustenance; 5/9 Axis with AL (Harmonious Worldly & Domestic Alignment)'>",
-    "relationship_chara_dasha": "<Active Chara Dasha for Partnership, e.g. 'Pisces Mahadasha (Deepened Intimacy & Soul Reflection)'>"
+    "darakaraka_partner": "<DK graha, D1/D9 sign & house>",
+    "upapada_lagna_ul": "<UL sign, house & lord>",
+    "second_from_ul_and_al": "<2nd from UL sustenance & AL-UL axis count/type>",
+    "relationship_chara_dasha": "<Active Chara MD/AD & partnership link>"
   },
   "what_you_are": {
-    "headline": "<Soul Mirror vs. Domestic Reality, e.g. 'The Longing for Emotional Depth Behind Everyday Partnership'>",
-    "bottom_line": "<1 punchy sentence capturing the contrast between what your soul seeks in love and how domestic life actually unfolds>",
+    "headline": "<Soul Mirror vs. Domestic Reality derived from DK/UL/A7>",
+    "bottom_line": "<1 punchy sentence capturing the contrast or alignment between soul longing and domestic reality>",
     "traits": [
       "<Point 1: The emotional presence and temperament you instinctively seek in a partner without astrology jargon>",
-      "<Point 2: The unspoken commitments, private loyalty, and sacred boundaries you hold in partnership>",
+      "<Point 2: The unspoken commitments, private loyalty, and boundaries you hold in partnership>",
       "<Point 3: How your outer public reputation interacts with your private shared life at home>"
     ]
   },
@@ -309,31 +316,36 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Sacred Soul Strengths vs. Relational Detours>",
     "strengths": [
       {
-        "name": "<Human name for Relational Soul Strength 1, e.g. 'Unwavering Devotion in Quiet Times'>",
-        "description": "<Clear explanation of where your natural soul mirror and deep integrity foster enduring harmony>",
+        "name": "<Distinct Human Name for Relational Soul Strength 1>",
+        "description": "<Clear explanation tied to a specific DK/UL/Rashi Drishti factor>",
         "manifestation": "<Sunday evening test: concrete real-world relationship scenario of this in action>"
       },
       {
-        "name": "<Human name for Relational Soul Strength 2, e.g. 'Seeing Past Surface Masks'>",
-        "description": "<Why you recognize genuine character and emotional substance over superficial charm>",
+        "name": "<Distinct Human Name for Relational Soul Strength 2>",
+        "description": "<Clear explanation tied to a DIFFERENT Jaimini factor>",
         "manifestation": "<Concrete real-life example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Relational Detour 1, e.g. 'Sacrificing Needs for the Sake of Appearances'>",
-        "description": "<Where protecting an external image of harmony causes you to suppress real emotional needs>",
+        "name": "<Distinct Human Name for Relational Detour 1 (image management, idealizing spark, avoiding honest friction, stubbornness, etc.)>",
+        "description": "<Specific tension revealed by the AL-UL axis, 2nd from UL, or A7 vs UL gap>",
         "antidote": "<The exact honest conversation or boundary needed to restore authentic intimacy>"
       }
     ]
   },
   "how_you_operate": {
     "headline": "<Your Active Sign Chapter & Soul Growth in Love>",
-    "operating_dasha_rhythm": "<How this active multi-year sign season is shifting your relationship priorities toward deeper authenticity. ZERO JARGON.>",
-    "primary_energizer": "<What genuine act of quiet intimacy, honest reflection, or shared sanctuary restores your bond>",
-    "primary_burnout_trigger": "<What performative social expectations or unresolved domestic friction drains your spirit fastest>",
+    "operating_dasha_rhythm": "<How this active multi-year sign season is shifting your relationship priorities. ZERO JARGON.>",
+    "primary_energizer": "<What genuine relational dynamic restores your bond>",
+    "primary_burnout_trigger": "<What mismatch or unresolved tension drains your spirit fastest>",
     "golden_directive": "<The single golden rule to keep your shared life honest, peaceful, and deeply rooted>"
   },
+  "key_signatures": [
+    "<Technical Jaimini finding 1: DK D1/D9 sign/house & Nakshatra essence>",
+    "<Technical Jaimini finding 2: UL, 2nd-from-UL occupants/lord, AL-UL axis & A7 spark contrast>",
+    "<Technical Jaimini finding 3: Key Rashi Drishti on UL/H7 & active Chara MD/AD link>"
+  ],
   "astrological_proof": "<Detailed Jaimini Upadesha Sutras Technical Footnotes: Darakaraka in D1 and D9, Upapada Lagna (UL), 2nd from UL sustenance & occupants, AL-UL axis, Darapada A7, Key Rashi Drishti on UL/H7, Chara Dasha active & upcoming windows, and Section 5 dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -367,8 +379,9 @@ ABSOLUTE MANDATORY RULES:
        "jaimini_rationale": "<explanation>"
      }
    - Otherwise set "query_resolution" to null.
-5. ANTI-PARROTING & VALID JSON:
+5. ANTI-PARROTING, OPPOSITE-CHART TEST & VALID JSON:
    - Tailor every insight uniquely to this native's actual Chara Dasha, Karakas, and Arudha Padas.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must reflect the actual Karakas, Padas, and Rashi Drishti activated in this Chara Dasha window — zero generic life-chapter clichés.
    - Output ONLY a single valid RFC 8259 JSON object inside a ```json ... ``` code fence.
 
 THE REQUIRED JSON SCHEMA:
@@ -424,6 +437,11 @@ THE REQUIRED JSON SCHEMA:
     "primary_burnout_trigger": "<Performative roles or stale commitments draining momentum fastest>",
     "golden_directive": "<The single rule to keep outer shifts faithful to inner truth>"
   },
+  "key_signatures": [
+    "<Technical Jaimini finding 1: Active Chara MD/AD signs & Karakas (AK/AmK/DK) occupying or aspecting them>",
+    "<Technical Jaimini finding 2: Arudha Padas (AL/UL/A10/A11) activated & Key Rashi Drishti links>",
+    "<Technical Jaimini finding 3: Upcoming Chara AD/MD shift date cross-checked with Section 5 Vimshottari>"
+  ],
   "astrological_proof": "<Detailed Jaimini Upadesha Sutras Timing Footnotes: Active & Upcoming Chara Dasha MD/AD windows, Karaka positions relative to Dasha Rashi, 8-Karaka Rahu note, AL/UL/A10/A11 interactions, Key Rashi Drishti, and cross-referenced Section 5 Vimshottari dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```

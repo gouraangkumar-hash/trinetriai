@@ -170,29 +170,30 @@ ABSOLUTE MANDATORY RULES:
 7. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
-8. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific KP cuspal sub-lords. NEVER copy or repeat placeholder examples.
+8. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific KP cuspal sub-lords.
+   - OPPOSITE-CHART TEST: Every plain-language observation must fail if handed to a chart with opposite KP sub-lord significators (e.g., direct 2/6/10/11 fruitfulness vs 5/8/12 friction/reversals). Zero generic career advice.
 
 THE REQUIRED JSON SCHEMA:
 ```json
 {
   "school": "kp",
   "pillar": "career",
-  "archetype": "<2 to 3 word human archetype focusing on practical results, e.g. 'The High-Trust Dealmaker', 'The Strategic Navigator', 'The Pragmatic Operator'>",
+  "archetype": "<2 to 4 word human archetype reflecting how concrete career results actually land in this chart>",
   "summary_verdict": "<One punchy, honest sentence summarizing how career advancement and financial outcomes actually materialize in their life>",
   "query_resolution": null,
   "metrics": {
-    "cusp_10_sub_lord": "<10th CSL, e.g. 'Mercury (Cusp 10 Sub-Lord - Analytical Autonomy)'>",
-    "cusp_2_sub_lord": "<2nd CSL, e.g. 'Venus (Cusp 2 Sub-Lord - Value & Commercial Inflow)'>",
-    "elevation_significators": "<Career growth links, e.g. 'Strong Links to Houses 2, 10, 11 (Promotions & Financial Gains)'>",
-    "drainage_houses": "<Obstruction / friction links, e.g. 'Moderate Links to Houses 5, 8 (Creative Pauses & Re-evaluations)'>"
+    "cusp_10_sub_lord": "<Cusp 10 CSL -> SL -> signified houses>",
+    "cusp_2_sub_lord": "<Cusp 2 CSL -> SL -> signified houses>",
+    "elevation_significators": "<Positive 2, 6, 10, 11 house connections>",
+    "drainage_houses": "<Negating/friction 5, 8, 12 house connections>"
   },
   "what_you_are": {
-    "headline": "<Where Professional Results Come Easily vs. Stall, e.g. 'How Career Momentum Actually Builds in Your Life'>",
+    "headline": "<Where Professional Results Come Easily vs. Stall based on Cusp 10/2/6/11>",
     "bottom_line": "<1 punchy sentence capturing why certain career leaps succeed fast while others stall>",
     "traits": [
       "<Point 1: How opportunities, interviews, and contracts actually materialize in real life without astrology jargon>",
-      "<Point 2: Why certain career doors open effortlessly while other paths encounter sudden bureaucracy>",
+      "<Point 2: Why certain career doors open effortlessly while other paths encounter friction or delay>",
       "<Point 3: How your decision-making and negotiation rhythm shape tangible career outcomes>"
     ]
   },
@@ -201,20 +202,20 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Career Green Lights vs. Negotiation Bottlenecks>",
     "strengths": [
       {
-        "name": "<Human name for Open Career Door 1, e.g. 'Effortless Authority in High-Autonomy Roles'>",
-        "description": "<The exact professional arenas where opportunities and promotions happen fastest for you>",
+        "name": "<Distinct Human Name for Open Career Door 1>",
+        "description": "<The exact professional arena where KP significators open doors fastest>",
         "manifestation": "<Tuesday morning test: concrete real-world workplace scenario of this in action>"
       },
       {
-        "name": "<Human name for Open Career Door 2, e.g. 'Sharp Instinct for Profitable Agreements'>",
-        "description": "<Where circumstances align in your financial and career favor>",
+        "name": "<Distinct Human Name for Open Career Door 2>",
+        "description": "<Secondary arena aligned in your financial or career favor>",
         "manifestation": "<Concrete real-world example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Career Bottleneck 1, e.g. 'Underpricing Expertise Out of Politeness'>",
-        "description": "<The exact recurring snag, scope creep, or hesitation that slows down your financial progress>",
+        "name": "<Distinct Human Name for Career Bottleneck 1 (scope creep, underpricing, red tape, sudden pivots, etc.)>",
+        "description": "<The exact recurring snag tied to drainage houses or negating CSL links>",
         "antidote": "<The immediate practical behavior to bypass this delay in real time>"
       }
     ]
@@ -222,10 +223,15 @@ THE REQUIRED JSON SCHEMA:
   "how_you_operate": {
     "headline": "<What Moves & Deals Are Green-Lit Right Now>",
     "operating_dasha_rhythm": "<What concrete career moves, transitions, or client pitches are favored right now under current sub-periods. ZERO JARGON.>",
-    "primary_energizer": "<The exact workplace setup where you produce peak quality work with speed and clarity>",
-    "primary_burnout_trigger": "<What administrative friction, red tape, or ambiguous leadership drains your momentum fastest>",
+    "primary_energizer": "<The exact workplace setup where you produce peak quality work with clear traction>",
+    "primary_burnout_trigger": "<What operational friction or mismatch drains your momentum fastest>",
     "golden_directive": "<The single timing rule: what professional move to push forward boldly right now vs. what to hold back>"
   },
+  "key_signatures": [
+    "<Technical KP finding 1: Cusp 10 CSL -> Star Lord -> signified houses promise>",
+    "<Technical KP finding 2: Cusp 2 / 6 / 11 CSL vs drainage houses (5, 8, 12) balance>",
+    "<Technical KP finding 3: Placidus Bhava Chalit shift or active MD/AD KP trigger affecting career>"
+  ],
   "astrological_proof": "<Detailed KP Stellar Technical Footnotes: Placidus Bhava Chalit shifts, Pre-Resolved CSL Promise chains (Star Lord to Self) for 10th/2nd/6th/11th cusps, House-Centric Significators (Strong A/B vs Support C/D), Active Dasha-Lord Activation Strip, and Section 5 dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -268,8 +274,9 @@ ABSOLUTE MANDATORY RULES:
      }
      Identify the queried matter's governing house (e.g. 7th for marriage, 5th for romance), verify whether its Cuspal Sub-Lord (1–249) promises fruition, and cross-reference Section 5 Dasha dates to name the exact Month & Year timeline window.
    - If no specific query is provided, set "query_resolution" to null.
-7. ANTI-PARROTING MANDATE:
-   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific KP cuspal sub-lords. NEVER copy or repeat placeholder examples in this prompt (such as "The Discerning Partner", "Frictionless Emotional Reciprocity", "Premature Pressure & Unspoken Tests").
+7. ANTI-PARROTING MANDATE & OPPOSITE-CHART TEST:
+   - All archetypes, headlines, traits, and timing triggers MUST be freshly conceived based on this native's specific KP cuspal sub-lords.
+   - OPPOSITE-CHART TEST: Every plain-language observation must fail if handed to a chart with opposite KP sub-lord significators (e.g., direct 2/5/7/11 harmony vs 1/6/10 independence/friction). Zero generic relationship advice.
 8. STRUCTURED JSON OUTPUT:
    - You MUST output your complete response as a single, valid JSON object inside a ```json ... ``` code fence.
    - Do NOT write conversational filler outside the JSON code fence.
@@ -279,21 +286,21 @@ THE REQUIRED JSON SCHEMA:
 {
   "school": "kp",
   "pillar": "relationships",
-  "archetype": "<2 to 3 word human archetype focusing on practical connection, e.g. 'The Discerning Partner', 'The Steadfast Ally', 'The Devoted Companion'>",
+  "archetype": "<2 to 4 word human archetype reflecting how partnership outcomes actually materialize in this chart>",
   "summary_verdict": "<One punchy, honest sentence summarizing how love and long-term partnership actually materialize in their life>",
   "query_resolution": null,
   "metrics": {
-    "cusp_7_sub_lord": "<7th CSL, e.g. 'Venus (Cusp 7 Sub-Lord - Favorable Long-Term Promise)'>",
-    "cusp_5_and_12_link": "<5th & 12th links, e.g. 'Cusp 5 connects to 7 & 11; Cusp 12 signifies peaceful sanctuary'>",
-    "union_significators": "<Houses 2, 5, 7, 11 links, e.g. 'Strong Links to Houses 2, 7, 11 (Mutual Devotion & Emotional Ease)'>",
-    "friction_significators": "<Negating house links, e.g. 'Minor Links to Houses 1, 6 (Need for Personal Autonomy)'>"
+    "cusp_7_sub_lord": "<Cusp 7 CSL -> SL -> signified houses>",
+    "cusp_5_and_12_link": "<Cusp 5 romance & Cusp 12 privacy/intimacy CSL links>",
+    "union_significators": "<Positive 2, 5, 7, 11 house connections>",
+    "friction_significators": "<Negating/friction 1, 6, 10, 8 house connections>"
   },
   "what_you_are": {
-    "headline": "<Where Relationship Traction Comes Naturally vs. Stalls, e.g. 'How Commitment and Emotional Ease Actually Build in Your Life'>",
+    "headline": "<Where Relationship Traction Comes Naturally vs. Stalls based on Cusp 7/5/12>",
     "bottom_line": "<1 punchy sentence capturing why certain connections deepen effortlessly while others encounter friction>",
     "traits": [
       "<Point 1: How emotional reciprocity and trust actually unfold for you in real life without astrology jargon>",
-      "<Point 2: Why certain bonds feel instantly peaceful while others run into communication friction>",
+      "<Point 2: Why certain bonds feel instantly easy while others hit repeated friction>",
       "<Point 3: How your pace and decision-making shape long-term relationship outcomes>"
     ]
   },
@@ -302,31 +309,36 @@ THE REQUIRED JSON SCHEMA:
     "headline": "<Relationship Green Lights vs. Connection Bottlenecks>",
     "strengths": [
       {
-        "name": "<Human name for Open Door 1, e.g. 'Frictionless Emotional Reciprocity'>",
-        "description": "<The exact relational dynamic where intimacy and trust build fastest for you>",
+        "name": "<Distinct Human Name for Open Relational Door 1>",
+        "description": "<The exact dynamic where trust and commitment build fastest for you>",
         "manifestation": "<Sunday evening test: concrete real-world relationship scenario of this in action>"
       },
       {
-        "name": "<Human name for Open Door 2, e.g. 'Natural Domestic Clarity'>",
-        "description": "<Why partners find it easy to coordinate practical household routines with you>",
+        "name": "<Distinct Human Name for Open Relational Door 2>",
+        "description": "<Secondary avenue where practical partnership flows easily>",
         "manifestation": "<Concrete real-world example>"
       }
     ],
     "friction_points": [
       {
-        "name": "<Human name for Relationship Bottleneck 1, e.g. 'Premature Pressure & Unspoken Tests'>",
-        "description": "<The exact recurring snag, hesitation, or anxiety that slows down relationship progress>",
+        "name": "<Distinct Human Name for Relationship Bottleneck 1 (over-independence, delayed trust, mixed signals, conflict loops, etc.)>",
+        "description": "<The exact recurring snag tied to negating CSL links (1/6/10/8)>",
         "antidote": "<The immediate practical communication habit to dissolve this delay in real time>"
       }
     ]
   },
   "how_you_operate": {
     "headline": "<What Relationship Shifts Are Green-Lit Right Now>",
-    "operating_dasha_rhythm": "<What concrete relationship shifts, commitments, or emotional conversations are favored right now under current sub-periods. ZERO JARGON.>",
-    "primary_energizer": "<The exact relational rhythm where you feel most cherished, understood, and relaxed>",
-    "primary_burnout_trigger": "<What interpersonal ambiguity, emotional pressure, or erratic communication drains you fastest>",
+    "operating_dasha_rhythm": "<What concrete relationship shifts, commitments, or conversations are favored right now under current sub-periods. ZERO JARGON.>",
+    "primary_energizer": "<The exact relational rhythm where you feel most understood and relaxed>",
+    "primary_burnout_trigger": "<What interpersonal friction or mismatch drains you fastest>",
     "golden_directive": "<The single timing rule: what relationship step to take boldly right now vs. what to let unfold naturally>"
   },
+  "key_signatures": [
+    "<Technical KP finding 1: Cusp 7 CSL -> Star Lord -> signified houses promise>",
+    "<Technical KP finding 2: Cusp 5 & Cusp 12 CSL links vs negating houses (1, 6, 10)>",
+    "<Technical KP finding 3: Placidus Bhava Chalit shift or active MD/AD KP trigger on partnership>"
+  ],
   "astrological_proof": "<Detailed KP Stellar Technical Footnotes: Placidus Bhava Chalit shifts, Pre-Resolved CSL Promise chains (Star Lord to Self) for 7th/5th/12th/2nd/11th cusps, House-Centric Significators (Strong A/B vs Support C/D) for {2, 5, 7, 11} vs {1, 6, 10, 8}, Active Dasha-Lord Activation Strip, and Section 5 dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```
@@ -361,8 +373,9 @@ ABSOLUTE MANDATORY RULES:
        "fructification_rationale": "<explanation>"
      }
    - Otherwise set "query_resolution" to null.
-5. ANTI-PARROTING & VALID JSON:
+5. ANTI-PARROTING, OPPOSITE-CHART TEST & VALID JSON:
    - Tailor every insight uniquely to this native's actual KP significators and Dasha dates.
+   - OPPOSITE-CHART TEST: Every plain-language sentence must reflect this chart's specific open vs blocked house groups and exact dated transitions — zero generic timing advice.
    - Output ONLY a single valid RFC 8259 JSON object inside a ```json ... ``` code fence.
 
 THE REQUIRED JSON SCHEMA:
@@ -418,6 +431,11 @@ THE REQUIRED JSON SCHEMA:
     "primary_burnout_trigger": "<Where pushing closed doors drains time and morale>",
     "golden_directive": "<The single timing rule to act with precision across the next handoff>"
   },
+  "key_signatures": [
+    "<Technical KP finding 1: Active MD/AD/PD KP signified house groups vs negating houses>",
+    "<Technical KP finding 2: Placidus Bhava Chalit shift altering current Dasha delivery>",
+    "<Technical KP finding 3: Key CSL Promise (SL to Self) unlocking or delaying the next dated shift>"
+  ],
   "astrological_proof": "<Detailed KP Stellar Timing Footnotes: Active Dasha-Lord KP signified houses, Placidus Bhava Chalit shifts, Pre-Resolved CSL Promise chains (SL to Self), House-Centric Significators (Strong A/B vs Support C/D), Gochar triggers, and exact Section 5 MD/AD/PD dates. ALL TECHNICAL TERMS LIVE HERE.>"
 }
 ```

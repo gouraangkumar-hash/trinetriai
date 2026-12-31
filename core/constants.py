@@ -494,8 +494,9 @@ SWE_SIDM_YUKTESHWAR: Final[int] = 7
 # House system characters for swe_houses
 SWE_HOUSES_PLACIDUS: Final[bytes] = b'P'
 SWE_HOUSES_WHOLE_SIGN: Final[bytes] = b'W'
-SWE_HOUSES_EQUAL: Final[bytes] = b'E'
+SWE_HOUSES_EQUAL: Final[bytes] = b'A'
 SWE_HOUSES_PORPHYRY: Final[bytes] = b'O'
+SWE_HOUSES_SRIPATHI: Final[bytes] = b'S'
 SWE_HOUSES_KOCH: Final[bytes] = b'K'
 SWE_HOUSES_CAMPANUS: Final[bytes] = b'C'
 SWE_HOUSES_REGIOMONTANUS: Final[bytes] = b'R'
@@ -504,3 +505,31 @@ SWE_HOUSES_REGIOMONTANUS: Final[bytes] = b'R'
 SWE_FLG_SWIEPH: Final[int] = 2
 SWE_FLG_SPEED: Final[int] = 256
 SWE_FLG_SIDEREAL: Final[int] = 64 * 1024  # 65536
+
+# Canonical Ayurvedic Dosha Weight Tables (used by AIContextEngine, TrinetriOrchestrator, ParashariSynastry)
+SIGN_DOSHA_WEIGHTS: Final[dict[int, dict[str, float]]] = {
+    1: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    2: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
+    3: {"vata": 0.8, "pitta": 0.2, "kapha": 0.0},
+    4: {"kapha": 1.0, "pitta": 0.0, "vata": 0.0},
+    5: {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    6: {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
+    7: {"vata": 0.7, "kapha": 0.3, "pitta": 0.0},
+    8: {"pitta": 0.7, "kapha": 0.3, "vata": 0.0},
+    9: {"pitta": 0.7, "vata": 0.3, "kapha": 0.0},
+    10: {"vata": 0.6, "kapha": 0.4, "pitta": 0.0},
+    11: {"vata": 0.9, "pitta": 0.1, "kapha": 0.0},
+    12: {"kapha": 0.8, "vata": 0.2, "pitta": 0.0},
+}
+
+PLANET_NATURAL_DOSHA_WEIGHTS: Final[dict[str, dict[str, float]]] = {
+    "Sun": {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    "Moon": {"kapha": 0.75, "vata": 0.25, "pitta": 0.0},
+    "Mars": {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+    "Mercury": {"vata": 0.6, "pitta": 0.4, "kapha": 0.0},
+    "Jupiter": {"kapha": 0.8, "pitta": 0.2, "vata": 0.0},
+    "Venus": {"kapha": 0.7, "vata": 0.3, "pitta": 0.0},
+    "Saturn": {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
+    "Rahu": {"vata": 1.0, "pitta": 0.0, "kapha": 0.0},
+    "Ketu": {"pitta": 1.0, "vata": 0.0, "kapha": 0.0},
+}

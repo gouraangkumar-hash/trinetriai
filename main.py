@@ -4,9 +4,12 @@ Exposes REST endpoints for chart calculations, divisional Vargas,
 Vimshottari and Chara Dashas, Ashtakavarga, transits, and AI dossier export.
 """
 
+from collections import deque
 from datetime import datetime, timedelta
 import os
 from pathlib import Path
+import threading
+import time
 from typing import Any, Dict, List, Optional, Set
 from zoneinfo import ZoneInfo
 
@@ -60,6 +63,7 @@ from engines.ai_context import AIContextEngine
 from engines.compatibility import CompatibilityEngine
 from engines.compatibility.schemas import CompatibilityRequest, PartnerBirthInput
 from engines.trinetri_orchestrator import TrinetriOrchestrator
+from scripts.export_learn_constants import build_learn_constants_payload
 from services.llm import (
     get_effective_api_key,
     DEFAULT_MODEL,
@@ -81,20 +85,81 @@ app = FastAPI(
     version="2.0.0",
 )
 
-# CORS middleware for local frontend development flexibility
+# CORS middleware: restrict credentials when using wildcard origins
+_cors_env = [o.strip() for o in os.getenv("TRINETRI_CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_env if _cors_env else ["*"],
+    allow_credentials=bool(_cors_env),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Sliding-window per-IP rate limiter for AI endpoints
+_AI_RATE_LOCK = threading.Lock()
+_AI_RATE_BUCKETS: Dict[str, deque] = {}
+_AI_RATE_MAX_IPS = 512
+
+
+def _check_ai_rate_limit(
+    request: Request,
+    max_requests: int = 20,
+    window_seconds: float = 60.0,
+) -> None:
+    """Enforces a bounded sliding-window per-IP rate limit on AI streaming endpoints."""
+    client_host = (request.client.host if request.client else "unknown") or "unknown"
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _AI_RATE_LOCK:
+        bucket = _AI_RATE_BUCKETS.get(client_host)
+        if bucket is None:
+            if len(_AI_RATE_BUCKETS) >= _AI_RATE_MAX_IPS:
+                # Evict stale buckets first, otherwise drop oldest entry
+                stale_keys = [k for k, v in _AI_RATE_BUCKETS.items() if not v or v[-1] <= cutoff]
+                for k in stale_keys:
+                    _AI_RATE_BUCKETS.pop(k, None)
+                if len(_AI_RATE_BUCKETS) >= _AI_RATE_MAX_IPS:
+                    _AI_RATE_BUCKETS.pop(next(iter(_AI_RATE_BUCKETS)), None)
+            bucket = deque()
+            _AI_RATE_BUCKETS[client_host] = bucket
+        while bucket and bucket[0] <= cutoff:
+            bucket.popleft()
+        if len(bucket) >= max_requests:
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit exceeded for AI endpoints. Please wait before retrying.",
+            )
+        bucket.append(now)
+
+_LEARN_CONSTANTS_CACHE: Optional[Dict[str, Any]] = None
+
+
+def _is_dev_mode() -> bool:
+    """Returns True when running in local/development/debug mode."""
+    env_val = os.getenv("TRINETRI_ENV", "production").strip().lower()
+    debug_val = os.getenv("TRINETRI_DEBUG", "").strip().lower()
+    return env_val in {"dev", "development", "debug", "local"} or debug_val in {"1", "true", "yes"}
+
+
+def _is_learn_static_path(path: str) -> bool:
+    return (
+        path.startswith("/static/js/learn/")
+        or path == "/static/css/learn.css"
+        or path == "/static/data/learn_constants.json"
+    )
+
+
 @app.middleware("http")
 async def add_cache_control_headers(request: Request, call_next):
-    """Ensure static files have revalidation headers so code updates take effect immediately."""
+    """Apply environment-gated caching for /learn assets while preserving legacy Studio headers."""
     response = await call_next(request)
-    if request.url.path.startswith("/static/"):
+    path = request.url.path
+    if _is_learn_static_path(path):
+        if _is_dev_mode():
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600, must-revalidate"
+    elif path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
     return response
 
@@ -589,7 +654,7 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
                 break
 
         # Classical Sign Dignity Check (Exalted, Debilitated, Moolatrikona, Own Sign)
-        intra_deg = p_pos.sign.dms.degrees + (p_pos.sign.dms.minutes / 60.0) + (p_pos.sign.dms.seconds / 3600.0)
+        intra_deg = p_pos.sign.intra_sign_degree
         dignity_rep = DignityEngine.evaluate_planet_dignity(
             planet=p_name,
             sign_id=p_pos.sign.id,
@@ -847,9 +912,11 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
 
     current_pratyantardashas = []
     if active_dasha and active_dasha[1]:
-        for pd in active_dasha[1].pratyantardashas:
-            is_active_pd = pd.start_date <= target_dt <= pd.end_date
-            pd_status = "ACTIVE" if is_active_pd else ("COMPLETED" if pd.end_date < target_dt else "UPCOMING")
+        pds_list = active_dasha[1].pratyantardashas
+        for pd_idx, pd in enumerate(pds_list):
+            is_last_pd = pd_idx == len(pds_list) - 1
+            is_active_pd = (pd.start_date <= target_dt <= pd.end_date) if is_last_pd else (pd.start_date <= target_dt < pd.end_date)
+            pd_status = "ACTIVE" if is_active_pd else ("COMPLETED" if pd.end_date <= target_dt else "UPCOMING")
             pd_days = pd.duration_days
             pd_duration_str = f"{pd_days:.1f}d" if pd_days >= 1 else f"{pd_days * 24:.0f}h"
             current_pratyantardashas.append({
@@ -944,22 +1011,28 @@ def _compute_chart_and_visuals(req: ChartCalculationRequest) -> dict[str, Any]:
     )
 
     mahadashas = []
-    for md in dashas.mahadashas:
-        is_active_md = md.start_date <= target_dt <= md.end_date
-        md_status = "ACTIVE" if is_active_md else ("COMPLETED" if md.end_date < target_dt else "UPCOMING")
+    mds_list = dashas.mahadashas
+    for md_idx, md in enumerate(mds_list):
+        is_last_md = md_idx == len(mds_list) - 1
+        is_active_md = (md.start_date <= target_dt <= md.end_date) if is_last_md else (md.start_date <= target_dt < md.end_date)
+        md_status = "ACTIVE" if is_active_md else ("COMPLETED" if md.end_date <= target_dt else "UPCOMING")
         md_duration_years = md.duration_days / 365.2425
 
         antardashas = []
-        for ad in md.antardashas:
-            is_active_ad = ad.start_date <= target_dt <= ad.end_date
-            ad_status = "ACTIVE" if is_active_ad else ("COMPLETED" if ad.end_date < target_dt else "UPCOMING")
+        ads_list = md.antardashas
+        for ad_idx, ad in enumerate(ads_list):
+            is_last_ad = ad_idx == len(ads_list) - 1
+            is_active_ad = (ad.start_date <= target_dt <= ad.end_date) if is_last_ad else (ad.start_date <= target_dt < ad.end_date)
+            ad_status = "ACTIVE" if is_active_ad else ("COMPLETED" if ad.end_date <= target_dt else "UPCOMING")
             ad_months = ad.duration_days / 30.4375
             ad_duration_str = f"{ad_months:.1f}m" if ad_months >= 1 else f"{int(ad.duration_days)}d"
 
             pratyantardashas = []
-            for pd in ad.pratyantardashas:
-                is_active_pd = pd.start_date <= target_dt <= pd.end_date
-                pd_status = "ACTIVE" if is_active_pd else ("COMPLETED" if pd.end_date < target_dt else "UPCOMING")
+            pds_inner = ad.pratyantardashas
+            for pd_idx, pd in enumerate(pds_inner):
+                is_last_pd = pd_idx == len(pds_inner) - 1
+                is_active_pd = (pd.start_date <= target_dt <= pd.end_date) if is_last_pd else (pd.start_date <= target_dt < pd.end_date)
+                pd_status = "ACTIVE" if is_active_pd else ("COMPLETED" if pd.end_date <= target_dt else "UPCOMING")
                 pd_days = pd.duration_days
                 pd_duration_str = f"{pd_days:.1f}d" if pd_days >= 1 else f"{pd_days * 24:.0f}h"
                 pratyantardashas.append({
@@ -1102,8 +1175,18 @@ async def get_ai_config(x_gemini_api_key: Optional[str] = Header(default=None)):
 
 
 @app.post("/api/ai/synthesize")
-async def ai_synthesize(req: AISynthesizeRequest):
+async def ai_synthesize(
+    req: AISynthesizeRequest,
+    request: Request,
+    x_gemini_api_key: Optional[str] = Header(default=None),
+):
     """Streams multi-agent Three Eyes analysis and Maha-Synthesis via SSE."""
+    _check_ai_rate_limit(request)
+    effective_key = (
+        x_gemini_api_key.strip()
+        if (x_gemini_api_key and x_gemini_api_key.strip())
+        else req.user_api_key
+    )
     try:
         data = await run_in_threadpool(_compute_chart_and_visuals, req.chart_params)
         return StreamingResponse(
@@ -1111,7 +1194,7 @@ async def ai_synthesize(req: AISynthesizeRequest):
                 data=data,
                 pillar=req.pillar,
                 custom_query=req.custom_query or "",
-                api_key=req.user_api_key,
+                api_key=effective_key,
                 model=req.model,
                 force_refresh=req.force_refresh,
             ),
@@ -1127,15 +1210,25 @@ async def ai_synthesize(req: AISynthesizeRequest):
 
 
 @app.post("/api/ai/chat")
-async def ai_chat(req: AIChatRequest):
+async def ai_chat(
+    req: AIChatRequest,
+    request: Request,
+    x_gemini_api_key: Optional[str] = Header(default=None),
+):
     """Streams conversational astrological dialogue with ground-truth dossier anchor."""
+    _check_ai_rate_limit(request)
+    effective_key = (
+        x_gemini_api_key.strip()
+        if (x_gemini_api_key and x_gemini_api_key.strip())
+        else req.user_api_key
+    )
     try:
         data = await run_in_threadpool(_compute_chart_and_visuals, req.chart_params)
         return StreamingResponse(
             TrinetriOrchestrator.stream_chat(
                 data=data,
                 messages=req.messages,
-                api_key=req.user_api_key,
+                api_key=effective_key,
                 model=req.model,
                 active_reading_summary=req.active_reading_summary,
             ),
@@ -1297,6 +1390,38 @@ def serve_favicon():
             },
         )
     return JSONResponse(status_code=404, content={"message": "Favicon not found."})
+
+@app.get("/api/learn/constants")
+def get_learn_constants():
+    """Returns canonical Vedic astrology constants serialized directly from local engines."""
+    global _LEARN_CONSTANTS_CACHE
+    if _LEARN_CONSTANTS_CACHE is None:
+        _LEARN_CONSTANTS_CACHE = build_learn_constants_payload()
+    cache_header = "no-cache, must-revalidate" if _is_dev_mode() else "public, max-age=3600, must-revalidate"
+    return JSONResponse(content=_LEARN_CONSTANTS_CACHE, headers={"Cache-Control": cache_header})
+
+
+@app.get("/learn")
+def serve_learn():
+    """Serves the dedicated Trinetri Jyotish Academy (/learn) HTML page."""
+    learn_file = FRONTEND_DIR / "learn.html"
+    if not learn_file.exists():
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Learn page not yet created."},
+        )
+    if _is_dev_mode():
+        headers = {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        }
+    else:
+        headers = {
+            "Cache-Control": "public, max-age=300, must-revalidate",
+        }
+    return FileResponse(str(learn_file), headers=headers)
+
 
 @app.get("/compatibility")
 def serve_compatibility():

@@ -10,8 +10,10 @@ from typing import Dict, List, Optional, Set, Tuple
 from core.constants import PlanetEnum, ZODIAC_SIGNS
 from engines.ashtakavarga import AshtakavargaFullReport
 from engines.aspects import AspectsReport
+from engines.compatibility.kp_synastry import _evaluate_kp_promise
 from engines.compatibility.schemas import (
     IndividualRelationalBaseline,
+    KPCuspPromiseProfile,
     PapaContributionItem,
     PapaSamyaReport,
     PartnerPapaProfile,
@@ -19,7 +21,7 @@ from engines.compatibility.schemas import (
 from engines.dignity import DEBILITATION_SIGNS, EXALTATION_SIGNS, OWN_SIGNS, DignityEngine
 from engines.friendships import PanchaDhaMaitriReport
 from engines.functional import FunctionalReport
-from engines.jaimini import ArudhaPadasResult, CharaKarakaSchemeResult, RashiDrishtiAspects
+from engines.jaimini import ArudhaPadasResult, CharaKarakaSchemeResult, JaiminiEngine, RashiDrishtiAspects
 from engines.kp import KP4FoldSignificatorsMatrix, KPEngine
 from engines.parashari import VargaChart, VargaChartEngine, VargaType
 from engines.strength import PlanetaryStrengthReport
@@ -97,8 +99,8 @@ def _has_jupiter_protection(chart: UnifiedChartData, target_sign_id: int) -> boo
     return offset in (1, 5, 7, 9)
 
 
-def _detect_dainya_parivartana(chart: UnifiedChartData) -> Tuple[Dict[PlanetEnum, str], List[str]]:
-    """Detects classical Dainya Parivartana (mutual sign exchange involving 6th, 8th, or 12th house)."""
+def _detect_dainya_parivartana(chart: UnifiedChartData) -> Tuple[Dict[PlanetEnum, str], List[str], Set[PlanetEnum]]:
+    """Detects mutual sign exchanges (Parivartana) and flags Dainya exchanges (6th/8th/12th)."""
     asc_sid = chart.angles.ascendant_sign.id
     house_sign = {h: ((asc_sid - 1 + (h - 1)) % 12) + 1 for h in range(1, 13)}
     house_lord: Dict[int, PlanetEnum] = {h: ZODIAC_SIGNS[s]["lord"] for h, s in house_sign.items()}
@@ -112,6 +114,7 @@ def _detect_dainya_parivartana(chart: UnifiedChartData) -> Tuple[Dict[PlanetEnum
 
     planet_flags: Dict[PlanetEnum, str] = {}
     notes: List[str] = []
+    parivartana_planets: Set[PlanetEnum] = set()
     seen: Set[Tuple[int, int]] = set()
 
     for h1 in range(1, 13):
@@ -127,13 +130,15 @@ def _detect_dainya_parivartana(chart: UnifiedChartData) -> Tuple[Dict[PlanetEnum
             if pair in seen:
                 continue
             seen.add(pair)
+            parivartana_planets.add(l1)
+            parivartana_planets.add(l2)
             if pair[0] in (6, 8, 12) or pair[1] in (6, 8, 12):
                 tag = f"Dainya Parivartana (H{pair[0]}↔H{pair[1]})"
                 planet_flags[l1] = tag
                 planet_flags[l2] = tag
                 notes.append(f"{l1.value}–{l2.value} {tag}")
 
-    return planet_flags, notes
+    return planet_flags, notes, parivartana_planets
 
 
 def _enrich_planet_dignity(
@@ -144,72 +149,77 @@ def _enrich_planet_dignity(
     func_report: Optional[FunctionalReport],
     strength_report: PlanetaryStrengthReport,
     dainya_map: Dict[PlanetEnum, str],
-) -> Tuple[str, List[str], float]:
-    """Builds full Pancha-Dha Kshetra + combustion/retrograde/Bala/Badhaka/Dainya label & score delta."""
+    parivartana_planets: Optional[Set[PlanetEnum]] = None,
+) -> Tuple[str, List[str], List[Tuple[str, float]]]:
+    """Builds Pancha-Dha Kshetra + condition tags and rule-keyed score deltas for deduplication."""
     pos = chart.planets[planet]
     bala_prof = strength_report.profiles.get(planet.value)
     bala_val = bala_prof.total_score if bala_prof else 50.0
     conditions: List[str] = []
-    delta = 0.0
+    rule_deltas: List[Tuple[str, float]] = []
+    in_parivartana = bool(parivartana_planets and planet in parivartana_planets)
 
     # Replace coarse 'Neutral (Sama)' with Pancha-Dha compound Kshetra
     kshetra = ""
     if friendships is not None and planet.value in friendships.profiles:
         kshetra = friendships.profiles[planet.value].dispositor_kshetra
 
+    dig_delta = 0.0
     if dig_rep.is_exalted or dig_rep.is_moolatrikona or dig_rep.is_own_sign or dig_rep.is_debilitated:
         base_label = dig_rep.dignity_label
         if dig_rep.is_exalted or dig_rep.is_moolatrikona:
-            delta += 6.0
+            dig_delta = 6.0
         elif dig_rep.is_own_sign:
-            delta += 4.0
+            dig_delta = 4.0
         elif dig_rep.is_debilitated:
-            delta -= 6.5
+            dig_delta = -6.5 * (0.5 if in_parivartana else 1.0)
     elif kshetra:
         base_label = kshetra
         if "Adhi Mitra" in kshetra:
-            delta += 5.0
+            dig_delta = 5.0
         elif "Mitra" in kshetra:
-            delta += 3.0
+            dig_delta = 3.0
         elif "Adhi Shatru" in kshetra:
-            delta -= 6.5
+            dig_delta = -6.5 * (0.5 if in_parivartana else 1.0)
         elif "Shatru" in kshetra:
-            delta -= 4.0
+            dig_delta = -4.0 * (0.5 if in_parivartana else 1.0)
     else:
         base_label = dig_rep.dignity_label
 
     conditions.append(base_label)
+    if dig_delta != 0.0:
+        rule_deltas.append(("dignity", dig_delta))
 
     if pos.is_combust:
         conditions.append("Combust")
-        delta -= 6.5
+        combust_pen = -6.5 * (0.5 if in_parivartana else 1.0)
+        rule_deltas.append(("combust", combust_pen))
 
     if pos.is_retrograde:
         conditions.append("Retrograde")
         if dig_rep.is_debilitated or "Shatru" in kshetra or bala_val < 40.0:
-            delta -= 2.0
+            rule_deltas.append(("retrograde_afflicted", -2.0))
 
     if bala_val < 40.0:
-        conditions.append(f"Afflicted Bala ({bala_val:.0f}%)")
-        delta -= 7.0
+        # Omit redundant inline percentage; Bala % is always shown beside the dignity label
+        conditions.append("Afflicted Bala")
+        rule_deltas.append(("afflicted_bala", -7.0))
 
+    # Maraka / Badhaka are structural longevity/general tags — neutral metadata only (0 penalty)
     if func_report is not None and planet.value in func_report.profiles:
         fp = func_report.profiles[planet.value]
         if fp.is_badhaka and fp.is_maraka:
             conditions.append("Maraka/Badhaka")
-            delta -= 4.0
         elif fp.is_badhaka:
             conditions.append("Badhaka")
-            delta -= 2.5
         elif fp.is_maraka:
             conditions.append("Maraka")
-            delta -= 1.5
 
     if planet in dainya_map:
         conditions.append(dainya_map[planet])
-        delta -= 7.0
+        rule_deltas.append(("dainya_parivartana", -7.0))
 
-    return " • ".join(conditions), conditions, delta
+    return " • ".join(conditions), conditions, rule_deltas
 
 
 def _evaluate_individual_baseline(
@@ -223,6 +233,7 @@ def _evaluate_individual_baseline(
     friendships: Optional[PanchaDhaMaitriReport] = None,
     func_report: Optional[FunctionalReport] = None,
     rashi_drishti: Optional[RashiDrishtiAspects] = None,
+    kp_promise_profile: Optional[KPCuspPromiseProfile] = None,
     sign_mode: str = "sanskrit",
 ) -> IndividualRelationalBaseline:
     asc_sid = chart.angles.ascendant_sign.id
@@ -230,7 +241,7 @@ def _evaluate_individual_baseline(
     moon_pos = chart.planets[PlanetEnum.MOON]
     venus_pos = chart.planets[PlanetEnum.VENUS]
     jupiter_pos = chart.planets[PlanetEnum.JUPITER]
-    dainya_map, dainya_notes = _detect_dainya_parivartana(chart)
+    dainya_map, dainya_notes, parivartana_planets = _detect_dainya_parivartana(chart)
 
     seventh_sid = ((asc_sid - 1 + 6) % 12) + 1
     seventh_lord: PlanetEnum = ZODIAC_SIGNS[seventh_sid]["lord"]
@@ -244,8 +255,8 @@ def _evaluate_individual_baseline(
     )
     sl_bala = strength_report.profiles.get(seventh_lord.value)
     sl_bala_score = round(sl_bala.total_score, 1) if sl_bala else 50.0
-    sl_rich_label, sl_conditions, sl_cond_delta = _enrich_planet_dignity(
-        seventh_lord, chart, sl_dig, friendships, func_report, strength_report, dainya_map
+    sl_rich_label, sl_conditions, sl_rule_deltas = _enrich_planet_dignity(
+        seventh_lord, chart, sl_dig, friendships, func_report, strength_report, dainya_map, parivartana_planets
     )
 
     seventh_occupants = [
@@ -255,18 +266,38 @@ def _evaluate_individual_baseline(
         and pos.sign.id == seventh_sid
     ]
 
-    # Check severe affliction on any planet occupying the 7th house (e.g. 7H Jupiter 30% Afflicted/Adhi Shatru)
+    # Track scored (planet_name, rule_id) factors to prevent double-counting
+    seen_factors: Set[Tuple[str, str]] = set()
+    sl_cond_delta = 0.0
+    for rule_id, val in sl_rule_deltas:
+        key = (seventh_lord.value, rule_id)
+        if key not in seen_factors:
+            seen_factors.add(key)
+            sl_cond_delta += val
+    seen_factors.add((seventh_lord.value, "bala_offset"))
+    seen_factors.add((seventh_lord.value, "bala"))
+
+    # Check severe affliction on any planet occupying the 7th house (deduplicated against 7th Lord)
     occ_penalty = 0.0
     for occ_name in seventh_occupants:
         occ_enum = PlanetEnum(occ_name)
         occ_bala = strength_report.profiles.get(occ_name)
         occ_kshetra = friendships.profiles[occ_name].dispositor_kshetra if (friendships and occ_name in friendships.profiles) else ""
-        if occ_bala and occ_bala.total_score < 40.0:
+        if (
+            occ_bala
+            and occ_bala.total_score < 40.0
+            and (occ_name, "afflicted_bala") not in seen_factors
+            and (occ_name, "bala") not in seen_factors
+        ):
             occ_penalty += 5.0
-        if "Adhi Shatru" in occ_kshetra:
+            seen_factors.add((occ_name, "afflicted_bala"))
+            seen_factors.add((occ_name, "bala"))
+        if "Adhi Shatru" in occ_kshetra and (occ_name, "dignity") not in seen_factors:
             occ_penalty += 3.0
-        elif occ_enum in _NATURAL_MALEFICS and occ_bala and occ_bala.total_score < 45.0:
+            seen_factors.add((occ_name, "dignity"))
+        elif occ_enum in _NATURAL_MALEFICS and occ_bala and occ_bala.total_score < 45.0 and (occ_name, "malefic_low_bala") not in seen_factors:
             occ_penalty += 3.0
+            seen_factors.add((occ_name, "malefic_low_bala"))
     occ_penalty = min(10.0, occ_penalty)
 
     # D9 Navamsha marriage baseline
@@ -286,8 +317,8 @@ def _evaluate_individual_baseline(
         degree_in_sign=venus_pos.sign.intra_sign_degree,
     )
     venus_bala = round(strength_report.profiles["Venus"].total_score, 1) if "Venus" in strength_report.profiles else 50.0
-    venus_rich_label, venus_conditions, venus_cond_delta = _enrich_planet_dignity(
-        PlanetEnum.VENUS, chart, venus_dig, friendships, func_report, strength_report, dainya_map
+    venus_rich_label, venus_conditions, venus_rule_deltas = _enrich_planet_dignity(
+        PlanetEnum.VENUS, chart, venus_dig, friendships, func_report, strength_report, dainya_map, parivartana_planets
     )
 
     jup_house = _house_offset(asc_sid, jupiter_pos.sign.id)
@@ -298,8 +329,8 @@ def _evaluate_individual_baseline(
         degree_in_sign=jupiter_pos.sign.intra_sign_degree,
     )
     jup_bala = round(strength_report.profiles["Jupiter"].total_score, 1) if "Jupiter" in strength_report.profiles else 50.0
-    jup_rich_label, jup_conditions, jup_cond_delta = _enrich_planet_dignity(
-        PlanetEnum.JUPITER, chart, jup_dig, friendships, func_report, strength_report, dainya_map
+    jup_rich_label, jup_conditions, jup_rule_deltas = _enrich_planet_dignity(
+        PlanetEnum.JUPITER, chart, jup_dig, friendships, func_report, strength_report, dainya_map, parivartana_planets
     )
 
     gender = (chart.input_data.gender or "other").lower()
@@ -310,37 +341,31 @@ def _evaluate_individual_baseline(
     else:
         primary_karaka = "Venus & Jupiter (Balanced)"
 
-    # Jaimini DK & UL (including direct natal UL occupation/Rashi Drishti + dual-lordship transparency)
+    # Jaimini DK & UL (including direct natal UL occupation/Rashi Drishti + K.N. Rao single-lordship transparency)
     dk_item = karakas_7.by_role["DK"]
     ul_item = arudhas.upapada_lagna
 
-    # Dual-lordship transparency note when 12th house is Scorpio (8) or Aquarius (11)
+    # K.N. Rao single-lordship transparency note when 12th house is Scorpio (8) or Aquarius (11)
     twelfth_sid = ((asc_sid - 1 + 11) % 12) + 1
     ul_resolution_note: Optional[str] = None
     if twelfth_sid in (8, 11):
         single_lord = PlanetEnum.MARS if twelfth_sid == 8 else PlanetEnum.SATURN
         co_lord = PlanetEnum.KETU if twelfth_sid == 8 else PlanetEnum.RAHU
-        sl_h = _house_offset(asc_sid, chart.planets[single_lord].sign.id)
-        dist_sl = (sl_h - 12) % 12 or 12
-        raw_alt_h = ((sl_h - 1 + dist_sl) % 12) + 1
-        final_alt_h = raw_alt_h
-        if raw_alt_h == 12:
-            final_alt_h = 9
-        elif raw_alt_h == 6:
-            final_alt_h = 3
-        alt_sid = ((asc_sid - 1 + final_alt_h - 1) % 12) + 1
-        chosen = ul_item.sign_lord
+        alt_sid_0, _, _ = JaiminiEngine.calculate_arudha_pada(
+            twelfth_sid - 1, chart.planets[co_lord].sign.id - 1
+        )
+        alt_sid = alt_sid_0 + 1
         s_12 = _sign_label(twelfth_sid, sign_mode)
         ul_s = _sign_label(ul_item.sign_id, sign_mode)
         alt_s = _sign_label(alt_sid, sign_mode)
-        if chosen == co_lord:
+        if alt_sid != ul_item.sign_id:
             ul_resolution_note = (
-                f"{s_12} 12th resolved via {co_lord.value} (Jaimini K.N. Rao dual-lordship standard) → UL {ul_s}; "
-                f"single-lord {single_lord.value} alternate yields {alt_s}."
+                f"{s_12} 12th resolved via {single_lord.value} (K.N. Rao single-lordship standard) → UL {ul_s} "
+                f"(Traditional/BPHS dual-lordship alternate via {co_lord.value} yields {alt_s})."
             )
         else:
             ul_resolution_note = (
-                f"{s_12} 12th resolved via primary lord {single_lord.value} (stronger than co-lord {co_lord.value}) → UL {ul_s}."
+                f"{s_12} 12th resolved via {single_lord.value} (K.N. Rao single-lordship standard) → UL {ul_s}."
             )
 
     # Audit UL itself (direct occupation + Rashi Drishti)
@@ -402,30 +427,18 @@ def _evaluate_individual_baseline(
     else:
         second_ul_status = f"Steady (unoccupied; lord {second_ul_lord.value} is {second_ul_lord_dig})"
 
-    # KP 7th Cusp Sub-Lord quick promise (Star-Lord rule)
-    cusp_7 = next((c for c in chart.placidus_houses if c.house_number == 7), None)
-    if cusp_7 is not None:
-        kp7 = KPEngine.resolve_kp_sub(cusp_7.cusp_longitude)
-        csl_7 = kp7.sub_lord
-        csl_7_star = KPEngine.resolve_kp_sub(chart.planets[csl_7].longitude).star_lord
-        sig_star = kp_matrix.planets_significations.get(csl_7_star, {})
-        primary_h = set(sig_star.get("A", []) + sig_star.get("B", []))
-        union_hits = len(primary_h.intersection({2, 7, 11}))
-        friction_hits = len(primary_h.intersection({1, 6, 8, 10, 12}))
-        if union_hits >= 2 and friction_hits <= 1:
-            kp_promise = "Strong Union Promise (2-7-11)"
-        elif union_hits >= 1:
-            kp_promise = "Supportive Union Promise"
-        elif primary_h and primary_h.issubset({1, 6, 8, 10, 12}):
-            kp_promise = f"Friction-Prone / Denial Emphasis ({sorted(primary_h)})"
-        elif friction_hits >= 2:
-            kp_promise = "Delayed / Effort-Requiring (1-6-8-10-12 emphasis)"
-        else:
-            kp_promise = "Neutral / Timing-Dependent"
+    # Single source of truth: reuse canonical KP 7th CSL promise evaluator from Layer 2 (kp_synastry)
+    prom = kp_promise_profile if kp_promise_profile is not None else _evaluate_kp_promise(partner_label, chart, kp_matrix)
+    csl_7 = PlanetEnum(prom.csl_7th)
+    csl_7_star = PlanetEnum(prom.csl_7th_star_lord)
+    if prom.promise_grade == "Strong Union":
+        kp_promise = "Strong Union Promise (2-7-11)"
+    elif prom.promise_grade == "Supportive":
+        kp_promise = "Supportive Union Promise"
+    elif prom.promise_grade == "Mixed / Delayed":
+        kp_promise = f"Delayed / Effort-Requiring ({prom.promise_score:.0f}%)"
     else:
-        csl_7 = seventh_lord
-        csl_7_star = seventh_lord
-        kp_promise = "Neutral"
+        kp_promise = f"Friction-Prone / Denial Emphasis ({prom.csl_7th_primary_houses})"
 
     # Compute standalone relational promise score (0-100) using full enriched conditions
     score = 56.0
@@ -445,9 +458,65 @@ def _evaluate_individual_baseline(
     elif d1_sl_in_d9_house in (6, 8, 12):
         score -= 4.5
 
-    karaka_bala = venus_bala if gender == "male" else (jup_bala if gender == "female" else (venus_bala + jup_bala) / 2.0)
-    karaka_delta = venus_cond_delta if gender == "male" else (jup_cond_delta if gender == "female" else (venus_cond_delta + jup_cond_delta) / 2.0)
-    score += (karaka_bala - 50.0) * 0.18 + max(-10.0, min(6.0, karaka_delta * 0.5))
+    # Deduplicated Karaka contribution (skips any (planet, rule_id) already scored via 7L or 7H occupant)
+    karaka_targets: List[Tuple[PlanetEnum, float, List[Tuple[str, float]], float]] = []
+    if gender == "male":
+        karaka_targets.append((PlanetEnum.VENUS, venus_bala, venus_rule_deltas, 1.0))
+    elif gender == "female":
+        karaka_targets.append((PlanetEnum.JUPITER, jup_bala, jup_rule_deltas, 1.0))
+    else:
+        karaka_targets.append((PlanetEnum.VENUS, venus_bala, venus_rule_deltas, 0.5))
+        karaka_targets.append((PlanetEnum.JUPITER, jup_bala, jup_rule_deltas, 0.5))
+
+    karaka_bala_adj = 0.0
+    karaka_delta_adj = 0.0
+    for k_enum, k_bala, k_rules, k_wt in karaka_targets:
+        raw_bala_adj = ((k_bala - 50.0) * 0.18) * k_wt
+        if (k_enum.value, "bala_offset") not in seen_factors:
+            seen_factors.add((k_enum.value, "bala_offset"))
+            if raw_bala_adj < 0.0 and (
+                (k_enum.value, "bala") in seen_factors
+                or (k_enum.value, "afflicted_bala") in seen_factors
+            ):
+                # Already penalized for low Shadbala as 7H occupant or 7L; avoid double-deducting
+                pass
+            else:
+                if raw_bala_adj < 0.0:
+                    seen_factors.add((k_enum.value, "bala"))
+                karaka_bala_adj += raw_bala_adj
+        for rule_id, val in k_rules:
+            key = (k_enum.value, rule_id)
+            if key not in seen_factors:
+                seen_factors.add(key)
+                karaka_delta_adj += (val * 0.5) * k_wt
+
+    score += karaka_bala_adj + max(-10.0, min(6.0, karaka_delta_adj))
+
+    # Protective structural buffers
+    buffer_notes: List[str] = []
+    d9_lagna_strong_benefics = [
+        p.value
+        for p in _NATURAL_BENEFICS
+        if d9_chart.planets[p].sign_id == d9_asc_sid
+        and (
+            d9_chart.planets[p].sign_id == EXALTATION_SIGNS.get(p)
+            or d9_chart.planets[p].sign_id in OWN_SIGNS.get(p, [])
+        )
+    ]
+    if d9_lagna_strong_benefics:
+        score += 5.5
+        buffer_notes.append(
+            f"D9 Lagna benefic buffer: strong {', '.join(d9_lagna_strong_benefics)} in D9 H1 aspects D9 H7 (+5.5)."
+        )
+
+    jup_protects_ul = (
+        _has_jupiter_protection(chart, ul_sid)
+        or ul_sid in rashi_map.get(jupiter_pos.sign.id, [])
+    )
+    if jup_protects_ul:
+        ul_self_penalty *= 0.5
+        score += 4.0
+        buffer_notes.append("Jupiter protects Upapada Lagna (UL) by occupation/aspect (+4.0, halves UL penalty).")
 
     score -= ul_self_penalty
     if "Strongly Supported" in second_ul_status:
@@ -473,6 +542,7 @@ def _evaluate_individual_baseline(
     ]
     if ul_resolution_note:
         notes.append(ul_resolution_note)
+    notes.extend(buffer_notes)
 
     return IndividualRelationalBaseline(
         partner_label=partner_label,
@@ -673,6 +743,8 @@ class PapaSamyaEngine:
         func_a: Optional[FunctionalReport] = None,
         func_b: Optional[FunctionalReport] = None,
         rashi_drishti: Optional[RashiDrishtiAspects] = None,
+        kp_promise_a: Optional[KPCuspPromiseProfile] = None,
+        kp_promise_b: Optional[KPCuspPromiseProfile] = None,
         label_a: str = "Partner A",
         label_b: str = "Partner B",
         sign_mode: str = "sanskrit",
@@ -688,6 +760,7 @@ class PapaSamyaEngine:
             friendships=friendships_a,
             func_report=func_a,
             rashi_drishti=rashi_drishti,
+            kp_promise_profile=kp_promise_a,
             sign_mode=sign_mode,
         )
         baseline_b = _evaluate_individual_baseline(
@@ -701,6 +774,7 @@ class PapaSamyaEngine:
             friendships=friendships_b,
             func_report=func_b,
             rashi_drishti=rashi_drishti,
+            kp_promise_profile=kp_promise_b,
             sign_mode=sign_mode,
         )
 
@@ -708,8 +782,10 @@ class PapaSamyaEngine:
         papa_b = _evaluate_partner_papa(label_b, chart_b, yogas_b)
 
         diff = round(abs(papa_a.effective_papa_total - papa_b.effective_papa_total), 2)
-        max_papa = max(papa_a.effective_papa_total, papa_b.effective_papa_total, 1.0)
-        ratio = round(min(papa_a.effective_papa_total, papa_b.effective_papa_total) / max_papa, 3)
+        raw_max_papa = max(papa_a.effective_papa_total, papa_b.effective_papa_total)
+        ratio = 1.0 if raw_max_papa == 0.0 else round(
+            min(papa_a.effective_papa_total, papa_b.effective_papa_total) / raw_max_papa, 3
+        )
 
         # Mutual Manglik check (strictly symmetric)
         both_active_kuja = (

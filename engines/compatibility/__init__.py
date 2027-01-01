@@ -140,6 +140,16 @@ class CompatibilityEngine:
             chart_a, chart_b, sign_mode=sign_mode, label_a=label_a, label_b=label_b
         )
 
+        # --- Layer 2 (Eye 3): KP Stellar & Cuspal Resonance (run before Layer 1 for single-source-of-truth KP promise) ---
+        kp_syn = KPSynastryEngine.evaluate(
+            chart_a=chart_a,
+            chart_b=chart_b,
+            kp_a=kp_a,
+            kp_b=kp_b,
+            label_a=label_a,
+            label_b=label_b,
+        )
+
         # --- Layer 1: Individual Baselines & Symmetric Papa Samya ---
         papa_samya = PapaSamyaEngine.evaluate(
             chart_a=chart_a,
@@ -161,6 +171,8 @@ class CompatibilityEngine:
             func_a=func_a,
             func_b=func_b,
             rashi_drishti=rashi_drishti,
+            kp_promise_a=kp_syn.promise_a,
+            kp_promise_b=kp_syn.promise_b,
             label_a=label_a,
             label_b=label_b,
             sign_mode=sign_mode,
@@ -191,16 +203,6 @@ class CompatibilityEngine:
             arudhas_b=arudhas_b,
             rashi_drishti=rashi_drishti,
             sign_mode=sign_mode,
-        )
-
-        # --- Layer 2 (Eye 3): KP Stellar & Cuspal Resonance ---
-        kp_syn = KPSynastryEngine.evaluate(
-            chart_a=chart_a,
-            chart_b=chart_b,
-            kp_a=kp_a,
-            kp_b=kp_b,
-            label_a=label_a,
-            label_b=label_b,
         )
 
         # --- Layer 3: 15-Year Temporal Dasha & Transit Synchronization ---

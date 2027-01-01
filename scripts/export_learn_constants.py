@@ -34,6 +34,13 @@ from engines.ashtakavarga import (
     KAKSHA_LORDS_SANSKRIT,
     TRIKONAS,
 )
+from engines.compatibility.ashtakoot import (
+    _NAKSHATRA_GANA,
+    _NAKSHATRA_NADI,
+    _NAKSHATRA_YONI,
+    _SIGN_VARNA,
+    _TARA_NAMES,
+)
 from engines.aspects import (
     NATURAL_BENEFICS,
     NATURAL_MALEFICS,
@@ -216,6 +223,7 @@ def build_learn_constants_payload() -> dict[str, Any]:
                 "lord": info["lord"].value,
                 "element": info["element"],
                 "modality": info["modality"],
+                "varna": _SIGN_VARNA[sign_id][0],
                 "start_deg": info["start_deg"],
                 "end_deg": info["end_deg"],
             }
@@ -259,6 +267,9 @@ def build_learn_constants_payload() -> dict[str, Any]:
                 "sanskrit_name": nak["sanskrit_name"],
                 "lord": nak["lord"].value,
                 "dasha_years": nak["dasha_years"],
+                "gana": _NAKSHATRA_GANA[nak_id],
+                "nadi": _NAKSHATRA_NADI[nak_id],
+                "yoni": _NAKSHATRA_YONI[nak_id],
                 "start_deg": round(nak["start_deg"], 6),
                 "end_deg": round(nak["end_deg"], 6),
                 "start_dms": _format_deg_min(nak["start_deg"]),
@@ -297,6 +308,10 @@ def build_learn_constants_payload() -> dict[str, Any]:
         "nakshatra_arc_deg": round(NAKSHATRA_ARC_DEG, 10),
         "pada_arc_deg": round(PADA_ARC_DEG, 10),
         "nakshatras": nakshatra_list,
+        "tara_cycle": [
+            {"index": i, "name": name, "is_auspicious": is_ausp}
+            for i, (name, is_ausp) in sorted(_TARA_NAMES.items())
+        ],
         "vimshottari": {
             "order": [
                 {"lord": lord.value, "years": years}

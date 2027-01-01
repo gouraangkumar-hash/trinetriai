@@ -300,7 +300,7 @@ class TestJaiminiEngine:
         assert aspects.sign_aspects_map[3] == [6, 9, 12]
 
     def test_chara_dasha_calculation_reference_chart(self, reference_chart) -> None:
-        """Validates K.N. Rao Chara Dasha Mahadasha progression, durations, and dual-lord resolutions."""
+        """Validates K.N. Rao Chara Dasha Mahadasha progression and durations under single-lordship."""
         result = JaiminiEngine.calculate_chara_dasha(reference_chart, cycles=2)
 
         # Lagna is Capricorn (10), 9th from Lagna is Virgo (6)
@@ -312,11 +312,11 @@ class TestJaiminiEngine:
         expected_order = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 12, 11]
         assert result.progression_signs == expected_order
 
-        # Verify Cycle 1 durations match canonical K.N. Rao rules
+        # Verify Cycle 1 durations match canonical K.N. Rao single-lordship rules
         expected_durations = {
             10: 11,  # Capricorn: Saturn in Aquarius (12 - 1 = 11)
             9: 11,   # Sagittarius: Jupiter in Scorpio (12 - 1 = 11)
-            8: 5,    # Scorpio: Mars in Scorpio -> use Ketu in Aries (6 - 1 = 5)
+            8: 12,   # Scorpio: Mars in Scorpio (own sign = 12 under K.N. Rao single-lordship)
             7: 12,   # Libra: Venus in Libra (own sign = 12)
             6: 12,   # Virgo: Mercury in Virgo (own sign = 12)
             5: 11,   # Leo: Sun in Virgo (12 - 1 = 11)
@@ -325,17 +325,26 @@ class TestJaiminiEngine:
             2: 5,    # Taurus: Venus in Libra (6 - 1 = 5)
             1: 7,    # Aries: Mars in Scorpio (8 - 1 = 7)
             12: 4,   # Pisces: Jupiter in Scorpio (5 - 1 = 4)
-            11: 4,   # Aquarius: Saturn in Aquarius -> use Rahu in Libra (5 - 1 = 4)
+            11: 12,  # Aquarius: Saturn in Aquarius (own sign = 12 under K.N. Rao single-lordship)
         }
 
         cycle_1_mds = result.mahadashas[:12]
         for md in cycle_1_mds:
             assert md.duration_years == expected_durations[md.sign_id]
             assert md.cycle == 1
+            if md.sign_id == 8:
+                assert md.sign_lord == "Mars"
+            elif md.sign_id == 11:
+                assert md.sign_lord == "Saturn"
+            for ad in md.antardashas:
+                if ad.sign_id == 8:
+                    assert ad.sign_lord == "Mars"
+                elif ad.sign_id == 11:
+                    assert ad.sign_lord == "Saturn"
 
-        # Total Cycle 1 years: 11+11+5+12+12+11+1+3+5+7+4+4 = 86 years
+        # Total Cycle 1 years: 11+11+12+12+12+11+1+3+5+7+4+12 = 101 years
         total_c1_years = sum(md.duration_years for md in cycle_1_mds)
-        assert total_c1_years == 86
+        assert total_c1_years == 101
 
         # Cycle 2 should also contain 12 signs
         assert len(result.mahadashas) == 24
@@ -393,11 +402,65 @@ class TestJaiminiEngine:
         assert len(active_mds) == 1
 
     def test_chara_dasha_dual_lord_vedic_graha_filtering(self, reference_chart) -> None:
-        """Verifies outer planets (Uranus, Neptune, Pluto) do not affect dual-lord conjunction resolution."""
+        """Verifies outer planets (Uranus, Neptune, Pluto) do not affect inactive _resolve_dual_lord helper."""
         # Scorpio: Mars in Scorpio (own sign), Ketu in Aries.
         lord, sign_id = JaiminiEngine._resolve_dual_lord(reference_chart, sign_id=8)
         assert lord == PlanetEnum.KETU
         assert sign_id == 1  # Aries
+
+    def test_resolve_dual_lord_sign_nature_rule(self, reference_chart) -> None:
+        """Verifies Sign Nature precedence (Dual > Fixed > Movable) in inactive _resolve_dual_lord helper."""
+        from core.constants import ZODIAC_SIGNS
+
+        def move(chart, planet: PlanetEnum, sid: int, deg: float):
+            p = chart.planets[planet]
+            si = ZODIAC_SIGNS[sid]
+            return p.model_copy(
+                update={
+                    "longitude": (sid - 1) * 30.0 + deg,
+                    "sign": p.sign.model_copy(
+                        update={
+                            "id": sid,
+                            "sanskrit_name": si["sanskrit_name"],
+                            "english_name": si["english_name"],
+                            "lord": si["lord"],
+                            "intra_sign_degree": deg,
+                        }
+                    ),
+                }
+            )
+
+        # Isolate all other Vedic grahas in Pisces (12) so Mars/Ketu and Saturn/Rahu have 0 conjuncts each
+        def isolate_others(chart, keep: tuple[PlanetEnum, PlanetEnum]):
+            pls = dict(chart.planets)
+            for p in JaiminiEngine.VEDIC_GRAHAS:
+                if p not in keep:
+                    pls[p] = move(chart, p, 12, 10.0)
+            return chart.model_copy(update={"planets": pls})
+
+        # Scorpio: Mars in Gemini (Dual, 5 deg) beats Ketu in Leo (Fixed, 5 deg -> traversed 25 deg)
+        c1 = isolate_others(reference_chart, (PlanetEnum.MARS, PlanetEnum.KETU))
+        c1 = c1.model_copy(update={"planets": {**c1.planets, PlanetEnum.MARS: move(c1, PlanetEnum.MARS, 3, 5.0), PlanetEnum.KETU: move(c1, PlanetEnum.KETU, 5, 5.0)}})
+        lord1, s1 = JaiminiEngine._resolve_dual_lord(c1, sign_id=8)
+        assert lord1 == PlanetEnum.MARS and s1 == 3
+
+        # Scorpio: Ketu in Leo (Fixed, 25 deg -> traversed 5 deg) beats Mars in Aries (Movable, 28 deg)
+        c2 = isolate_others(reference_chart, (PlanetEnum.MARS, PlanetEnum.KETU))
+        c2 = c2.model_copy(update={"planets": {**c2.planets, PlanetEnum.MARS: move(c2, PlanetEnum.MARS, 1, 28.0), PlanetEnum.KETU: move(c2, PlanetEnum.KETU, 5, 25.0)}})
+        lord2, s2 = JaiminiEngine._resolve_dual_lord(c2, sign_id=8)
+        assert lord2 == PlanetEnum.KETU and s2 == 5
+
+        # Aquarius: Saturn in Gemini (Dual, 2 deg) beats Rahu in Leo (Fixed, 2 deg -> traversed 28 deg)
+        c3 = isolate_others(reference_chart, (PlanetEnum.SATURN, PlanetEnum.RAHU))
+        c3 = c3.model_copy(update={"planets": {**c3.planets, PlanetEnum.SATURN: move(c3, PlanetEnum.SATURN, 3, 2.0), PlanetEnum.RAHU: move(c3, PlanetEnum.RAHU, 5, 2.0)}})
+        lord3, s3 = JaiminiEngine._resolve_dual_lord(c3, sign_id=11)
+        assert lord3 == PlanetEnum.SATURN and s3 == 3
+
+        # Aquarius: Rahu in Leo (Fixed, 28 deg -> traversed 2 deg) beats Saturn in Aries (Movable, 29 deg)
+        c4 = isolate_others(reference_chart, (PlanetEnum.SATURN, PlanetEnum.RAHU))
+        c4 = c4.model_copy(update={"planets": {**c4.planets, PlanetEnum.SATURN: move(c4, PlanetEnum.SATURN, 1, 29.0), PlanetEnum.RAHU: move(c4, PlanetEnum.RAHU, 5, 28.0)}})
+        lord4, s4 = JaiminiEngine._resolve_dual_lord(c4, sign_id=11)
+        assert lord4 == PlanetEnum.RAHU and s4 == 5
 
 
 # =========================================================================

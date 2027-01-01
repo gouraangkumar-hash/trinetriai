@@ -210,8 +210,10 @@ class CompatibilityDossierEngine:
                 f"Partner B `{sb.current_status}` (H{sb.current_house_from_moon} from Moon, {len(sb.upcoming_windows)} window(s))"
             )
         for ev in temporal.events:
+            ev_title = ev.canonical_title or ev.title
+            ev_detail = ev.canonical_detail or ev.detail
             lines.append(
-                f"  - `[{ev.start_date} → {ev.end_date}]` **{ev.event_type}** ({ev.severity_or_strength}): {_scrub_pii(ev.title)} — {_scrub_pii(ev.detail)}"
+                f"  - `[{ev.start_date} → {ev.end_date}]` **{ev.event_type}** ({ev.severity_or_strength}): {ev_title} — {ev_detail}"
             )
 
         lines.extend([
@@ -332,7 +334,11 @@ class CompatibilityDossierEngine:
                     else None
                 ),
                 "events": [
-                    {**e.model_dump(), "title": _scrub_pii(e.title), "detail": _scrub_pii(e.detail)}
+                    {
+                        **e.model_dump(exclude={"canonical_title", "canonical_detail"}),
+                        "title": e.canonical_title or e.title,
+                        "detail": e.canonical_detail or e.detail,
+                    }
                     for e in temporal.events
                 ],
             },

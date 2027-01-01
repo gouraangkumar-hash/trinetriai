@@ -1236,8 +1236,9 @@ def test_zero_pii_and_three_tier_vimshottari_timeline():
     assert "Julian Day" not in md_dossier
 
     from datetime import date
-    current_year = date.today().year
-    expected_age = current_year - 1995
+    today = date.today()
+    current_year = today.year
+    expected_age = today.year - 1995 - ((today.month, today.day) < (10, 15))
     assert f"**Native Age**: ~{expected_age} years (Operating Cycle: {current_year})" in md_dossier
 
     baseline = st_payload["baseline"]

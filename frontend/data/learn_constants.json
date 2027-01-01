@@ -2566,8 +2566,10 @@
       "dasha_years": 7,
       "end_deg": 13.333333,
       "end_dms": "13°20'",
+      "gana": "Deva",
       "id": 1,
       "lord": "Ketu",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -2640,14 +2642,17 @@
       ],
       "sanskrit_name": "Ashwini",
       "start_deg": 0.0,
-      "start_dms": "0°00'"
+      "start_dms": "0°00'",
+      "yoni": "Ashwa"
     },
     {
       "dasha_years": 20,
       "end_deg": 26.666667,
       "end_dms": "26°40'",
+      "gana": "Manushya",
       "id": 2,
       "lord": "Venus",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -2720,14 +2725,17 @@
       ],
       "sanskrit_name": "Bharani",
       "start_deg": 13.333333,
-      "start_dms": "13°20'"
+      "start_dms": "13°20'",
+      "yoni": "Gaja"
     },
     {
       "dasha_years": 6,
       "end_deg": 40.0,
       "end_dms": "40°00'",
+      "gana": "Rakshasa",
       "id": 3,
       "lord": "Sun",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -2800,14 +2808,17 @@
       ],
       "sanskrit_name": "Krittika",
       "start_deg": 26.666667,
-      "start_dms": "26°40'"
+      "start_dms": "26°40'",
+      "yoni": "Mesha"
     },
     {
       "dasha_years": 10,
       "end_deg": 53.333333,
       "end_dms": "53°20'",
+      "gana": "Manushya",
       "id": 4,
       "lord": "Moon",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -2880,14 +2891,17 @@
       ],
       "sanskrit_name": "Rohini",
       "start_deg": 40.0,
-      "start_dms": "40°00'"
+      "start_dms": "40°00'",
+      "yoni": "Sarpa"
     },
     {
       "dasha_years": 7,
       "end_deg": 66.666667,
       "end_dms": "66°40'",
+      "gana": "Deva",
       "id": 5,
       "lord": "Mars",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -2960,14 +2974,17 @@
       ],
       "sanskrit_name": "Mrigashira",
       "start_deg": 53.333333,
-      "start_dms": "53°20'"
+      "start_dms": "53°20'",
+      "yoni": "Sarpa"
     },
     {
       "dasha_years": 18,
       "end_deg": 80.0,
       "end_dms": "80°00'",
+      "gana": "Manushya",
       "id": 6,
       "lord": "Rahu",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -3040,14 +3057,17 @@
       ],
       "sanskrit_name": "Ardra",
       "start_deg": 66.666667,
-      "start_dms": "66°40'"
+      "start_dms": "66°40'",
+      "yoni": "Shwana"
     },
     {
       "dasha_years": 16,
       "end_deg": 93.333333,
       "end_dms": "93°20'",
+      "gana": "Deva",
       "id": 7,
       "lord": "Jupiter",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -3120,14 +3140,17 @@
       ],
       "sanskrit_name": "Punarvasu",
       "start_deg": 80.0,
-      "start_dms": "80°00'"
+      "start_dms": "80°00'",
+      "yoni": "Marjara"
     },
     {
       "dasha_years": 19,
       "end_deg": 106.666667,
       "end_dms": "106°40'",
+      "gana": "Deva",
       "id": 8,
       "lord": "Saturn",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -3200,14 +3223,17 @@
       ],
       "sanskrit_name": "Pushya",
       "start_deg": 93.333333,
-      "start_dms": "93°20'"
+      "start_dms": "93°20'",
+      "yoni": "Mesha"
     },
     {
       "dasha_years": 17,
       "end_deg": 120.0,
       "end_dms": "120°00'",
+      "gana": "Rakshasa",
       "id": 9,
       "lord": "Mercury",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -3280,14 +3306,17 @@
       ],
       "sanskrit_name": "Ashlesha",
       "start_deg": 106.666667,
-      "start_dms": "106°40'"
+      "start_dms": "106°40'",
+      "yoni": "Marjara"
     },
     {
       "dasha_years": 7,
       "end_deg": 133.333333,
       "end_dms": "133°20'",
+      "gana": "Rakshasa",
       "id": 10,
       "lord": "Ketu",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -3360,14 +3389,17 @@
       ],
       "sanskrit_name": "Magha",
       "start_deg": 120.0,
-      "start_dms": "120°00'"
+      "start_dms": "120°00'",
+      "yoni": "Mushaka"
     },
     {
       "dasha_years": 20,
       "end_deg": 146.666667,
       "end_dms": "146°40'",
+      "gana": "Manushya",
       "id": 11,
       "lord": "Venus",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -3440,14 +3472,17 @@
       ],
       "sanskrit_name": "Purva Phalguni",
       "start_deg": 133.333333,
-      "start_dms": "133°20'"
+      "start_dms": "133°20'",
+      "yoni": "Mushaka"
     },
     {
       "dasha_years": 6,
       "end_deg": 160.0,
       "end_dms": "160°00'",
+      "gana": "Manushya",
       "id": 12,
       "lord": "Sun",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -3520,14 +3555,17 @@
       ],
       "sanskrit_name": "Uttara Phalguni",
       "start_deg": 146.666667,
-      "start_dms": "146°40'"
+      "start_dms": "146°40'",
+      "yoni": "Gau"
     },
     {
       "dasha_years": 10,
       "end_deg": 173.333333,
       "end_dms": "173°20'",
+      "gana": "Deva",
       "id": 13,
       "lord": "Moon",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -3600,14 +3638,17 @@
       ],
       "sanskrit_name": "Hasta",
       "start_deg": 160.0,
-      "start_dms": "160°00'"
+      "start_dms": "160°00'",
+      "yoni": "Mahisha"
     },
     {
       "dasha_years": 7,
       "end_deg": 186.666667,
       "end_dms": "186°40'",
+      "gana": "Rakshasa",
       "id": 14,
       "lord": "Mars",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -3680,14 +3721,17 @@
       ],
       "sanskrit_name": "Chitra",
       "start_deg": 173.333333,
-      "start_dms": "173°20'"
+      "start_dms": "173°20'",
+      "yoni": "Vyaghra"
     },
     {
       "dasha_years": 18,
       "end_deg": 200.0,
       "end_dms": "200°00'",
+      "gana": "Deva",
       "id": 15,
       "lord": "Rahu",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -3760,14 +3804,17 @@
       ],
       "sanskrit_name": "Swati",
       "start_deg": 186.666667,
-      "start_dms": "186°40'"
+      "start_dms": "186°40'",
+      "yoni": "Mahisha"
     },
     {
       "dasha_years": 16,
       "end_deg": 213.333333,
       "end_dms": "213°20'",
+      "gana": "Rakshasa",
       "id": 16,
       "lord": "Jupiter",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -3840,14 +3887,17 @@
       ],
       "sanskrit_name": "Vishakha",
       "start_deg": 200.0,
-      "start_dms": "200°00'"
+      "start_dms": "200°00'",
+      "yoni": "Vyaghra"
     },
     {
       "dasha_years": 19,
       "end_deg": 226.666667,
       "end_dms": "226°40'",
+      "gana": "Deva",
       "id": 17,
       "lord": "Saturn",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -3920,14 +3970,17 @@
       ],
       "sanskrit_name": "Anuradha",
       "start_deg": 213.333333,
-      "start_dms": "213°20'"
+      "start_dms": "213°20'",
+      "yoni": "Mriga"
     },
     {
       "dasha_years": 17,
       "end_deg": 240.0,
       "end_dms": "240°00'",
+      "gana": "Rakshasa",
       "id": 18,
       "lord": "Mercury",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -4000,14 +4053,17 @@
       ],
       "sanskrit_name": "Jyeshtha",
       "start_deg": 226.666667,
-      "start_dms": "226°40'"
+      "start_dms": "226°40'",
+      "yoni": "Mriga"
     },
     {
       "dasha_years": 7,
       "end_deg": 253.333333,
       "end_dms": "253°20'",
+      "gana": "Rakshasa",
       "id": 19,
       "lord": "Ketu",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -4080,14 +4136,17 @@
       ],
       "sanskrit_name": "Mula",
       "start_deg": 240.0,
-      "start_dms": "240°00'"
+      "start_dms": "240°00'",
+      "yoni": "Shwana"
     },
     {
       "dasha_years": 20,
       "end_deg": 266.666667,
       "end_dms": "266°40'",
+      "gana": "Manushya",
       "id": 20,
       "lord": "Venus",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -4160,14 +4219,17 @@
       ],
       "sanskrit_name": "Purva Ashadha",
       "start_deg": 253.333333,
-      "start_dms": "253°20'"
+      "start_dms": "253°20'",
+      "yoni": "Vanara"
     },
     {
       "dasha_years": 6,
       "end_deg": 280.0,
       "end_dms": "280°00'",
+      "gana": "Manushya",
       "id": 21,
       "lord": "Sun",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -4240,14 +4302,17 @@
       ],
       "sanskrit_name": "Uttara Ashadha",
       "start_deg": 266.666667,
-      "start_dms": "266°40'"
+      "start_dms": "266°40'",
+      "yoni": "Nakula"
     },
     {
       "dasha_years": 10,
       "end_deg": 293.333333,
       "end_dms": "293°20'",
+      "gana": "Deva",
       "id": 22,
       "lord": "Moon",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -4320,14 +4385,17 @@
       ],
       "sanskrit_name": "Shravana",
       "start_deg": 280.0,
-      "start_dms": "280°00'"
+      "start_dms": "280°00'",
+      "yoni": "Vanara"
     },
     {
       "dasha_years": 7,
       "end_deg": 306.666667,
       "end_dms": "306°40'",
+      "gana": "Rakshasa",
       "id": 23,
       "lord": "Mars",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -4400,14 +4468,17 @@
       ],
       "sanskrit_name": "Dhanishta",
       "start_deg": 293.333333,
-      "start_dms": "293°20'"
+      "start_dms": "293°20'",
+      "yoni": "Simha"
     },
     {
       "dasha_years": 18,
       "end_deg": 320.0,
       "end_dms": "320°00'",
+      "gana": "Rakshasa",
       "id": 24,
       "lord": "Rahu",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -4480,14 +4551,17 @@
       ],
       "sanskrit_name": "Shatabhisha",
       "start_deg": 306.666667,
-      "start_dms": "306°40'"
+      "start_dms": "306°40'",
+      "yoni": "Ashwa"
     },
     {
       "dasha_years": 16,
       "end_deg": 333.333333,
       "end_dms": "333°20'",
+      "gana": "Manushya",
       "id": 25,
       "lord": "Jupiter",
+      "nadi": "Adi (Vata)",
       "padas": [
         {
           "d9_sign_english": "Aries",
@@ -4560,14 +4634,17 @@
       ],
       "sanskrit_name": "Purva Bhadrapada",
       "start_deg": 320.0,
-      "start_dms": "320°00'"
+      "start_dms": "320°00'",
+      "yoni": "Simha"
     },
     {
       "dasha_years": 19,
       "end_deg": 346.666667,
       "end_dms": "346°40'",
+      "gana": "Manushya",
       "id": 26,
       "lord": "Saturn",
+      "nadi": "Madhya (Pitta)",
       "padas": [
         {
           "d9_sign_english": "Leo",
@@ -4640,14 +4717,17 @@
       ],
       "sanskrit_name": "Uttara Bhadrapada",
       "start_deg": 333.333333,
-      "start_dms": "333°20'"
+      "start_dms": "333°20'",
+      "yoni": "Gau"
     },
     {
       "dasha_years": 17,
       "end_deg": 360.0,
       "end_dms": "360°00'",
+      "gana": "Deva",
       "id": 27,
       "lord": "Mercury",
+      "nadi": "Antya (Kapha)",
       "padas": [
         {
           "d9_sign_english": "Sagittarius",
@@ -4720,7 +4800,8 @@
       ],
       "sanskrit_name": "Revati",
       "start_deg": 346.666667,
-      "start_dms": "346°40'"
+      "start_dms": "346°40'",
+      "yoni": "Gaja"
     }
   ],
   "natural_benefics": [
@@ -4749,6 +4830,53 @@
     "Venus": "♀"
   },
   "schema_version": "1.1.0",
+  "tara_cycle": [
+    {
+      "index": 1,
+      "is_auspicious": true,
+      "name": "Janma"
+    },
+    {
+      "index": 2,
+      "is_auspicious": true,
+      "name": "Sampat"
+    },
+    {
+      "index": 3,
+      "is_auspicious": false,
+      "name": "Vipat"
+    },
+    {
+      "index": 4,
+      "is_auspicious": true,
+      "name": "Kshema"
+    },
+    {
+      "index": 5,
+      "is_auspicious": false,
+      "name": "Pratyak"
+    },
+    {
+      "index": 6,
+      "is_auspicious": true,
+      "name": "Sadhana"
+    },
+    {
+      "index": 7,
+      "is_auspicious": false,
+      "name": "Naidhana"
+    },
+    {
+      "index": 8,
+      "is_auspicious": true,
+      "name": "Mitra"
+    },
+    {
+      "index": 9,
+      "is_auspicious": true,
+      "name": "Ati-Mitra"
+    }
+  ],
   "vimshottari": {
     "days_per_solar_year": 365.2425,
     "order": [
@@ -4800,7 +4928,8 @@
       "lord": "Mars",
       "modality": "Movable",
       "sanskrit_name": "Mesha",
-      "start_deg": 0.0
+      "start_deg": 0.0,
+      "varna": "Kshatriya"
     },
     {
       "element": "Earth",
@@ -4810,7 +4939,8 @@
       "lord": "Venus",
       "modality": "Fixed",
       "sanskrit_name": "Vrishabha",
-      "start_deg": 30.0
+      "start_deg": 30.0,
+      "varna": "Vaishya"
     },
     {
       "element": "Air",
@@ -4820,7 +4950,8 @@
       "lord": "Mercury",
       "modality": "Dual",
       "sanskrit_name": "Mithuna",
-      "start_deg": 60.0
+      "start_deg": 60.0,
+      "varna": "Shudra"
     },
     {
       "element": "Water",
@@ -4830,7 +4961,8 @@
       "lord": "Moon",
       "modality": "Movable",
       "sanskrit_name": "Karka",
-      "start_deg": 90.0
+      "start_deg": 90.0,
+      "varna": "Brahmin"
     },
     {
       "element": "Fire",
@@ -4840,7 +4972,8 @@
       "lord": "Sun",
       "modality": "Fixed",
       "sanskrit_name": "Simha",
-      "start_deg": 120.0
+      "start_deg": 120.0,
+      "varna": "Kshatriya"
     },
     {
       "element": "Earth",
@@ -4850,7 +4983,8 @@
       "lord": "Mercury",
       "modality": "Dual",
       "sanskrit_name": "Kanya",
-      "start_deg": 150.0
+      "start_deg": 150.0,
+      "varna": "Vaishya"
     },
     {
       "element": "Air",
@@ -4860,7 +4994,8 @@
       "lord": "Venus",
       "modality": "Movable",
       "sanskrit_name": "Tula",
-      "start_deg": 180.0
+      "start_deg": 180.0,
+      "varna": "Shudra"
     },
     {
       "element": "Water",
@@ -4870,7 +5005,8 @@
       "lord": "Mars",
       "modality": "Fixed",
       "sanskrit_name": "Vrishchika",
-      "start_deg": 210.0
+      "start_deg": 210.0,
+      "varna": "Brahmin"
     },
     {
       "element": "Fire",
@@ -4880,7 +5016,8 @@
       "lord": "Jupiter",
       "modality": "Dual",
       "sanskrit_name": "Dhanu",
-      "start_deg": 240.0
+      "start_deg": 240.0,
+      "varna": "Kshatriya"
     },
     {
       "element": "Earth",
@@ -4890,7 +5027,8 @@
       "lord": "Saturn",
       "modality": "Movable",
       "sanskrit_name": "Makara",
-      "start_deg": 270.0
+      "start_deg": 270.0,
+      "varna": "Vaishya"
     },
     {
       "element": "Air",
@@ -4900,7 +5038,8 @@
       "lord": "Saturn",
       "modality": "Fixed",
       "sanskrit_name": "Kumbha",
-      "start_deg": 300.0
+      "start_deg": 300.0,
+      "varna": "Shudra"
     },
     {
       "element": "Water",
@@ -4910,7 +5049,8 @@
       "lord": "Jupiter",
       "modality": "Dual",
       "sanskrit_name": "Meena",
-      "start_deg": 330.0
+      "start_deg": 330.0,
+      "varna": "Brahmin"
     }
   ]
 }

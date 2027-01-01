@@ -1501,6 +1501,136 @@
   }
 }
 
+/* Phase 2 Interactive Labs (#3 Rashi Wheel, #4 Rosetta Stone, #5 Nakshatra Explorer) */
+.rosetta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.rosetta-pane-title {
+  font-family: var(--learn-font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--learn-accent-strong);
+  margin: 0;
+}
+
+.house-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.house-pill-btn {
+  border: 1px solid var(--learn-border-strong);
+  background: var(--learn-bg);
+  color: var(--learn-text);
+  font-family: var(--learn-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.38rem 0.25rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.house-pill-btn.is-active {
+  background: var(--learn-accent-soft);
+  color: var(--learn-accent-text);
+  border-color: var(--learn-accent);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.compare-card {
+  background: var(--learn-bg);
+  border: 1px solid var(--learn-border);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.compare-card h4 {
+  font-family: var(--learn-font-serif);
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+  color: var(--learn-accent-strong);
+}
+
+.tara-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 9999px;
+  font-family: var(--learn-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.tara-badge.is-good {
+  background: var(--role-benefic-bg);
+  color: var(--role-benefic-fg);
+  border-color: var(--role-benefic-border);
+}
+
+.tara-badge.is-caution {
+  background: var(--role-malefic-bg);
+  color: var(--role-malefic-fg);
+  border-color: var(--role-malefic-border);
+}
+
+.tara-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.38rem;
+  margin-block-start: 0.65rem;
+}
+
+.tara-mini-item {
+  border: 1px solid var(--learn-border);
+  border-radius: 8px;
+  padding: 0.36rem 0.5rem;
+  background: var(--learn-bg);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.tara-mini-item.is-active {
+  border-color: var(--learn-accent);
+  background: var(--learn-accent-soft);
+  color: var(--learn-accent-text);
+  font-weight: 700;
+}
+
+.rashi-wheel-slice {
+  cursor: pointer;
+}
+
+.lab-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  margin-block-end: 0.75rem;
+}
+
+.lab-select-row label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--learn-text);
+}
+
 /* Responsive Collapse */
 @media (max-width: 1180px) {
   .learn-shell {
@@ -1536,6 +1666,13 @@
   }
   .lab-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .rosetta-grid,
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .house-pill-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .learn-atlas-shell {
     padding: 1.2rem 1rem 3rem;

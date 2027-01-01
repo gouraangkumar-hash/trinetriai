@@ -488,6 +488,8 @@ class TemporalEventItem(BaseModel):
     title: str
     detail: str
     guidance: str
+    canonical_title: Optional[str] = None
+    canonical_detail: Optional[str] = None
 
 
 class SaturnPhaseWindow(BaseModel):

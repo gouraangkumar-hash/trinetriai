@@ -249,6 +249,7 @@ def _build_ribbon_segments(
     kp_matrix: KP4FoldSignificatorsMatrix,
     window_start: datetime,
     window_end: datetime,
+    sign_mode: str = "sanskrit",
 ) -> Tuple[List[DashaRibbonSegment], List[int], List[bool]]:
     """Builds compact visual ribbon segments & monthly tone/sade-sati arrays."""
     total_days = max((window_end - window_start).days, 1)
@@ -261,6 +262,7 @@ def _build_ribbon_segments(
     for dt, trans in checkpoints:
         md, ad = _find_vimshottari_at(dashas, dt)
         c_sid, c_name = _find_chara_md_at(chara, dt)
+        c_label = _sign_label_t(c_sid, sign_mode) if c_sid else c_name
         md_tone = _evaluate_planet_tone(md, func_report, kp_matrix)
         ad_tone = _evaluate_planet_tone(ad, func_report, kp_matrix)
         sade = _is_sade_sati_or_ashtama(moon_sid, trans["Saturn"])
@@ -291,7 +293,7 @@ def _build_ribbon_segments(
                 "start_dt": dt,
                 "end_dt": dt + timedelta(days=30),
                 "tone": tone_label,
-                "chara_md": c_name,
+                "chara_md": c_label,
                 "sade": sade,
             })
 
@@ -518,17 +520,19 @@ class TemporalSyncEngine:
         )
 
         ribbon_a, tones_a, sade_a = _build_ribbon_segments(
-            checkpoints, dashas_a, chara_a, chart_a, func_a, kp_a, window_start, window_end
+            checkpoints, dashas_a, chara_a, chart_a, func_a, kp_a, window_start, window_end, sign_mode=sign_mode
         )
         ribbon_b, tones_b, sade_b = _build_ribbon_segments(
-            checkpoints, dashas_b, chara_b, chart_b, func_b, kp_b, window_start, window_end
+            checkpoints, dashas_b, chara_b, chart_b, func_b, kp_b, window_start, window_end, sign_mode=sign_mode
         )
 
         # Current active periods snapshot
         cur_md_a, cur_ad_a = _find_vimshottari_at(dashas_a, window_start)
         cur_md_b, cur_ad_b = _find_vimshottari_at(dashas_b, window_start)
-        _, cur_chara_a = _find_chara_md_at(chara_a, window_start)
-        _, cur_chara_b = _find_chara_md_at(chara_b, window_start)
+        cur_c_sid_a, cur_chara_a_raw = _find_chara_md_at(chara_a, window_start)
+        cur_c_sid_b, cur_chara_b_raw = _find_chara_md_at(chara_b, window_start)
+        cur_chara_a = _sign_label_t(cur_c_sid_a, sign_mode) if cur_c_sid_a else cur_chara_a_raw
+        cur_chara_b = _sign_label_t(cur_c_sid_b, sign_mode) if cur_c_sid_b else cur_chara_b_raw
 
         current_dasha_a = f"{cur_md_a.value if cur_md_a else '-'} → {cur_ad_a.value if cur_ad_a else '-'}"
         current_dasha_b = f"{cur_md_b.value if cur_md_b else '-'} → {cur_ad_b.value if cur_ad_b else '-'}"
@@ -538,6 +542,15 @@ class TemporalSyncEngine:
         # ------------------------------------------------------------------
         # 1. Dasha-Sandhi Alerts (Joint <=365d + Individual ±180d buffer)
         # ------------------------------------------------------------------
+        _VIMSHOTTARI_CYCLE: Tuple[str, ...] = (
+            "Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"
+        )
+
+        def _next_vimshottari_lord(lord_name: str) -> str:
+            if lord_name in _VIMSHOTTARI_CYCLE:
+                return _VIMSHOTTARI_CYCLE[(_VIMSHOTTARI_CYCLE.index(lord_name) + 1) % 9]
+            return "-"
+
         def _collect_md_switches(
             dashas: VimshottariDashaTree,
             chara: CharaDashaResult,
@@ -548,7 +561,11 @@ class TemporalSyncEngine:
             out: List[Dict] = []
             for idx_m, md in enumerate(dashas.mahadashas):
                 if lo <= md.end_date <= hi:
-                    next_lord = dashas.mahadashas[idx_m + 1].lord.value if idx_m + 1 < len(dashas.mahadashas) else "-"
+                    next_lord = (
+                        dashas.mahadashas[idx_m + 1].lord.value
+                        if idx_m + 1 < len(dashas.mahadashas)
+                        else _next_vimshottari_lord(md.lord.value)
+                    )
                     near_chara = any(abs((ce - md.end_date).days) <= 180 for ce in chara_ends)
                     out.append({
                         "dt": md.end_date,
@@ -567,38 +584,50 @@ class TemporalSyncEngine:
         switches_b = _collect_md_switches(dashas_b, chara_b)
         sandhi_penalty = 0.0
 
-        # First pair overlapping joint MD transitions within 365 days
-        for sa in switches_a:
-            for sb in switches_b:
-                if sa["paired"] or sb["paired"]:
-                    continue
+        # Optimally & order-invariantly pair overlapping joint MD transitions within 365 days
+        cand_pairs: List[Tuple[int, datetime, datetime, int, int]] = []
+        for ia, sa in enumerate(switches_a):
+            for ib, sb in enumerate(switches_b):
                 gap_days = abs((sa["dt"] - sb["dt"]).days)
                 if gap_days <= 365:
-                    sa["paired"] = True
-                    sb["paired"] = True
-                    s_start = max(window_start, min(sa["dt"], sb["dt"]) - timedelta(days=180))
-                    s_end = min(window_end, max(sa["dt"], sb["dt"]) + timedelta(days=180))
-                    if s_start <= s_end:
-                        events.append(TemporalEventItem(
-                            event_type="Dasha-Sandhi Alert",
-                            start_date=s_start.strftime("%Y-%m-%d"),
-                            end_date=s_end.strftime("%Y-%m-%d"),
-                            severity_or_strength="High",
-                            title="Joint Synchronized Mahadasha Sandhi",
-                            detail=(
-                                f"Both partners cross major Mahadasha transitions within {gap_days} days "
-                                f"({sa['old_lord']}→{sa['new_lord']} & {sb['old_lord']}→{sb['new_lord']}) — "
-                                "a pivotal joint life-chapter reset."
-                            ),
-                            guidance=(
-                                "Avoid impulsive permanent decisions during ±180-day transition bands; "
-                                "treat this as a deliberate re-alignment chapter together."
-                            ),
-                        ))
-                        sandhi_penalty += 6.0
+                    cand_pairs.append((gap_days, min(sa["dt"], sb["dt"]), max(sa["dt"], sb["dt"]), ia, ib))
+        cand_pairs.sort(key=lambda item: (item[0], item[1], item[2]))
 
-        # Emit remaining solo partner MD Sandhi transitions (±180-day buffer)
-        for p_lbl, sw_list in ((label_a, switches_a), (label_b, switches_b)):
+        for gap_days, _, _, ia, ib in cand_pairs:
+            sa = switches_a[ia]
+            sb = switches_b[ib]
+            if sa["paired"] or sb["paired"]:
+                continue
+            sa["paired"] = True
+            sb["paired"] = True
+            s_start = max(window_start, min(sa["dt"], sb["dt"]) - timedelta(days=180))
+            s_end = min(window_end, max(sa["dt"], sb["dt"]) + timedelta(days=180))
+            if s_start <= s_end:
+                t_a = f"{sa['old_lord']}→{sa['new_lord']}"
+                t_b = f"{sb['old_lord']}→{sb['new_lord']}"
+                pair_lbl = " & ".join(sorted([t_a, t_b]))
+                j_detail = (
+                    f"Both partners cross major Mahadasha transitions within {gap_days} days "
+                    f"({pair_lbl}) — a pivotal joint life-chapter reset."
+                )
+                events.append(TemporalEventItem(
+                    event_type="Dasha-Sandhi Alert",
+                    start_date=s_start.strftime("%Y-%m-%d"),
+                    end_date=s_end.strftime("%Y-%m-%d"),
+                    severity_or_strength="High",
+                    title="Joint Synchronized Mahadasha Sandhi",
+                    detail=j_detail,
+                    canonical_title="Joint Synchronized Mahadasha Sandhi",
+                    canonical_detail=j_detail,
+                    guidance=(
+                        "Avoid impulsive permanent decisions during ±180-day transition bands; "
+                        "treat this as a deliberate re-alignment chapter together."
+                    ),
+                ))
+                sandhi_penalty += 6.0
+
+        # Emit remaining solo partner MD Sandhi transitions (±180-day buffer) with Zero-PII canonical labels
+        for p_lbl, p_canon, sw_list in ((label_a, "Partner A", switches_a), (label_b, "Partner B", switches_b)):
             for sw in sw_list:
                 if sw["paired"]:
                     continue
@@ -617,6 +646,11 @@ class TemporalSyncEngine:
                     title=f"{p_lbl} Mahadasha Sandhi ({sw['old_lord']} → {sw['new_lord']})",
                     detail=(
                         f"{p_lbl} crosses a major {sw['old_lord']}→{sw['new_lord']} Mahadasha boundary "
+                        f"around {sw['dt'].strftime('%Y-%m-%d')}{chara_note} (±180-day adjustment zone)."
+                    ),
+                    canonical_title=f"{p_canon} Mahadasha Sandhi ({sw['old_lord']} → {sw['new_lord']})",
+                    canonical_detail=(
+                        f"{p_canon} crosses a major {sw['old_lord']}→{sw['new_lord']} Mahadasha boundary "
                         f"around {sw['dt'].strftime('%Y-%m-%d')}{chara_note} (±180-day adjustment zone)."
                     ),
                     guidance=(

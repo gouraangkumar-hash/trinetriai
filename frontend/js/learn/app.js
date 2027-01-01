@@ -228,6 +228,27 @@ function renderEngineTable(tableKind) {
         </table>
       </div>`;
   }
+  if (tableKind === "rashis_overview") {
+    return `
+      <div tabindex="0" role="region" aria-label="12 Rashis canonical summary" class="learn-table-wrap">
+        <table class="learn-table is-stackable">
+          <caption>Live Engine Data: 12 Sidereal Rashis — Lord, Element, Modality, Varna &amp; Span</caption>
+          <thead><tr><th>#</th><th>Rashi</th><th>Lord</th><th>Element</th><th>Modality</th><th>Varna</th><th>Arc Span</th></tr></thead>
+          <tbody>
+            ${constants.zodiac_signs.map((s) => `
+              <tr>
+                <th scope="row" class="mono-cell">${s.id}</th>
+                <td data-label="Rashi"><strong>${esc(signMode === "english" ? s.english_name : s.sanskrit_name)}</strong> (${esc(signMode === "english" ? s.sanskrit_name : s.english_name)})</td>
+                <td data-label="Lord">${esc(formatPlanetDual(s.lord))}</td>
+                <td data-label="Element">${esc(s.element)}</td>
+                <td data-label="Modality">${esc(s.modality)}</td>
+                <td data-label="Varna">${esc(s.varna || "—")}</td>
+                <td data-label="Arc Span" class="mono-cell">${s.start_deg}°–${s.end_deg}°</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  }
   return "";
 }
 
@@ -512,7 +533,7 @@ async function openLesson(lessonId, { scrollTop = true } = {}) {
 
   document.getElementById("lesson-module-badge").textContent = `Module ${meta.moduleNumber} • ${meta.moduleShortTitle}`;
   document.getElementById("lesson-read-time").textContent = `~${meta.readMinutes} min`;
-  document.getElementById("lesson-phase-pill").textContent = meta.isAvailable ? "Phase 1 Live" : `Scheduled • Phase ${meta.phase}`;
+  document.getElementById("lesson-phase-pill").textContent = meta.isAvailable ? `Phase ${meta.phase} Live` : `Scheduled • Phase ${meta.phase}`;
   document.getElementById("lesson-title").textContent = meta.title;
   document.getElementById("mobile-lesson-indicator").textContent = `M${meta.moduleNumber} • ${meta.title}`;
 

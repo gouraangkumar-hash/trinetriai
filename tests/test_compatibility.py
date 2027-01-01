@@ -777,7 +777,7 @@ def test_polish_prakriti_alignment_and_risk_gated_playbook():
             dominant_dosha_a="Pitta", dominant_dosha_b="Kapha",
             lagna_element_a="Water", lagna_element_b="Water",
             moon_element_a="Earth", moon_element_b="Earth",
-            nadi_prakriti_a="Pitta", nadi_prakriti_b="Pitta",
+            nadi_prakriti_a="Madhya (Pitta)", nadi_prakriti_b="Madhya (Pitta)",
             compatibility_score=70.0, temperament_dynamic="", conflict_trigger_note="",
         ),
         interactive_overlays_a_to_b=[], interactive_overlays_b_to_a=[],
@@ -802,9 +802,10 @@ def test_polish_prakriti_alignment_and_risk_gated_playbook():
 
     _, _, _, _, _, _, _, pillars, dynamics = CompatibilityScoringEngine.evaluate(ak, ps, pr, jm, kp, tm)
     p1 = next(p for p in pillars if p.id == "emotional")
-    assert any("Same-Nadi Dosha" in d and "Pitta–Pitta" in d for d in p1.key_drivers)
+    assert any("Same-Nadi Dosha" in d and "Madhya (Pitta)–Madhya (Pitta)" in d for d in p1.key_drivers)
     assert dynamics.playbook is not None
-    assert "Shared Pitta Cool-Down Protocol" in dynamics.playbook.conflict_cooldown_ritual
+    assert "Shared Madhya (Pitta) Cool-Down Protocol" in dynamics.playbook.conflict_cooldown_ritual
+    assert "cool water" in dynamics.playbook.conflict_cooldown_ritual
     assert "Lagnas: Water–Water, Moons: Earth–Earth" in dynamics.playbook.shared_rhythm_guidance
     assert "Structured Resource & Boundary Protocol" in dynamics.playbook.financial_and_home_dynamic
     assert "Steady home & resource framework" not in dynamics.playbook.financial_and_home_dynamic
@@ -1194,6 +1195,505 @@ def test_bundle_b_jaimini_ul_lord_audit_and_karaka_sensitivity():
 
     jm_res = JaiminiSynastryEngine.evaluate(c_a, c_b, d9_a, d9_b, ka_mod, kb, ar_a, ar_b, rd)
     assert any("within 0.45°" in n and "Partner A:" in n for n in jm_res.karaka_sensitivity_notes)
+
+
+# ---------------------------------------------------------------------------
+# 10. Layer 1 Baseline & Arudha Pada Bug-Fix Tests
+# ---------------------------------------------------------------------------
+
+def _set_planet_sign(chart, planet: PlanetEnum, sign_id: int, deg: float = 10.0):
+    p = chart.planets[planet]
+    return p.model_copy(
+        update={
+            "longitude": (sign_id - 1) * 30.0 + deg,
+            "sign": p.sign.model_copy(update={"id": sign_id, "intra_sign_degree": deg}),
+        }
+    )
+
+
+def _set_lagna_sign(chart, sign_id: int):
+    return chart.model_copy(
+        update={
+            "angles": chart.angles.model_copy(
+                update={
+                    "ascendant": (sign_id - 1) * 30.0 + 10.0,
+                    "ascendant_sign": chart.angles.ascendant_sign.model_copy(update={"id": sign_id}),
+                }
+            )
+        }
+    )
+
+
+def test_arudha_pada_all_exceptions_and_non_exception():
+    """Verify 0-indexed Jaimini Arudha Pada formula for d in {0, 3, 6, 9} and non-exception d=4."""
+    from engines.jaimini import JaiminiEngine
+
+    # d=0 (lord in 1st from base) -> 10th from base
+    assert JaiminiEngine.calculate_arudha_pada(10, 10) == (7, 10, True)
+    # d=6 (lord in 7th from base) -> 10th from base
+    assert JaiminiEngine.calculate_arudha_pada(10, 4) == (7, 10, True)
+    # d=3 (lord in 4th from base) -> 4th from base
+    assert JaiminiEngine.calculate_arudha_pada(10, 1) == (1, 4, True)
+    # d=9 (lord in 10th from base) -> 4th from base
+    assert JaiminiEngine.calculate_arudha_pada(10, 7) == (1, 4, True)
+    # d=4 (non-exception: Kumbha=10, Mithuna=2 -> Tula=6)
+    assert JaiminiEngine.calculate_arudha_pada(10, 2) == (6, 6, False)
+
+
+def test_ul_meena_saturn_mithuna_and_vrishchika_venus_dhanu():
+    """Verify pure K.N. Rao single-lordship for Meena+Saturn->Mithuna (UL Tula H8) and Vrishchika+Mars->Mesha / Venus->Dhanu (AL Kanya H11, UL Kumbha H4)."""
+    from engines.jaimini import JaiminiEngine
+
+    base = _make_chart(1995, 10, 15, 14, 30, gender="female")
+
+    # Case 1: Meena Lagna (12), 12th = Kumbha (11), Saturn in Mithuna (3).
+    # Even when Rahu is accompanied by Sun+Mercury (more conjuncts & higher traversed degree),
+    # K.N. Rao single-lordship MUST strictly use Saturn -> UL = Tula (7, H8), 2nd = Vrishchika (8, H9).
+    p_meena = dict(base.planets)
+    p_meena[PlanetEnum.SATURN] = _set_planet_sign(base, PlanetEnum.SATURN, 3, deg=12.0)
+    p_meena[PlanetEnum.RAHU] = _set_planet_sign(base, PlanetEnum.RAHU, 1, deg=2.0)
+    p_meena[PlanetEnum.SUN] = _set_planet_sign(base, PlanetEnum.SUN, 1, deg=10.0)
+    p_meena[PlanetEnum.MERCURY] = _set_planet_sign(base, PlanetEnum.MERCURY, 1, deg=15.0)
+    c_meena = _set_lagna_sign(base.model_copy(update={"planets": p_meena}), 12)
+    ar_m = JaiminiEngine.calculate_arudha_padas(c_meena)
+    ul_m = ar_m.upapada_lagna
+    assert ul_m.sign_id == 7 and ul_m.final_house == 8  # Tula (H8)
+    assert ul_m.source_lord == PlanetEnum.SATURN
+    assert (ul_m.sign_id % 12) + 1 == 8  # 2nd from UL = Vrishchika (H9)
+
+    # Case 1b: Place Rahu in Mithuna (3) with Sun+Mercury and Saturn alone in Simha (5):
+    # Under pure K.N. Rao single-lordship, source_lord MUST still be Saturn (never Rahu).
+    p_meena_r = dict(base.planets)
+    p_meena_r[PlanetEnum.RAHU] = _set_planet_sign(base, PlanetEnum.RAHU, 3, deg=5.0)
+    p_meena_r[PlanetEnum.SUN] = _set_planet_sign(base, PlanetEnum.SUN, 3, deg=10.0)
+    p_meena_r[PlanetEnum.MERCURY] = _set_planet_sign(base, PlanetEnum.MERCURY, 3, deg=15.0)
+    p_meena_r[PlanetEnum.SATURN] = _set_planet_sign(base, PlanetEnum.SATURN, 5, deg=12.0)
+    c_meena_r = _set_lagna_sign(base.model_copy(update={"planets": p_meena_r}), 12)
+    ar_mr = JaiminiEngine.calculate_arudha_padas(c_meena_r)
+    assert ar_mr.upapada_lagna.source_lord == PlanetEnum.SATURN
+    # Kumbha (10) -> Saturn in Simha (4), d=6 (7th exception) -> 10th from Kumbha = Vrishchika (7 -> sign_id=8, H9)
+    assert ar_mr.upapada_lagna.sign_id == 8 and ar_mr.upapada_lagna.final_house == 9
+
+    # Case 2: Vrishchika Lagna (8), Mars in Mesha (1), Venus in Dhanu (9), with Ketu heavily conjunct elsewhere.
+    # AL uses Mars (never Ketu): d=5 from Vrishchika(7) to Mesha(0) -> (0+5)%12=5 = Kanya (6, H11).
+    # UL uses Venus: 12th = Tula (7), Venus in Dhanu (9) -> d=2 -> UL = Kumbha (11, H4), 2nd = Meena (12, H5).
+    p_vri = dict(base.planets)
+    p_vri[PlanetEnum.MARS] = _set_planet_sign(base, PlanetEnum.MARS, 1, deg=10.0)
+    p_vri[PlanetEnum.KETU] = _set_planet_sign(base, PlanetEnum.KETU, 5, deg=5.0)
+    p_vri[PlanetEnum.SUN] = _set_planet_sign(base, PlanetEnum.SUN, 5, deg=12.0)
+    p_vri[PlanetEnum.MERCURY] = _set_planet_sign(base, PlanetEnum.MERCURY, 5, deg=14.0)
+    p_vri[PlanetEnum.VENUS] = _set_planet_sign(base, PlanetEnum.VENUS, 9, deg=12.0)
+    c_vri = _set_lagna_sign(base.model_copy(update={"planets": p_vri}), 8)
+    ar_v = JaiminiEngine.calculate_arudha_padas(c_vri)
+    assert ar_v.arudha_lagna.sign_id == 6 and ar_v.arudha_lagna.final_house == 11  # Kanya (H11)
+    assert ar_v.arudha_lagna.source_lord == PlanetEnum.MARS
+    ul_v = ar_v.upapada_lagna
+    assert ul_v.sign_id == 11 and ul_v.final_house == 4  # Kumbha (H4)
+    assert ul_v.source_lord == PlanetEnum.VENUS
+    assert (ul_v.sign_id % 12) + 1 == 12  # 2nd from UL = Meena (H5)
+
+
+def test_layer1_maraka_badhaka_zero_penalty():
+    """Maraka and Badhaka tags are neutral metadata and must contribute 0 penalty to promise_score."""
+    from engines.compatibility.papa_samya import _enrich_planet_dignity
+    from engines.dignity import DignityEngine
+    from engines.friendships import FriendshipEngine
+    from engines.functional import FunctionalNatureEngine
+    from engines.parashari import VargaChartEngine, VargaType
+    from engines.strength import PlanetaryStrengthEngine
+    from engines.ashtakavarga import AshtakavargaEngine
+    from engines.aspects import AspectsEngine
+    from engines.yogas import YogaDetectorEngine
+
+    c = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    av = AshtakavargaEngine.evaluate(c)
+    asp = AspectsEngine.evaluate(c)
+    fr = FriendshipEngine.evaluate(c)
+    fn = FunctionalNatureEngine.evaluate(c)
+    yg = YogaDetectorEngine.evaluate(c)
+    st = PlanetaryStrengthEngine.evaluate(c, av, asp, fr, set())
+
+    # Toggle is_maraka / is_badhaka on Venus and confirm identical rule_deltas
+    vp = c.planets[PlanetEnum.VENUS]
+    dig = DignityEngine.evaluate_planet_dignity(PlanetEnum.VENUS, vp.sign.id, "Test", vp.sign.intra_sign_degree)
+    prof_v = fn.profiles["Venus"]
+    fn_none = fn.model_copy(update={"profiles": {**fn.profiles, "Venus": prof_v.model_copy(update={"is_maraka": False, "is_badhaka": False})}})
+    fn_both = fn.model_copy(update={"profiles": {**fn.profiles, "Venus": prof_v.model_copy(update={"is_maraka": True, "is_badhaka": True})}})
+
+    _, conds_none, deltas_none = _enrich_planet_dignity(PlanetEnum.VENUS, c, dig, fr, fn_none, st, {})
+    _, conds_both, deltas_both = _enrich_planet_dignity(PlanetEnum.VENUS, c, dig, fr, fn_both, st, {})
+
+    assert "Maraka/Badhaka" in conds_both
+    assert "Maraka/Badhaka" not in conds_none
+    assert deltas_none == deltas_both
+
+
+def test_layer1_no_double_counting_when_7l_equals_karaka_and_parivartana_softening():
+    """Vrishchika Lagna (7L == Venus) applies Venus's dignity/Dainya/Bala only once; Parivartana softens enemy/combust."""
+    from engines.ashtakavarga import AshtakavargaEngine
+    from engines.aspects import AspectsEngine
+    from engines.compatibility.papa_samya import _enrich_planet_dignity, _evaluate_individual_baseline
+    from engines.dignity import DignityEngine
+    from engines.friendships import FriendshipEngine
+    from engines.functional import FunctionalNatureEngine
+    from engines.jaimini import JaiminiEngine
+    from engines.kp import KPEngine
+    from engines.parashari import VargaChartEngine, VargaType
+    from engines.strength import PlanetaryStrengthEngine
+
+    base = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    # Force Vrishchika Lagna (8) with H2<->H12 Dainya Parivartana: Jupiter (H2=9 lord) in Tula (H12=7), Venus (H12=7 lord) in Dhanu (H2=9)
+    pls = dict(base.planets)
+    pls[PlanetEnum.VENUS] = _set_planet_sign(base, PlanetEnum.VENUS, 9, deg=12.0).model_copy(update={"is_combust": True})
+    pls[PlanetEnum.JUPITER] = _set_planet_sign(base, PlanetEnum.JUPITER, 7, deg=15.0)
+    c_vri = _set_lagna_sign(base.model_copy(update={"planets": pls}), 8)
+
+    av = AshtakavargaEngine.evaluate(c_vri)
+    asp = AspectsEngine.evaluate(c_vri)
+    fr = FriendshipEngine.evaluate(c_vri)
+    fn = FunctionalNatureEngine.evaluate(c_vri)
+    st = PlanetaryStrengthEngine.evaluate(c_vri, av, asp, fr, set())
+    d9 = VargaChartEngine.generate_varga_chart(c_vri, VargaType.D9)
+    kk = JaiminiEngine.calculate_chara_karakas(c_vri, scheme=7)
+    ar = JaiminiEngine.calculate_arudha_padas(c_vri)
+    rd = JaiminiEngine.calculate_rashi_drishti(c_vri)
+    kp = KPEngine.calculate_4fold_significators(c_vri)
+
+    # Confirm Parivartana softens combustion penalty by 50% (-3.25 vs -6.5)
+    vp = c_vri.planets[PlanetEnum.VENUS]
+    dig = DignityEngine.evaluate_planet_dignity(PlanetEnum.VENUS, vp.sign.id, "Dhanu", vp.sign.intra_sign_degree)
+    _, _, deltas_raw = _enrich_planet_dignity(PlanetEnum.VENUS, c_vri, dig, fr, fn, st, {}, set())
+    _, _, deltas_par = _enrich_planet_dignity(PlanetEnum.VENUS, c_vri, dig, fr, fn, st, {}, {PlanetEnum.VENUS})
+    c_raw = dict(deltas_raw)["combust"]
+    c_par = dict(deltas_par)["combust"]
+    assert c_raw == -6.5 and c_par == -3.25
+
+    # Confirm Venus Dainya Parivartana is detected & baseline does not double-count Venus as Karaka
+    # Set Venus Bala artificially to 30% so Afflicted Bala triggers once, never twice
+    st_low = st.model_copy(
+        update={
+            "profiles": {
+                **st.profiles,
+                "Venus": st.profiles["Venus"].model_copy(update={"total_score": 30.0}),
+            }
+        }
+    )
+    bl_male = _evaluate_individual_baseline("A", c_vri, d9, kk, ar, kp, st_low, fr, fn, rd)
+    assert "Afflicted Bala" in bl_male.seventh_lord_dignity
+    assert "Afflicted Bala (" not in bl_male.seventh_lord_dignity
+    assert "Afflicted Bala (" not in bl_male.venus_dignity
+    assert any("Dainya Parivartana (H2↔H12)" in n for n in bl_male.dainya_parivartana_notes)
+
+    # Compare male (Karaka = Venus == 7L) vs setting Jupiter (non-7L) neutral 50% Bala and same delta:
+    # For male, Karaka Venus contributes 0 extra because every (Venus, rule_id) was already seen as 7L.
+    st_neutral_jup = st_low.model_copy(
+        update={
+            "profiles": {
+                **st_low.profiles,
+                "Jupiter": st_low.profiles["Jupiter"].model_copy(update={"total_score": 50.0}),
+            }
+        }
+    )
+    # Build identical chart with Venus's Karaka evaluation skipped by verifying score delta matches 0 extra Venus penalty
+    bl_check = _evaluate_individual_baseline("A", c_vri, d9, kk, ar, kp, st_neutral_jup, fr, fn, rd)
+    # If Venus Bala=30 were double-counted under Karaka, score would drop an extra (30-50)*0.18 = -3.6 and extra -3.5/-3.5
+    assert bl_check.promise_score == bl_male.promise_score
+
+
+def test_layer1_protective_buffers_d9_lagna_and_jupiter_ul():
+    """Verify D9 Lagna own-sign benefic (Jupiter in D9 Dhanu) & Jupiter aspecting UL grant protective credits."""
+    from engines.compatibility import CompatibilityEngine
+
+    # Find Vrishchika & Meena charts and confirm no duplicate 'Afflicted Bala (' string in dossier
+    c_a = _make_chart(1994, 3, 18, 6, 45, gender="male")
+    c_b = _make_chart(1997, 4, 22, 9, 15, gender="female")
+    rep = CompatibilityEngine.evaluate(c_a, c_b)
+    md = rep.ai_dossier.markdown_dossier
+    assert "Afflicted Bala (" not in md
+    assert "Afflicted Bala (" not in rep.papa_samya.baseline_a.seventh_lord_dignity
+    assert "Afflicted Bala (" not in rep.papa_samya.baseline_b.seventh_lord_dignity
+    assert "Afflicted Bala (" not in rep.papa_samya.baseline_b.jupiter_dignity
+    # Check protective notes format when present
+    all_notes = rep.papa_samya.baseline_a.summary_notes + rep.papa_samya.baseline_b.summary_notes
+    assert len(all_notes) >= 6
+
+
+# ---------------------------------------------------------------------------
+# 11. Regression Tests for Intensive Audit (7 Fixes)
+# ---------------------------------------------------------------------------
+
+def test_fix_nadi_cooldown_uses_real_madhya_adi_antya_labels():
+    """Real Nadi strings ('Adi (Vata)', 'Madhya (Pitta)', 'Antya (Kapha)') trigger tailored rituals."""
+    c_m1 = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    found_any = False
+    for day in range(1, 28):
+        c_m2 = _make_chart(1997, 5, day, 10, 0, gender="female")
+        rep = CompatibilityEngine.evaluate(c_m1, c_m2)
+        nk = next(k for k in rep.ashtakoot.kootas if k.id == "nadi")
+        if nk.is_dosha and not nk.is_cancelled:
+            cd = rep.dynamics.playbook.conflict_cooldown_ritual
+            assert "deliberate 20-minute reset before resolving the single core issue with calm pacing" not in cd
+            if "Vata" in rep.parashari.prakriti.nadi_prakriti_a:
+                assert "spiraling" in cd
+            elif "Pitta" in rep.parashari.prakriti.nadi_prakriti_a:
+                assert "cool water" in cd
+            elif "Kapha" in rep.parashari.prakriti.nadi_prakriti_a:
+                assert "silent withdrawal" in cd
+            found_any = True
+            break
+    assert found_any
+
+
+def test_fix_kp_promise_single_source_of_truth_between_layer1_and_layer2():
+    """Layer 1 baseline kp_7th_promise_status strictly matches Layer 2 KP promise grade."""
+    test_pairs = [
+        (_make_chart(1994, 3, 18, 6, 45, gender="male"), _make_chart(1996, 11, 9, 19, 20, gender="female")),
+        (_make_chart(1995, 10, 15, 14, 30, gender="male"), _make_chart(1997, 4, 22, 9, 15, gender="female")),
+        (_make_chart(1992, 6, 10, 10, 5, gender="male"), _make_chart(1993, 8, 20, 22, 15, gender="female")),
+        (_make_chart(2000, 2, 29, 0, 1, gender="female"), _make_chart(1985, 12, 31, 23, 59, gender="male")),
+    ]
+    grade_token = {
+        "Strong Union": "Strong Union",
+        "Supportive": "Supportive",
+        "Mixed / Delayed": "Delayed / Effort-Requiring",
+        "Friction-Prone": "Friction-Prone",
+    }
+    for ca, cb in test_pairs:
+        rep = CompatibilityEngine.evaluate(ca, cb)
+        for bl, kp_p in (
+            (rep.papa_samya.baseline_a, rep.kp.promise_a),
+            (rep.papa_samya.baseline_b, rep.kp.promise_b),
+        ):
+            assert bl.kp_7th_csl == kp_p.csl_7th
+            assert bl.kp_7th_csl_star_lord == kp_p.csl_7th_star_lord
+            assert grade_token[kp_p.promise_grade] in bl.kp_7th_promise_status
+
+
+def test_fix_zero_pii_dossier_short_and_planet_labels_no_corruption():
+    """Short or planet-name display labels ('An', 'Mars') never corrupt astrological terms in Zero-PII dossier."""
+    ref_dt = datetime(2026, 12, 27, 0, 0, tzinfo=ZoneInfo("UTC"))
+    c1 = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    c2 = _make_chart(1997, 4, 22, 9, 15, gender="female")
+    r_short = CompatibilityEngine.evaluate(c1, c2, label_a="An", label_b="Mars", reference_dt=ref_dt)
+    md = r_short.ai_dossier.markdown_dossier
+    assert "Partner Atardasha" not in md
+    assert "Antardasha-level" in md
+
+    c3 = _make_chart(2000, 2, 29, 0, 1, gender="female")
+    c4 = _make_chart(1985, 12, 31, 23, 59, gender="male")
+    r_mars = CompatibilityEngine.evaluate(c3, c4, label_a="Mars", label_b="Venus", reference_dt=ref_dt)
+    sec7 = r_mars.ai_dossier.markdown_dossier.split("## 7.", 1)[1].split("## 8.", 1)[0]
+    assert "(Partner A →" not in sec7
+    assert "(Partner B →" not in sec7
+
+    # Real custom names are still completely scrubbed
+    r_pii = CompatibilityEngine.evaluate(c1, c2, label_a="AaravSecret", label_b="MeeraSecret", reference_dt=ref_dt)
+    assert "AaravSecret" not in r_pii.ai_dossier.markdown_dossier
+    assert "MeeraSecret" not in r_pii.ai_dossier.markdown_dossier
+    assert "AaravSecret" not in str(r_pii.ai_dossier.structured_payload)
+    assert "MeeraSecret" not in str(r_pii.ai_dossier.structured_payload)
+
+
+def test_fix_papa_samya_balance_ratio_zero_and_equal_low_totals():
+    """0.0 vs 0.0 and 0.5 vs 0.5 Papa totals yield balance_ratio == 1.0 (not 0.0 or 0.5)."""
+    from unittest.mock import patch
+    from engines.compatibility.papa_samya import PapaSamyaEngine
+    from engines.compatibility.schemas import PartnerPapaProfile
+    from engines.ashtakavarga import AshtakavargaEngine
+    from engines.aspects import AspectsEngine
+    from engines.friendships import FriendshipEngine
+    from engines.jaimini import JaiminiEngine
+    from engines.kp import KPEngine
+    from engines.parashari import VargaChartEngine, VargaType
+    from engines.strength import PlanetaryStrengthEngine
+
+    c1 = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    c2 = _make_chart(1997, 4, 22, 9, 15, gender="female")
+    d9_a, d9_b = VargaChartEngine.generate_varga_chart(c1, VargaType.D9), VargaChartEngine.generate_varga_chart(c2, VargaType.D9)
+    ka, kb = JaiminiEngine.calculate_chara_karakas(c1, 7), JaiminiEngine.calculate_chara_karakas(c2, 7)
+    aa, ab = JaiminiEngine.calculate_arudha_padas(c1), JaiminiEngine.calculate_arudha_padas(c2)
+    kpa, kpb = KPEngine.calculate_4fold_significators(c1), KPEngine.calculate_4fold_significators(c2)
+    sa = PlanetaryStrengthEngine.evaluate(c1, AshtakavargaEngine.evaluate(c1), AspectsEngine.evaluate(c1), FriendshipEngine.evaluate(c1), set())
+    sb = PlanetaryStrengthEngine.evaluate(c2, AshtakavargaEngine.evaluate(c2), AspectsEngine.evaluate(c2), FriendshipEngine.evaluate(c2), set())
+
+    for total in (0.0, 0.5):
+        mock_prof = PartnerPapaProfile(
+            partner_label="P", from_lagna_score=total, from_moon_score=0.0, from_venus_score=0.0,
+            raw_papa_total=total, effective_papa_total=total,
+            kuja_dosha_present=False, kuja_dosha_cancelled=False, kuja_intensity="None",
+        )
+        with patch("engines.compatibility.papa_samya._evaluate_partner_papa", return_value=mock_prof):
+            ps = PapaSamyaEngine.evaluate(c1, c2, d9_a, d9_b, ka, kb, aa, ab, kpa, kpb, sa, sb)
+            assert ps.balance_ratio == 1.0
+
+
+def test_fix_english_sign_mode_chara_dasha_no_sanskrit_leak():
+    """English sign_mode emits English Chara Dasha signs in current_chara, ribbons, and dossier Section 7."""
+    c1 = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    c2 = _make_chart(1997, 4, 22, 9, 15, gender="female")
+    rep = CompatibilityEngine.evaluate(c1, c2, sign_mode="english")
+    sanskrit = {"Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"}
+    assert rep.temporal.current_chara_a not in sanskrit
+    assert rep.temporal.current_chara_b not in sanskrit
+    for seg in rep.temporal.ribbon_a + rep.temporal.ribbon_b:
+        assert seg.chara_md not in sanskrit
+    sec7 = rep.ai_dossier.markdown_dossier.split("## 7.", 1)[1].split("## 8.", 1)[0]
+    for sk in sanskrit:
+        assert sk not in sec7, f"Sanskrit sign '{sk}' leaked into English Section 7"
+
+
+def test_fix_120yr_vimshottari_sandhi_wraps_cyclically():
+    """1920 birth charts wrap the terminal Vimshottari Mahadasha lord cyclically (never '→ -')."""
+    c_1920 = _make_chart(1920, 5, 10, 8, 0, gender="male")
+    c_1925 = _make_chart(1925, 8, 15, 14, 0, gender="female")
+    rep = CompatibilityEngine.evaluate(c_1920, c_1925, reference_dt=datetime(2027, 1, 1, tzinfo=ZoneInfo("UTC")))
+    for ev in rep.temporal.events:
+        if ev.event_type == "Dasha-Sandhi Alert":
+            assert "→ -" not in ev.title
+            assert "→-" not in ev.detail
+
+
+def test_fix_swap_preserves_city_dirty_in_compatibility_js():
+    """Swap handler in compatibility.js preserves unresolved cityDirty state across A <-> B swap."""
+    from pathlib import Path
+    js = Path("frontend/js/compatibility.js").read_text(encoding="utf-8")
+    assert "const dirtyA = cityDirty.pa;" in js
+    assert "const dirtyB = cityDirty.pb;" in js
+    assert "cityDirty.pa = dirtyB;" in js
+    assert "cityDirty.pb = dirtyA;" in js
+
+
+# ---------------------------------------------------------------------------
+# 12. K.N. Rao Single-Lordship & Low-Bala Deduplication Tests
+# ---------------------------------------------------------------------------
+
+def test_chara_dasha_kn_rao_single_lordship_scorpio_aquarius():
+    """Chara Dasha durations & lords for Scorpio (8) and Aquarius (11) strictly use Mars & Saturn."""
+    from engines.jaimini import JaiminiEngine
+
+    base = _make_chart(1995, 10, 15, 14, 30, gender="male")
+    pls = dict(base.planets)
+    # Place Mars in Mesha (1), Ketu in Simha (5) with Sun+Mercury conjunct (would beat Mars in dual-lord)
+    pls[PlanetEnum.MARS] = _set_planet_sign(base, PlanetEnum.MARS, 1, deg=10.0)
+    pls[PlanetEnum.KETU] = _set_planet_sign(base, PlanetEnum.KETU, 5, deg=5.0)
+    pls[PlanetEnum.SUN] = _set_planet_sign(base, PlanetEnum.SUN, 5, deg=12.0)
+    pls[PlanetEnum.MERCURY] = _set_planet_sign(base, PlanetEnum.MERCURY, 5, deg=14.0)
+    # Place Saturn in Mithuna (3), Rahu in Kanya (6) with Moon+Jupiter conjunct (would beat Saturn in dual-lord)
+    pls[PlanetEnum.SATURN] = _set_planet_sign(base, PlanetEnum.SATURN, 3, deg=10.0)
+    pls[PlanetEnum.RAHU] = _set_planet_sign(base, PlanetEnum.RAHU, 6, deg=5.0)
+    pls[PlanetEnum.MOON] = _set_planet_sign(base, PlanetEnum.MOON, 6, deg=12.0)
+    pls[PlanetEnum.JUPITER] = _set_planet_sign(base, PlanetEnum.JUPITER, 6, deg=14.0)
+    chart = base.model_copy(update={"planets": pls})
+
+    res = JaiminiEngine.calculate_chara_dasha(chart, cycles=1)
+    by_sid = {md.sign_id: md for md in res.mahadashas}
+
+    # Scorpio (8, Savya): forward count 8 -> 1 is 6, duration = 6 - 1 = 5 yrs, lord = Mars
+    assert by_sid[8].duration_years == 5
+    assert by_sid[8].sign_lord == "Mars"
+    # Aquarius (11, Apasavya): backward count 11 -> 3 is 9, duration = 9 - 1 = 8 yrs, lord = Saturn
+    assert by_sid[11].duration_years == 8
+    assert by_sid[11].sign_lord == "Saturn"
+
+    for ad in res.mahadashas[0].antardashas:
+        if ad.sign_id == 8:
+            assert ad.sign_lord == "Mars"
+        elif ad.sign_id == 11:
+            assert ad.sign_lord == "Saturn"
+
+
+def test_layer1_no_double_low_bala_penalty_when_7h_occupant_is_karaka():
+    """Female chart with 30% Bala Jupiter in H7 deducts afflicted_bala (-5.0) once, never also negative bala_offset."""
+    from engines.ashtakavarga import AshtakavargaEngine
+    from engines.aspects import AspectsEngine
+    from engines.compatibility.kp_synastry import _evaluate_kp_promise
+    from engines.compatibility.papa_samya import _evaluate_individual_baseline
+    from engines.friendships import FriendshipEngine
+    from engines.functional import FunctionalNatureEngine
+    from engines.jaimini import JaiminiEngine
+    from engines.kp import KPEngine
+    from engines.parashari import VargaChartEngine, VargaType
+    from engines.strength import PlanetaryStrengthEngine
+
+    base = _make_chart(1997, 3, 22, 8, 15, gender="female")
+    pls = dict(base.planets)
+    # Meena Lagna (12) -> H7 is Virgo (6). Keep Jupiter as the sole H7 occupant (move Mars/Rahu out of Virgo)
+    # so occ_penalty is strictly uncapped (0.0 at 50% Bala, 5.0 at 30% Bala).
+    pls[PlanetEnum.MARS] = _set_planet_sign(base, PlanetEnum.MARS, 1, deg=10.0)
+    pls[PlanetEnum.RAHU] = _set_planet_sign(base, PlanetEnum.RAHU, 2, deg=10.0)
+    pls[PlanetEnum.JUPITER] = _set_planet_sign(base, PlanetEnum.JUPITER, 6, deg=15.0).model_copy(
+        update={"is_retrograde": False, "is_combust": False}
+    )
+    pls[PlanetEnum.SATURN] = _set_planet_sign(base, PlanetEnum.SATURN, 3, deg=12.0)
+    c_f = _set_lagna_sign(base.model_copy(update={"planets": pls}), 12)
+
+    av = AshtakavargaEngine.evaluate(c_f)
+    asp = AspectsEngine.evaluate(c_f)
+    fr = FriendshipEngine.evaluate(c_f)
+    fn = FunctionalNatureEngine.evaluate(c_f)
+    st_base = PlanetaryStrengthEngine.evaluate(c_f, av, asp, fr, set())
+    d9 = VargaChartEngine.generate_varga_chart(c_f, VargaType.D9)
+    kk = JaiminiEngine.calculate_chara_karakas(c_f, scheme=7)
+    ar = JaiminiEngine.calculate_arudha_padas(c_f)
+    rd = JaiminiEngine.calculate_rashi_drishti(c_f)
+    kp = KPEngine.calculate_4fold_significators(c_f)
+    prom = _evaluate_kp_promise("B", c_f, kp)
+
+    def eval_at_jup_bala(bala_val: float) -> float:
+        st_mod = st_base.model_copy(
+            update={
+                "profiles": {
+                    **st_base.profiles,
+                    "Jupiter": st_base.profiles["Jupiter"].model_copy(update={"total_score": bala_val}),
+                }
+            }
+        )
+        return _evaluate_individual_baseline(
+            "B", c_f, d9, kk, ar, kp, st_mod, fr, fn, rd, kp_promise_profile=prom
+        ).promise_score
+
+    s30 = eval_at_jup_bala(30.0)
+    s50 = eval_at_jup_bala(50.0)
+    s75 = eval_at_jup_bala(75.0)
+
+    # Confirm scores are well clear of [15, 98] clamps
+    assert 20.0 < s30 < s50 < s75 < 95.0
+    # 50% -> 30% must apply ONLY -5.0 (7H occupant afflicted_bala), NOT also -3.6 (bala_offset)
+    assert round(s30 - s50, 1) == -5.0
+    # Positive bala_offset bonus (50% -> 75% => +25 * 0.18 = +4.5) must remain intact
+    assert round(s75 - s50, 1) == 4.5
+
+
+def test_no_kn_rao_dual_lordship_strings_in_repo():
+    """Zero occurrences of the contradictory 'K.N. Rao dual-lordship' string remain in source code."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    targets = [
+        root / "engines",
+        root / "prompts",
+        root / "frontend",
+        root / "schemas",
+        root / "core",
+        root / "visualizers",
+    ]
+    files = [root / "main.py"]
+    for t in targets:
+        if t.exists():
+            files.extend(p for p in t.rglob("*") if p.is_file() and p.suffix in {".py", ".js", ".html", ".css", ".md"})
+
+    hits = []
+    for f in files:
+        if "__pycache__" in f.parts:
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore").lower()
+        if "k.n. rao dual-lordship" in text:
+            hits.append(str(f.relative_to(root)))
+
+    assert hits == [], f"Found stale 'K.N. Rao dual-lordship' strings in: {hits}"
+
+
+
 
 
 

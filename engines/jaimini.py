@@ -67,6 +67,10 @@ class ArudhaPadaItem(BaseModel):
     sign_id: int = Field(..., ge=1, le=12)
     sign_name: str
     sign_lord: PlanetEnum
+    source_lord: Optional[PlanetEnum] = Field(
+        default=None,
+        description="Resolved lord of the source house h (differs from sign_lord, the lord of the final Arudha sign)",
+    )
 
 
 class ArudhaPadasResult(BaseModel):
@@ -265,23 +269,38 @@ class JaiminiEngine:
 
     # --- Arudha Padas ---
 
+    @staticmethod
+    def calculate_arudha_pada(base_sign: int, lord_sign: int) -> tuple[int, int, bool]:
+        """Computes a single Arudha Pada using 0-indexed zodiac signs (0=Mesha .. 11=Meena).
+
+        Returns:
+            (final_sign_0idx, raw_sign_0idx, is_exception_applied)
+        """
+        base = base_sign % 12
+        lord = lord_sign % 12
+        d = (lord - base) % 12
+        raw_sign = (lord + d) % 12
+        if d in (0, 6):
+            return (base + 9) % 12, raw_sign, True
+        if d in (3, 9):
+            return (base + 3) % 12, raw_sign, True
+        return raw_sign, raw_sign, False
+
     @classmethod
     def calculate_arudha_padas(cls, chart: UnifiedChartData) -> ArudhaPadasResult:
         """Calculates 12 Arudha Padas (A1 to A12, AL, UL) with standard BPHS 1st/7th shift exceptions.
 
-        Rules (Brihat Parashara Hora Shastra Ch. 29 / Jaimini Sutras):
-        1. For House H (Sign S_H), locate its ruling lord in House P_L.
-        2. Distance d = (P_L - H) mod 12. If d == 0, d = 12.
-        3. Raw Pada P_raw = (P_L + d) = (H + 2*d) mod 12.
-        4. Exceptions:
-           - If P_raw == H (Lord in 1st or 7th): Pada shifts to 10th house from H.
-           - If P_raw == 7th from H: Pada shifts to 10th house from P_raw (which is 4th from H).
+        Uses K.N. Rao single-lordship (Scorpio -> Mars, Aquarius -> Saturn) and
+        0-indexed sign distances via `calculate_arudha_pada(base_sign, lord_sign)`:
+        - d = (lord_sign - base_sign) % 12
+        - d in (0, 6) -> 10th from base: (base_sign + 9) % 12
+        - d in (3, 9) -> 4th from base: (base_sign + 3) % 12
+        - else -> (lord_sign + d) % 12
         """
         # Ascendant sign in Whole Sign system
         asc_sign_id = chart.angles.ascendant_sign.id  # 1 to 12
 
         # Map Whole Sign house numbers to sign IDs
-        # House 1 = asc_sign_id, House 2 = asc_sign_id + 1, etc.
         house_to_sign: dict[int, int] = {}
         sign_to_house: dict[int, int] = {}
         for h in range(1, 13):
@@ -289,51 +308,21 @@ class JaiminiEngine:
             house_to_sign[h] = s_id
             sign_to_house[s_id] = h
 
-        # Map each Vedic planet to its Whole Sign house
-        planet_houses: dict[PlanetEnum, int] = {}
-        for p_name, p_pos in chart.planets.items():
-            if p_name not in cls.VEDIC_GRAHAS:
-                continue
-            p_sign_id = p_pos.sign.id
-            planet_houses[p_name] = sign_to_house[p_sign_id]
-
         padas_list: list[ArudhaPadaItem] = []
         by_house: dict[int, ArudhaPadaItem] = {}
 
         for h in range(1, 13):
             sign_id = house_to_sign[h]
-            # Resolve dual lordship for Scorpio (8) and Aquarius (11)
-            if sign_id in (8, 11):
-                sign_lord, lord_sign = cls._resolve_dual_lord(chart, sign_id)
-                lord_house = sign_to_house[lord_sign]
-            else:
-                sign_lord = ZODIAC_SIGNS[sign_id]["lord"]
-                lord_house = planet_houses[sign_lord]
+            # K.N. Rao single-lordship standard: Scorpio -> Mars, Aquarius -> Saturn
+            sign_lord = ZODIAC_SIGNS[sign_id]["lord"]
+            lord_sign_id = chart.planets[sign_lord].sign.id
 
-            # Distance from house h to lord's house
-            dist = (lord_house - h) % 12
-            if dist == 0:
-                dist = 12
-
-            # Raw pada house = lord_house + dist
-            raw_house = ((lord_house - 1 + dist) % 12) + 1
-
-            # Classical BPHS Exception Check:
-            # An Arudha cannot fall in the 1st or 7th house from the source house 'h'
-            seventh_from_h = ((h - 1 + 6) % 12) + 1
-            is_exception = False
-            final_house = raw_house
-
-            if raw_house == h:
-                # Lord in 1st or 7th -> shift 10 houses forward from h (10th from h)
-                final_house = ((h - 1 + 9) % 12) + 1
-                is_exception = True
-            elif raw_house == seventh_from_h:
-                # Shifts 10 houses forward from 7th -> 4th house from h
-                final_house = ((raw_house - 1 + 9) % 12) + 1
-                is_exception = True
-
-            final_sign_id = house_to_sign[final_house]
+            final_sign_0, raw_sign_0, is_exception = cls.calculate_arudha_pada(
+                sign_id - 1, lord_sign_id - 1
+            )
+            final_sign_id = final_sign_0 + 1
+            raw_house = sign_to_house[raw_sign_0 + 1]
+            final_house = sign_to_house[final_sign_id]
             final_sign_info = ZODIAC_SIGNS[final_sign_id]
 
             pada_code = f"A{h}"
@@ -353,6 +342,7 @@ class JaiminiEngine:
                 sign_id=final_sign_id,
                 sign_name=final_sign_info["sanskrit_name"],
                 sign_lord=final_sign_info["lord"],
+                source_lord=sign_lord,
             )
             padas_list.append(item)
             by_house[h] = item
@@ -414,17 +404,28 @@ class JaiminiEngine:
     SAVYA_SIGNS: Final[set[int]] = {1, 2, 3, 7, 8, 9}
     APASAVYA_SIGNS: Final[set[int]] = {4, 5, 6, 10, 11, 12}
 
+    @staticmethod
+    def _sign_nature_rank(sign_id: int) -> int:
+        """Returns Sign Nature precedence rank for dual-lordship comparison: Dual (3) > Fixed (2) > Movable (1)."""
+        if sign_id in (3, 6, 9, 12):
+            return 3  # Dual (Dwisvabhava)
+        if sign_id in (2, 5, 8, 11):
+            return 2  # Fixed (Sthira)
+        return 1  # Movable (Chara)
+
     @classmethod
     def _resolve_dual_lord(cls, chart: UnifiedChartData, sign_id: int) -> tuple[PlanetEnum, int]:
-        """Resolves ruling lord and its occupied sign for dual-lord signs Scorpio (8) and Aquarius (11).
+        """INACTIVE helper for optional Traditional/BPHS dual-lordship mode (Scorpio: Mars/Ketu, Aquarius: Saturn/Rahu).
 
-        Rules (K.N. Rao / Jaimini):
+        Default TrinetriAI execution uses pure K.N. Rao single-lordship (Scorpio -> Mars, Aquarius -> Saturn).
+        If invoked explicitly for an optional Traditional/BPHS dual-lordship mode, applies the 5-step hierarchy:
         1. If one lord is in the sign itself and the other is outside, pick the one OUTSIDE.
         2. If both are in the sign itself, pick Mars for Scorpio / Saturn for Aquarius (giving 12 years).
         3. If both are outside, determine the stronger lord:
            a) Associated with a greater number of planets (conjunctions with Vedic Grahas only).
            b) If tied, lord in its sign of exaltation (Mars in 10, Ketu in 8; Saturn in 7, Rahu in 2).
-           c) If still tied, lord with higher intra-sign degree.
+           c) If still tied, Sign Nature precedence: Dual > Fixed > Movable.
+           d) If still tied, lord with higher traversed intra-sign degree (`30.0 - deg` for retrograde Nodes).
         """
         if sign_id == 8:  # Scorpio: Mars vs Ketu
             p1, p2 = PlanetEnum.MARS, PlanetEnum.KETU
@@ -449,6 +450,14 @@ class JaiminiEngine:
             # Exaltation check (Ketu's exaltation sign 8 is Scorpio itself, already resolved above)
             if s1 == 10:
                 return p1, s1
+
+            # Sign Nature precedence: Dual > Fixed > Movable
+            nat1 = cls._sign_nature_rank(s1)
+            nat2 = cls._sign_nature_rank(s2)
+            if nat1 > nat2:
+                return p1, s1
+            if nat2 > nat1:
+                return p2, s2
 
             # Intra-sign degree check (Nodes move retrograde, so traversed arc is 30.0 - deg)
             d1 = chart.planets[p1].sign.intra_sign_degree
@@ -481,6 +490,14 @@ class JaiminiEngine:
             if s2 == 2 and s1 != 7:
                 return p2, s2
 
+            # Sign Nature precedence: Dual > Fixed > Movable
+            nat1 = cls._sign_nature_rank(s1)
+            nat2 = cls._sign_nature_rank(s2)
+            if nat1 > nat2:
+                return p1, s1
+            if nat2 > nat1:
+                return p2, s2
+
             # Intra-sign degree check (Nodes move retrograde, so traversed arc is 30.0 - deg)
             d1 = chart.planets[p1].sign.intra_sign_degree
             d2 = 30.0 - chart.planets[p2].sign.intra_sign_degree
@@ -494,14 +511,15 @@ class JaiminiEngine:
     def _calculate_sign_duration(cls, chart: UnifiedChartData, sign_id: int, cycle: int = 1) -> tuple[int, PlanetEnum]:
         """Calculates Mahadasha duration (1-12 years) and ruling lord for a sign in Chara Dasha.
 
-        Rules (K.N. Rao system):
+        Rules (K.N. Rao single-lordship system: Scorpio -> Mars, Aquarius -> Saturn):
         - If lord is in the sign itself: 12 years.
         - If sign is Savya (1, 2, 3, 7, 8, 9): count forward from sign to lord sign, subtract 1.
         - If sign is Apasavya (4, 5, 6, 10, 11, 12): count backward from sign to lord sign, subtract 1.
         - If count - 1 <= 0: duration is 12 years.
         - In Cycle 2: duration = 12 if duration == 12 else (12 - duration).
         """
-        lord_planet, lord_sign_id = cls._resolve_dual_lord(chart, sign_id)
+        lord_planet = ZODIAC_SIGNS[sign_id]["lord"]
+        lord_sign_id = chart.planets[lord_planet].sign.id
         if lord_sign_id == sign_id:
             duration = 12
         else:
@@ -529,7 +547,7 @@ class JaiminiEngine:
         md_end: datetime,
         target_date: datetime,
     ) -> list[CharaAntardashaItem]:
-        """Generates the 12 Antardashas for a Mahadasha sign according to K.N. Rao rules.
+        """Generates the 12 Antardashas for a Mahadasha sign according to K.N. Rao single-lordship rules.
 
         Rules:
         - Direction determined by 9th house from Mahadasha sign.
@@ -537,6 +555,7 @@ class JaiminiEngine:
         - If 9th is Apasavya: reverse sequence.
         - The Mahadasha sign itself is placed LAST in the sequence!
         - Each Antardasha duration = md_years months.
+        - Sign lords use K.N. Rao single-lordship (Scorpio -> Mars, Aquarius -> Saturn).
         """
         ninth_from_md = ((md_sign_id - 1 + 8) % 12) + 1
         is_ad_direct = ninth_from_md in cls.SAVYA_SIGNS
@@ -561,7 +580,7 @@ class JaiminiEngine:
                 is_active = cur_start <= target_date < cur_end
 
             sign_info = ZODIAC_SIGNS[s_id]
-            lord_planet, _ = cls._resolve_dual_lord(chart, s_id)
+            lord_planet = ZODIAC_SIGNS[s_id]["lord"]
 
             antardashas.append(
                 CharaAntardashaItem(

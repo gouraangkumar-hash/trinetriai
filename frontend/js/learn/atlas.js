@@ -16,10 +16,26 @@ const ATLAS_TABS = [
   { id: "dignity", label: "9 Grahas & Dignity" },
   { id: "maitri", label: "Friendships & Aspects" },
   { id: "rashis", label: "12 Rashis" },
+  { id: "bhavas", label: "12 Bhavas" },
   { id: "nakshatras", label: "27 Nakshatras & 108 Padas" },
   { id: "lagnas", label: "12-Lagna Functional Matrix" },
   { id: "vimshottari", label: "Vimshottari 120-Yr" },
   { id: "glossary", label: "A–Z Sanskrit Glossary" },
+];
+
+const BHAVA_ATLAS_DATA = [
+  { h: 1, sk: "Tanu Bhava", en: "Self & Body", groups: "Kendra, Trikona", purushartha: "Dharma", karakas: "Sun", domain: "Physical constitution, appearance, vitality, temperament, life direction." },
+  { h: 2, sk: "Dhana / Kutumba", en: "Wealth & Family", groups: "Maraka, Panapara", purushartha: "Artha", karakas: "Jupiter", domain: "Accumulated wealth, speech, voice, early family, food habits, right/left eye." },
+  { h: 3, sk: "Sahaja / Parakrama", en: "Courage & Siblings", groups: "Upachaya, Trishadaya, Apoklima", purushartha: "Kama", karakas: "Mars", domain: "Initiative, willpower, younger siblings, short travel, hands, media & writing." },
+  { h: 4, sk: "Sukha / Matru", en: "Home & Peace", groups: "Kendra", purushartha: "Moksha", karakas: "Moon, Mercury", domain: "Mother, inner contentment, home, land, vehicles, foundational education." },
+  { h: 5, sk: "Putra / Purva Punya", en: "Intellect & Children", groups: "Trikona, Panapara", purushartha: "Dharma", karakas: "Jupiter", domain: "Creative intelligence, children, mantra, speculation, past-life merit." },
+  { h: 6, sk: "Ari / Roga / Runa", en: "Service & Obstacles", groups: "Dusthana, Upachaya, Trishadaya, Apoklima", purushartha: "Artha", karakas: "Mars, Saturn", domain: "Daily service, health recovery, debt, litigation, competition, pets." },
+  { h: 7, sk: "Yuvati / Kalatra", en: "Partnership", groups: "Kendra, Maraka", purushartha: "Kama", karakas: "Venus", domain: "Marriage, committed partners, contracts, trade, public interactions." },
+  { h: 8, sk: "Randhra / Ayur", en: "Transformation & Longevity", groups: "Dusthana, Panapara", purushartha: "Moksha", karakas: "Saturn", domain: "Longevity, sudden change, inheritance, shared resources, occult research." },
+  { h: 9, sk: "Dharma / Bhagya", en: "Fortune & Higher Law", groups: "Trikona, Apoklima", purushartha: "Dharma", karakas: "Jupiter, Sun", domain: "Wisdom, ethics, mentors, father, long-distance travel, higher philosophy." },
+  { h: 10, sk: "Karma / Rajya", en: "Career & Action", groups: "Kendra, Upachaya", purushartha: "Artha", karakas: "Sun, Mercury, Jupiter, Saturn", domain: "Vocation, public reputation, authority, leadership, societal contribution." },
+  { h: 11, sk: "Labha", en: "Gains & Networks", groups: "Upachaya, Trishadaya, Panapara", purushartha: "Kama", karakas: "Jupiter", domain: "Income, fulfilled aspirations, elder siblings, communities & alliances." },
+  { h: 12, sk: "Vyaya / Moksha", en: "Release & Foreign Realms", groups: "Dusthana, Apoklima", purushartha: "Moksha", karakas: "Saturn", domain: "Expenditure, solitude, sleep, foreign residence, charity, spiritual liberation." },
 ];
 
 const ROLE_META = {
@@ -181,6 +197,28 @@ export function createAtlasController(contextProvider) {
             </tbody>
           </table>
         </div>`;
+    } else if (activeTab === "bhavas") {
+      const rows = BHAVA_ATLAS_DATA.filter(
+        (b) => !q || `h${b.h} ${b.sk} ${b.en} ${b.groups} ${b.purushartha} ${b.karakas} ${b.domain}`.toLowerCase().includes(q)
+      );
+      mountEl.innerHTML = `
+        <div tabindex="0" role="region" aria-label="12 Bhavas reference table" class="learn-table-wrap">
+          <table class="learn-table is-stackable">
+            <caption>12 Bhavas (Houses) — Classical Karakas (BPHS Ch. 32 / Phaladeepika Ch. 15) &amp; Structural Groupings</caption>
+            <thead><tr><th>House</th><th>Sanskrit / Theme</th><th>Groupings</th><th>Purushartha</th><th>Karakas</th><th>Core Significations</th></tr></thead>
+            <tbody>
+              ${rows.map((b) => `
+                <tr>
+                  <th scope="row" class="mono-cell">H${b.h}</th>
+                  <td data-label="Bhava"><strong>${esc(b.sk)}</strong> (${esc(b.en)})</td>
+                  <td data-label="Groupings">${esc(b.groups)}</td>
+                  <td data-label="Purushartha">${esc(b.purushartha)}</td>
+                  <td data-label="Karakas">${esc(b.karakas)}</td>
+                  <td data-label="Significations">${esc(b.domain)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
     } else if (activeTab === "nakshatras") {
       const select = document.createElement("select");
       select.className = "atlas-select";
@@ -201,14 +239,14 @@ export function createAtlasController(contextProvider) {
       const rows = constants.nakshatras.filter((n) => {
         if (nakLordFilter !== "All" && n.lord !== nakLordFilter) return false;
         if (!q) return true;
-        return `${n.id} ${n.sanskrit_name} ${n.lord}`.toLowerCase().includes(q);
+        return `${n.id} ${n.sanskrit_name} ${n.lord} ${n.gana} ${n.nadi} ${n.yoni}`.toLowerCase().includes(q);
       });
 
       mountEl.innerHTML = `
         <div tabindex="0" role="region" aria-label="27 Nakshatras and 108 Padas table" class="learn-table-wrap">
           <table class="learn-table is-stackable">
             <caption>27 Nakshatras &amp; 108 Navamsha Padas (13°20′ per Nakshatra • 3°20′ per Pada)</caption>
-            <thead><tr><th>#</th><th>Nakshatra</th><th>Lord (Yrs)</th><th>Span</th><th>P1 D9</th><th>P2 D9</th><th>P3 D9</th><th>P4 D9</th></tr></thead>
+            <thead><tr><th>#</th><th>Nakshatra</th><th>Lord (Yrs)</th><th>Span</th><th>Gana</th><th>Nadi</th><th>Yoni</th><th>P1 D9</th><th>P2 D9</th><th>P3 D9</th><th>P4 D9</th></tr></thead>
             <tbody>
               ${rows.map((n) => `
                 <tr>
@@ -216,6 +254,9 @@ export function createAtlasController(contextProvider) {
                   <td data-label="Nakshatra"><strong>${esc(n.sanskrit_name)}</strong></td>
                   <td data-label="Lord">${esc(formatPlanetName(n.lord, signMode))} (${n.dasha_years}y)</td>
                   <td data-label="Span" class="mono-cell">${esc(n.start_dms)}–${esc(n.end_dms)}</td>
+                  <td data-label="Gana">${esc(n.gana || "—")}</td>
+                  <td data-label="Nadi">${esc(n.nadi || "—")}</td>
+                  <td data-label="Yoni">${esc(n.yoni || "—")}</td>
                   ${n.padas.map((pd) => {
                     const flags = [pd.is_vargottama ? "V" : "", pd.is_pushkara ? "P" : "", pd.gandanta ? "G" : ""].filter(Boolean).join("/");
                     const sn = signMode === "english" ? pd.d9_sign_english : pd.d9_sign_sanskrit;

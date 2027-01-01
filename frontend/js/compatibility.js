@@ -1271,7 +1271,7 @@ function renderDynamicsTab(r) {
         const low = String(c).toLowerCase();
         const cls = (low.includes("combust") || low.includes("debil") || low.includes("afflicted") || low.includes("adhi shatru"))
           ? "is-bad"
-          : ((low.includes("retro") || low.includes("maraka") || low.includes("badhaka") || low.includes("shatru")) ? "is-warn" : "");
+          : ((low.includes("retro") || low.includes("shatru")) ? "is-warn" : "");
         return `<span class="cond-chip ${cls}">${escapeHtml(c)}</span>`;
       }).join("");
       return `<div class="baseline-cond-row"><span class="baseline-cond-label">${label}</span>${chips}</div>`;
@@ -1445,12 +1445,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Swap A <-> B
+  // Swap A <-> B (preserve unresolved dirty-city state across swap)
   document.getElementById("btn-swap-partners").addEventListener("click", () => {
     const a = readPartnerForm("pa");
     const b = readPartnerForm("pb");
+    const dirtyA = cityDirty.pa;
+    const dirtyB = cityDirty.pb;
     writePartnerForm("pa", b);
     writePartnerForm("pb", a);
+    cityDirty.pa = dirtyB;
+    cityDirty.pb = dirtyA;
+    if (dirtyB) updateGeoStatus("pa", b.latitude, b.longitude, b.timezone_str, true);
+    if (dirtyA) updateGeoStatus("pb", a.latitude, a.longitude, a.timezone_str, true);
   });
 
   // Sample couple preset

@@ -225,9 +225,12 @@ import { SYLLABUS_MODULES, TOTAL_MODULES, TOTAL_LESSONS } from "./frontend/js/le
 import { GLOSSARY_TERMS } from "./frontend/js/learn/glossary.js";
 import { LESSONS as M1 } from "./frontend/js/learn/modules/module_01.js";
 import { LESSONS as M2 } from "./frontend/js/learn/modules/module_02.js";
+import { LESSONS as M3 } from "./frontend/js/learn/modules/module_03.js";
+import { LESSONS as M4 } from "./frontend/js/learn/modules/module_04.js";
+import { LESSONS as M5 } from "./frontend/js/learn/modules/module_05.js";
 
 const allTerms = [];
-const allLessons = { ...M1, ...M2 };
+const allLessons = { ...M1, ...M2, ...M3, ...M4, ...M5 };
 const termRe = /\\{\\{term:([a-z0-9-]+)\\|[^}]+\\}\\}/g;
 
 for (const [lid, lesson] of Object.entries(allLessons)) {
@@ -253,8 +256,12 @@ console.log(JSON.stringify({
   actualModules: SYLLABUS_MODULES.length,
   declaredLessons: TOTAL_LESSONS,
   lessonCounts: SYLLABUS_MODULES.map((m) => m.lessons.length),
+  liveModuleIds: SYLLABUS_MODULES.filter((m) => m.isAvailable).map((m) => m.id),
   m1Ids: Object.keys(M1),
   m2Ids: Object.keys(M2),
+  m3Ids: Object.keys(M3),
+  m4Ids: Object.keys(M4),
+  m5Ids: Object.keys(M5),
   missingTerms,
   drillIssues,
   glossaryCount: Object.keys(GLOSSARY_TERMS).length,
@@ -266,11 +273,15 @@ console.log(JSON.stringify({
     assert res["declaredLessons"] == 44
     assert res["lessonCounts"] == [3, 5, 4, 5, 5, 5, 3, 5, 4, 5]
     assert sum(res["lessonCounts"]) == 44
+    assert res["liveModuleIds"] == ["m1", "m2", "m3", "m4", "m5"]
     assert res["m1Ids"] == ["m1-c1", "m1-c2", "m1-c3"]
     assert res["m2Ids"] == ["m2-c1", "m2-c2", "m2-c3", "m2-c4", "m2-c5"]
+    assert res["m3Ids"] == ["m3-c1", "m3-c2", "m3-c3", "m3-c4"]
+    assert res["m4Ids"] == ["m4-c1", "m4-c2", "m4-c3", "m4-c4", "m4-c5"]
+    assert res["m5Ids"] == ["m5-c1", "m5-c2", "m5-c3", "m5-c4", "m5-c5"]
     assert res["missingTerms"] == [], f"Unregistered glossary terms: {res['missingTerms']}"
     assert res["drillIssues"] == [], f"Drill schema errors: {res['drillIssues']}"
-    assert res["glossaryCount"] >= 50
+    assert res["glossaryCount"] >= 80
 
 
 # --- 6. 72-Point JS ↔ Python Engine Math Boundary Parity ---
@@ -435,6 +446,9 @@ def test_rich_text_renderer_leaves_zero_raw_tokens_or_backticks():
 import { renderRichText, stripRichTokens } from "./frontend/js/learn/app.js";
 import { LESSONS as M1 } from "./frontend/js/learn/modules/module_01.js";
 import { LESSONS as M2 } from "./frontend/js/learn/modules/module_02.js";
+import { LESSONS as M3 } from "./frontend/js/learn/modules/module_03.js";
+import { LESSONS as M4 } from "./frontend/js/learn/modules/module_04.js";
+import { LESSONS as M5 } from "./frontend/js/learn/modules/module_05.js";
 
 const leaks = [];
 const check = (loc, raw) => {
@@ -444,12 +458,16 @@ const check = (loc, raw) => {
   if (plain.includes("{{term:") || plain.includes("`") || plain.includes("**")) leaks.push({ loc, kind: "plain", sample: plain });
 };
 
-for (const [lid, lesson] of Object.entries({ ...M1, ...M2 })) {
+for (const [lid, lesson] of Object.entries({ ...M1, ...M2, ...M3, ...M4, ...M5 })) {
+  check(`${lid}:subtitle`, lesson.subtitle);
   for (const sec of lesson.sections) {
     for (const [bi, b] of sec.blocks.entries()) {
       if (b.type === "prose") check(`${lid}:${sec.id}:b${bi}`, b.text);
       if (b.type === "list") b.items.forEach((it, ii) => check(`${lid}:${sec.id}:l${ii}`, it));
-      if (b.type === "callout") check(`${lid}:${sec.id}:c${bi}`, b.body);
+      if (b.type === "callout") {
+        check(`${lid}:${sec.id}:ct${bi}`, b.title);
+        check(`${lid}:${sec.id}:c${bi}`, b.body);
+      }
       if (b.type === "key_grid") b.items.forEach((it, ki) => {
         check(`${lid}:${sec.id}:kt${ki}`, it.title);
         check(`${lid}:${sec.id}:kb${ki}`, it.body);
@@ -517,3 +535,27 @@ def test_learn_css_sticky_and_dark_primary_pill_contrast():
     assert "overflow-x: clip" in body_block
     assert '[data-theme="dark"] .learn-header .primary-action-pill' in css_text
     assert _contrast_ratio("#121110", "#F59E0B") >= 4.5
+
+
+def test_phase2_ashtakoot_nakshatra_and_varna_parity():
+    from engines.compatibility.ashtakoot import (
+        _NAKSHATRA_GANA,
+        _NAKSHATRA_NADI,
+        _NAKSHATRA_YONI,
+        _SIGN_VARNA,
+        _TARA_NAMES,
+    )
+
+    data = json.loads(DEFAULT_OUTPUT_PATH.read_text(encoding="utf-8"))
+    for s in data["zodiac_signs"]:
+        assert s["varna"] == _SIGN_VARNA[s["id"]][0]
+    assert len(data["nakshatras"]) == 27
+    for n in data["nakshatras"]:
+        assert n["gana"] == _NAKSHATRA_GANA[n["id"]]
+        assert n["nadi"] == _NAKSHATRA_NADI[n["id"]]
+        assert n["yoni"] == _NAKSHATRA_YONI[n["id"]]
+    assert len(data["tara_cycle"]) == 9
+    for t in data["tara_cycle"]:
+        name, is_ausp = _TARA_NAMES[t["index"]]
+        assert t["name"] == name
+        assert t["is_auspicious"] is is_ausp

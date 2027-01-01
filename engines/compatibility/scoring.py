@@ -623,11 +623,11 @@ class CompatibilityScoringEngine:
         dom_doshas = sorted([pk.dominant_dosha_a, pk.dominant_dosha_b])
         if nadi_uncancelled:
             nadi_type = pk.nadi_prakriti_a or "Shared"
-            if nadi_type == "Pitta":
+            if "Pitta" in nadi_type:
                 nadi_tip = "pause for 20 minutes with cool water and silence before returning to solve the single core issue — avoid heat escalation."
-            elif nadi_type == "Vata":
+            elif "Vata" in nadi_type:
                 nadi_tip = "avoid late-night or rushed debates; slow your breathing and write down 2 concrete action items instead of spiraling."
-            elif nadi_type == "Kapha":
+            elif "Kapha" in nadi_type:
                 nadi_tip = "resist silent withdrawal or postponing hard talks; schedule a gentle 24-hour check-in so feelings are voiced early."
             else:
                 nadi_tip = "take a deliberate 20-minute reset before resolving the single core issue with calm pacing."
